@@ -18,8 +18,6 @@ export const STORE = {
   googleMapsConfirmed: false,
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Marram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya",
-  googleMapsEmbedUrl:
-    "https://www.google.com/maps?q=Marram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya&output=embed",
   googleReviewUrl: "",
   // Confirmed by the shop: open every day from 6:30am to 10:00pm.
   hoursConfirmed: true,
@@ -178,11 +176,6 @@ const ruling: SchoolChoice = { label: "Ruling", values: ["Ruled", "Squared", "Pl
 const shoeSizes = each("Kids 9 – 13", "Size 1 – 3", "Size 4 – 6", "Size 7 – 10");
 
 export const SCHOOL: {
-  cardBadge: string;
-  cardTitle: string;
-  cardText: string;
-  cardHighlights: string[];
-  cardCta: string;
   bannerTitle: string;
   bannerNote: string;
   title: string;
@@ -191,11 +184,6 @@ export const SCHOOL: {
   messageIntro: string;
   groups: SchoolGroup[];
 } = {
-  cardBadge: "Back to school",
-  cardTitle: "School shopping, all in one stop.",
-  cardText: "Pick what your student needs and send the list to us on WhatsApp.",
-  cardHighlights: ["Exercise books", "Calculators", "Shoes & socks", "Buckets & more"],
-  cardCta: "Pick school items",
   bannerTitle: "Back to school shopping",
   bannerNote: "Tap to pick school items and send your list",
   title: "Tick off the school list.",

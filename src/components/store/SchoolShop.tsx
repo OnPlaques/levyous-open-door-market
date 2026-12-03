@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
   BedDouble,
-  Calculator,
   ChevronDown,
   Cookie,
   Droplets,
@@ -11,7 +9,6 @@ import {
   MessageCircle,
   Minus,
   NotebookPen,
-  PaintBucket,
   PencilRuler,
   Plus,
   ShoppingCart,
@@ -32,36 +29,6 @@ const groupIcons = {
   soap: Droplets,
   snack: Cookie,
 };
-
-const cardIcons = [NotebookPen, Calculator, Footprints, PaintBucket];
-
-export function SchoolHeroCard({ onOpen }: { onOpen: () => void }) {
-  return (
-    <a className="school-card" href="#school" onClick={onOpen}>
-      <span className="school-card-badge">
-        <GraduationCap aria-hidden="true" />
-        {SCHOOL.cardBadge}
-      </span>
-      <strong>{SCHOOL.cardTitle}</strong>
-      <p>{SCHOOL.cardText}</p>
-      <ul>
-        {SCHOOL.cardHighlights.map((highlight, index) => {
-          const Icon = cardIcons[index % cardIcons.length] ?? NotebookPen;
-          return (
-            <li key={highlight}>
-              <Icon aria-hidden="true" />
-              {highlight}
-            </li>
-          );
-        })}
-      </ul>
-      <span className="school-card-cta">
-        {SCHOOL.cardCta}
-        <ArrowRight aria-hidden="true" />
-      </span>
-    </a>
-  );
-}
 
 type Cart = Record<string, SchoolOrderLine>;
 

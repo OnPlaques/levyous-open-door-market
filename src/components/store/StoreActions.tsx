@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 
-import { STORE } from "@/config/store";
 import { getPhoneUrl, getWhatsAppUrl } from "@/lib/contact";
 
 export function WhatsAppLink({
@@ -42,21 +41,6 @@ export function CallLink({ className, children }: { className: string; children:
     <a href={phoneUrl} className={className}>
       <Phone aria-hidden="true" />
       {children}
-    </a>
-  );
-}
-
-export function DirectionsLink({
-  className,
-  children,
-}: {
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <a href={STORE.googleMapsUrl} target="_blank" rel="noreferrer" className={className}>
-      {children}
-      <ArrowUpRight aria-hidden="true" />
     </a>
   );
 }

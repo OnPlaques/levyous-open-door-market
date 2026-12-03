@@ -585,55 +585,11 @@
 
 .visit-grid {
   display: grid;
-  gap: 2.5rem;
-  margin-top: 2.5rem;
+  gap: 2rem;
 }
 
-.map-card {
-  position: relative;
-  min-height: 20rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 1.75rem;
-  background: var(--secondary);
-  box-shadow: var(--shadow-soft);
-}
-
-.map-card iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  filter: saturate(0.7) sepia(0.12);
-}
-
-.map-label {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  left: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  padding: 1rem;
-  background: color-mix(in oklab, var(--card) 94%, transparent);
-  box-shadow: var(--shadow-lifted);
-  backdrop-filter: blur(12px);
-}
-
-.map-label span {
-  display: block;
-  color: var(--muted-foreground);
-  font-size: 0.7rem;
-}
-
-.map-label strong {
-  font-family: var(--font-display);
-  font-size: 1rem;
+.visit-copy .button {
+  margin-top: 1.5rem;
 }
 
 .faq-section {
@@ -763,7 +719,7 @@
   left: 0.75rem;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 0.35rem;
   border: 1px solid color-mix(in oklab, var(--cream) 18%, transparent);
   border-radius: 1.1rem;
@@ -801,60 +757,6 @@
   height: 1.15rem;
 }
 
-.reveal-delay-1 {
-  --reveal-delay: 80ms;
-}
-.reveal-delay-2 {
-  --reveal-delay: 160ms;
-}
-.reveal-delay-3 {
-  --reveal-delay: 240ms;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    opacity: 0;
-    transform: translateY(2.5rem) rotate(0.5deg);
-    transition:
-      opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  [data-reveal].is-visible {
-    opacity: 1;
-    transform: translateY(0) rotate(0);
-  }
-
-  .hero-copy > * {
-    animation: hero-enter 700ms both cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .hero-copy > *:nth-child(2) {
-    animation-delay: 80ms;
-  }
-  .hero-copy > *:nth-child(3) {
-    animation-delay: 150ms;
-  }
-  .hero-copy > *:nth-child(4) {
-    animation-delay: 210ms;
-  }
-  .hero-copy > *:nth-child(5) {
-    animation-delay: 260ms;
-  }
-}
-
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (min-width: 40rem) {
   .header-inner,
   .hero,
@@ -884,9 +786,7 @@
   }
 
   .hero {
-    grid-template-columns: 1.12fr 0.88fr;
-    gap: 2rem;
-    padding-block: 3rem;
+    padding-block: 4.5rem 3rem;
   }
 
   .hero h1 {
@@ -934,7 +834,7 @@
   }
 
   .visit-grid {
-    grid-template-columns: 1.2fr 0.8fr;
+    grid-template-columns: 0.9fr 1.1fr;
     align-items: center;
     gap: 4rem;
   }
@@ -961,9 +861,17 @@
 }
 
 /* ---------- Events banner tab ---------- */
-.events {
+.banner-stack {
+  display: flex;
   width: min(100% - 2rem, 76rem);
+  flex-direction: column;
+  gap: 0.75rem;
   margin-inline: auto;
+  padding-bottom: 1rem;
+}
+
+.events {
+  min-width: 0;
   scroll-margin-top: 5.5rem;
 }
 
@@ -1042,6 +950,8 @@
 
 .events-panel {
   display: grid;
+  width: 0;
+  min-width: 100%;
   grid-template-rows: 0fr;
   transition: grid-template-rows 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1233,8 +1143,37 @@
 }
 
 @media (min-width: 40rem) {
-  .events {
+  .banner-stack {
     width: min(100% - 3rem, 76rem);
+    flex-flow: row wrap;
+    justify-content: center;
+    padding-bottom: 2rem;
+  }
+
+  .events[data-open="true"] {
+    flex: 1 1 100%;
+  }
+
+  .hero {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .hero h1,
+  .hero-description {
+    margin-inline: auto;
+  }
+
+  .hero h1 {
+    max-width: none;
+  }
+
+  .hero .eyebrow {
+    justify-content: center;
+  }
+
+  .hero-actions {
+    justify-content: center;
   }
 
   .events-tab {
@@ -1255,133 +1194,7 @@
   }
 }
 
-/* ---------- School shopping: hero card ---------- */
-.school-card {
-  position: relative;
-  display: grid;
-  width: min(100%, 24rem);
-  gap: 1rem;
-  margin-inline: auto;
-  overflow: hidden;
-  border-radius: 1.75rem;
-  padding: 1.5rem 1.35rem;
-  background: var(--ink);
-  color: var(--cream);
-  text-decoration: none;
-  box-shadow: var(--shadow-soft);
-  transition:
-    transform 220ms ease,
-    box-shadow 220ms ease;
-}
-
-.school-card::before {
-  position: absolute;
-  top: -4.5rem;
-  right: -4.5rem;
-  width: 12rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--sun) 22%, transparent);
-  content: "";
-}
-
-.school-card:hover {
-  transform: translateY(-4px) rotate(-0.6deg);
-  box-shadow: var(--shadow-lifted);
-}
-
-.school-card-badge {
-  position: relative;
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 0.45rem;
-  border-radius: 999px;
-  padding: 0.35rem 0.7rem;
-  background: var(--sun);
-  color: var(--ink);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.school-card-badge svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-.school-card strong {
-  position: relative;
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 3.2vw, 1.85rem);
-  font-weight: 720;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.school-card p {
-  margin: 0;
-  color: color-mix(in oklab, var(--cream) 76%, transparent);
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-.school-card ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.school-card li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid color-mix(in oklab, var(--cream) 16%, transparent);
-  border-radius: 0.85rem;
-  padding: 0.6rem 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.school-card li svg {
-  width: 1rem;
-  height: 1rem;
-  flex: none;
-  color: var(--sun);
-}
-
-.school-card-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 999px;
-  padding: 0.75rem 1rem;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  font-size: 0.88rem;
-  font-weight: 800;
-}
-
-.school-card-cta svg {
-  width: 1rem;
-  height: 1rem;
-  transition: transform 200ms ease;
-}
-
-.school-card:hover .school-card-cta svg {
-  transform: translateX(3px);
-}
-
 /* ---------- School shopping: section ---------- */
-.school {
-  margin-bottom: 0.75rem;
-}
-
 .school .events-panel-inner {
   overflow: clip;
 }
@@ -1476,19 +1289,11 @@
   border-radius: 1rem;
   padding: 0.85rem;
   background: var(--background);
-  animation: school-item-in 320ms both cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .school-item[data-picked="true"] {
   border-color: var(--leaf);
   background: color-mix(in oklab, var(--leaf) 7%, var(--card));
-}
-
-@keyframes school-item-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
 }
 
 .school-item-head {
@@ -1770,10 +1575,6 @@
 }
 
 @media (min-width: 60rem) {
-  .school-card {
-    margin-inline: auto 0;
-    rotate: 1.5deg;
-  }
 
   .school-shop {
     display: grid;
@@ -1792,9 +1593,19 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .school-item {
-    animation: none;
-  }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
 }
 
+.footer-bottom a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer-bottom a:hover {
+  color: var(--cream);
+}
