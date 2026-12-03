@@ -1,0 +1,201 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { LoadError, OwnerOnly, PageHeader } from "@/components/admin/Page";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { shopsQueryOptions, updateShop, type Shop } from "@/data/shops";
+import { formatKsh, parseMoney } from "@/lib/money";
+
+export const Route = createFileRoute("/_authenticated/app/shops")({
+  component: () => (
+    <OwnerOnly>
+      <ShopsPage />
+    </OwnerOnly>
+  ),
+});
+
+function ShopsPage() {
+  const shops = useQuery(shopsQueryOptions);
+  const [editing, setEditing] = useState<Shop | null>(null);
+
+  return (
+    <>
+      <PageHeader title="Shops" description="Your main shop and two branch shops." />
+      {shops.isError ? (
+        <LoadError onRetry={() => void shops.refetch()} />
+      ) : (
+        <ul className="space-y-4">
+          {shops.isPending
+            ? [0, 1, 2].map((i) => (
+                <li key={i}>
+                  <Skeleton className="h-40 w-full rounded-xl" />
+                </li>
+              ))
+            : shops.data.map((shop) => (
+                <li key={shop.id} className="rounded-xl border bg-card p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="font-display text-lg font-semibold">{shop.name}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        {shop.kind === "main" ? "Main shop" : "Branch shop"}
+                        {shop.location ? ` · ${shop.location}` : ""}
+                        {shop.phone ? ` · ${shop.phone}` : ""}
+                      </p>
+                    </div>
+                    <Button variant="outline" className="h-11" onClick={() => setEditing(shop)}>
+                      Edit
+                    </Button>
+                  </div>
+                  <p className="mt-4 text-sm text-muted-foreground">Starting balances</p>
+                  <dl className="mt-1 grid grid-cols-3 gap-3">
+                    {(
+                      [
+                        ["Cash", shop.openingCash],
+                        ["Float", shop.openingFloat],
+                        ["Till", shop.openingTill],
+                      ] as const
+                    ).map(([label, value]) => (
+                      <div key={label}>
+                        <dt className="text-sm text-muted-foreground">{label}</dt>
+                        <dd className="font-medium tabular-nums">{formatKsh(value)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+        </ul>
+      )}
+      {editing ? <EditShopDialog shop={editing} onClose={() => setEditing(null)} /> : null}
+    </>
+  );
+}
+
+function EditShopDialog({ shop, onClose }: { shop: Shop; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(shop.name);
+  const [location, setLocation] = useState(shop.location);
+  const [phone, setPhone] = useState(shop.phone);
+  const [cash, setCash] = useState(String(shop.openingCash));
+  const [float, setFloat] = useState(String(shop.openingFloat));
+  const [till, setTill] = useState(String(shop.openingTill));
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const openingCash = parseMoney(cash);
+    const openingFloat = parseMoney(float);
+    const openingTill = parseMoney(till);
+    if (!name.trim()) return setError("Enter the shop name.");
+    if (openingCash === null || openingFloat === null || openingTill === null) {
+      return setError("Enter each starting balance as a number, 0 or more.");
+    }
+    setError(null);
+    setSaving(true);
+    const problem = await updateShop(shop.id, {
+      name: name.trim(),
+      location: location.trim(),
+      phone: phone.trim(),
+      openingCash,
+      openingFloat,
+      openingTill,
+    });
+    setSaving(false);
+    if (problem) return setError(problem);
+    toast.success("Shop saved.");
+    await queryClient.invalidateQueries({ queryKey: shopsQueryOptions.queryKey });
+    onClose();
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Edit shop</DialogTitle>
+          <DialogDescription>
+            Starting balances are the money in the shop before its first daily record.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-name">Shop name</Label>
+            <Input
+              id="shop-name"
+              className="h-12"
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-location">Location</Label>
+            <Input
+              id="shop-location"
+              className="h-12"
+              maxLength={200}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="shop-phone">Phone</Label>
+            <Input
+              id="shop-phone"
+              type="tel"
+              className="h-12"
+              maxLength={40}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {(
+              [
+                ["shop-cash", "Starting Cash (KSh)", cash, setCash],
+                ["shop-float", "Starting Float (KSh)", float, setFloat],
+                ["shop-till", "Starting Till (KSh)", till, setTill],
+              ] as const
+            ).map(([id, label, value, set]) => (
+              <div key={id} className="space-y-1.5">
+                <Label htmlFor={id}>{label}</Label>
+                <Input
+                  id={id}
+                  inputMode="decimal"
+                  className="h-12"
+                  value={value}
+                  onChange={(e) => set(e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+          {error ? (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" className="h-11" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" className="h-11" disabled={saving}>
+              {saving ? "Saving…" : "Save shop"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

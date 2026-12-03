@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796278033386,
+      "tag": "0000_admin_step1_shops_profiles_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796278141584,
+      "tag": "0001_hide_shop_until_password_changed",
+      "breakpoints": true
+    }
+  ]
+}

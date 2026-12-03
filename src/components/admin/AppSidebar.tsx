@@ -1,0 +1,87 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Home, KeyRound, LogOut, Settings, Store, Users } from "lucide-react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { signOut, type Me } from "@/data/session";
+
+const ADMIN_TABS = [
+  { title: "Home", to: "/app", icon: Home },
+  { title: "Shops", to: "/app/shops", icon: Store },
+  { title: "Workers", to: "/app/workers", icon: Users },
+  { title: "Settings", to: "/app/settings", icon: Settings },
+] as const;
+
+const WORKER_TABS = [
+  { title: "Home", to: "/app", icon: Home },
+  { title: "Change Password", to: "/app/settings", icon: KeyRound },
+] as const;
+
+export function AppSidebar({ me }: { me: Me }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { setOpenMobile } = useSidebar();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const tabs = me.role === "admin" ? ADMIN_TABS : WORKER_TABS;
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <Sidebar collapsible="offcanvas">
+      <SidebarHeader className="px-4 py-5">
+        <p className="font-display text-lg font-semibold leading-tight">Levyous Food Store</p>
+        <p className="text-sm text-muted-foreground">
+          {me.role === "admin" ? "Owner" : (me.shopName ?? "Worker")}
+        </p>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              {tabs.map((tab) => (
+                <SidebarMenuItem key={tab.to}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname.replace(/\/$/, "") === tab.to}
+                    className="h-11 text-base"
+                  >
+                    <Link to={tab.to} onClick={() => setOpenMobile(false)}>
+                      <tab.icon className="size-5" />
+                      <span>{tab.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-3">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="h-11 text-base" onClick={handleSignOut}>
+              <LogOut className="size-5" />
+              <span>Sign out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

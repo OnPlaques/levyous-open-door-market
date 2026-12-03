@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import displayFont from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url";
 import bodyFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
+import { onIdentityChange } from "@/data/session";
 
 function NotFoundComponent() {
   return (
@@ -138,11 +140,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  // One listener for the whole app: refresh screens when someone signs in or out.
+  useEffect(
+    () =>
+      onIdentityChange((signedOut) => {
+        void router.invalidate();
+        if (!signedOut) void queryClient.invalidateQueries();
+      }),
+    [router, queryClient],
+  );
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster position="top-center" />
     </QueryClientProvider>
   );
 }

@@ -36,3 +36,9 @@ use the editor.
 - Build the school-order WhatsApp message and totals only in `src/lib/school-order.ts`; the school item catalogue (with nullable prices) lives in `src/config/store.ts`. Why: what the customer sees and what the shop receives must match, and unpriced items must never show a made-up price.
 - Fonts are self-hosted from `@fontsource-variable/*` (imported in `src/styles.css`, preloaded in `src/routes/__root.tsx`); do not load fonts from a remote stylesheet. Why: remote fonts arrived late and made the text blink on load.
 - Anything visible on first paint must render the same on the server and in the browser (no "loading…" text swapped in after load, no entrance animations). Why: the owner wants the page to open without blinking.
+- The staff app lives under `src/routes/_authenticated/app*` with sign-in at `/auth`; the public shop website stays at `/`. Why: workers and the owner share one small app, separate from the customer page.
+- All backend reads and writes go through `src/data/`; screens never import the backend client directly. Why: the owner will move the backend to their own Supabase project later.
+- Privileged actions (creating workers, resetting passwords, turning accounts off) are server functions in `src/data/*.functions.ts` that check the admin role first and load the service-key client inside the handler. Why: the service key must never reach the browser; Edge Functions are not used on this stack.
+- Roles live only in `user_roles` (checked with `has_role`), never on `profiles`. Why: a role column on the profile lets people promote themselves.
+- The welcome quote is a constant in `src/lib/greeting.ts`; never add a setting, form or table that edits it. Why: the owner wants it fixed.
+- Money typed by people is read with `parseMoney` and shown with `formatKsh` from `src/lib/money.ts`. Why: amounts must never be negative or blank, and always show as KSh.

@@ -1,0 +1,127 @@
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { AppSidebar } from "@/components/admin/AppSidebar";
+import { LoadError } from "@/components/admin/Page";
+import { PasswordForm } from "@/components/admin/PasswordForm";
+import { Button } from "@/components/ui/button";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { meQueryOptions, signOut } from "@/data/session";
+
+export const Route = createFileRoute("/_authenticated/app")({
+  head: () => ({
+    meta: [
+      { title: "Shop manager | Levyous Food Store" },
+      { name: "description", content: "Manage the Levyous Food Store shops, workers and records." },
+      { property: "og:title", content: "Shop manager | Levyous Food Store" },
+      {
+        property: "og:description",
+        content: "Manage the Levyous Food Store shops, workers and records.",
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AppLayout,
+});
+
+function useSignOut() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  return async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+}
+
+function CenteredCard({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-sm">{children}</div>
+    </main>
+  );
+}
+
+function AppLayout() {
+  const { data: me, isPending, isError, refetch } = useQuery(meQueryOptions);
+  const handleSignOut = useSignOut();
+
+  if (isPending) {
+    // Same outline as the real screen, so nothing jumps when the data arrives.
+    return (
+      <div className="flex min-h-svh w-full bg-background">
+        <div className="hidden w-64 border-r bg-sidebar md:block" />
+        <div className="flex-1">
+          <div className="h-14 border-b" />
+          <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-8 sm:py-8">
+            <Skeleton className="h-8 w-56" />
+            <Skeleton className="h-20 w-full max-w-xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <CenteredCard>
+        <LoadError onRetry={() => void refetch()} />
+      </CenteredCard>
+    );
+  }
+
+  if (!me) {
+    return (
+      <CenteredCard>
+        <h1 className="font-display text-2xl font-semibold">This account cannot be used</h1>
+        <p className="mt-2 text-muted-foreground">
+          It may have been turned off or is not set up yet. Please ask the owner.
+        </p>
+        <Button className="mt-6 h-12 w-full" onClick={handleSignOut}>
+          Sign out
+        </Button>
+      </CenteredCard>
+    );
+  }
+
+  if (me.mustChangePassword) {
+    return (
+      <CenteredCard>
+        <p className="font-display text-xl font-semibold">Levyous Food Store</p>
+        <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">
+          Set your own password
+        </h1>
+        <p className="mb-6 mt-1 text-muted-foreground">
+          You signed in with a temporary password. Choose a new one that only you know.
+        </p>
+        <PasswordForm currentLabel="Temporary password" />
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="mt-6 text-sm font-medium text-primary underline"
+        >
+          Sign out
+        </button>
+      </CenteredCard>
+    );
+  }
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-svh w-full bg-background">
+        <AppSidebar me={me} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b bg-background px-3">
+            <SidebarTrigger className="size-10" aria-label="Open or close the menu" />
+            <span className="truncate text-sm text-muted-foreground">{me.fullName}</span>
+          </header>
+          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
