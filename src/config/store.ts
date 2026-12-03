@@ -36,50 +36,32 @@ export const STORE = {
 
 export const AREAS = ["Marram", "Chamasis", "Majitamu", "Sigito", "Solai"] as const;
 
-export const CATEGORIES = [
-  {
-    name: "Groceries",
-    icon: "basket",
-    note: "Everyday staples for the family kitchen.",
-    message: "Hello Levyous Food Store, I would like to ask about your groceries.",
-    accent: "tomato",
-  },
-  {
-    name: "Fresh produce",
-    icon: "carrot",
-    note: "Fruit and vegetables for everyday meals.",
-    message: "Hello Levyous Food Store, what fresh produce do you have today?",
-    accent: "leaf",
-  },
-  {
-    name: "Household",
-    icon: "spray",
-    note: "Cleaning and useful household essentials.",
-    message: "Hello Levyous Food Store, I am looking for household and cleaning items.",
-    accent: "sun",
-  },
-  {
-    name: "Drinks",
-    icon: "cup",
-    note: "Refreshment for home, work or your shop.",
-    message: "Hello Levyous Food Store, I would like to ask about your drinks selection.",
-    accent: "sky",
-  },
-  {
-    name: "Snacks",
-    icon: "cookie",
-    note: "Something tasty for breaks and little moments.",
-    message: "Hello Levyous Food Store, what snacks do you have in stock?",
-    accent: "plum",
-  },
-  {
-    name: "Toiletries",
-    icon: "sparkles",
-    note: "Personal care essentials, all in one stop.",
-    message: "Hello Levyous Food Store, I would like to ask about your toiletries.",
-    accent: "mint",
-  },
-] as const;
+export const RETAIL = {
+  eyebrow: "For homes & families",
+  title: "Everything for the house, in one stop.",
+  description:
+    "Send us your shopping list on WhatsApp, or walk in and pick what you need for the week.",
+  benefits: ["Groceries & fresh produce", "Household items & toiletries", "Drinks & snacks"],
+  steps: [
+    {
+      number: "01",
+      title: "Send your list",
+      text: "Tell us what you need and how many.",
+    },
+    {
+      number: "02",
+      title: "We confirm",
+      text: "We will tell you what is in stock and your total.",
+    },
+    {
+      number: "03",
+      title: "Collect or deliver",
+      text: "Pick it up at the shop or ask about delivery to your area.",
+    },
+  ],
+  cta: "Send your shopping list",
+  message: "Hello Levyous Food Store, I would like to place an order. Here is my list:",
+} as const;
 
 export const WHOLESALE = {
   eyebrow: "For kiosks, dukas & small shops",
@@ -104,6 +86,7 @@ export const WHOLESALE = {
       text: "Arrange collection or ask about delivery to your area.",
     },
   ],
+  cta: "Request wholesale prices",
   message:
     "Hello Levyous Food Store, I run a small shop and would like to request wholesale prices. Here is my list:",
 } as const;

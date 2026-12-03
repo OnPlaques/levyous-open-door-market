@@ -481,165 +481,6 @@
   box-shadow: 0 6px 18px -12px var(--ink);
 }
 
-.category-scroll {
-  --category-scale: 0.76;
-  --category-lift: 42px;
-  --category-opacity: 0.6;
-  position: relative;
-  height: 155vh;
-  min-height: 62rem;
-}
-
-.category-sticky {
-  position: sticky;
-  top: 5.6rem;
-  display: flex;
-  min-height: calc(100svh - 6rem);
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 1.5rem;
-}
-
-.scroll-instruction {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  color: var(--muted-foreground);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.scroll-instruction-line {
-  position: relative;
-  width: 4.5rem;
-  height: 2px;
-  overflow: hidden;
-  background: var(--border);
-}
-
-.scroll-instruction-line::after {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  content: "";
-  transform: scaleX(var(--scroll-progress, 0));
-  transform-origin: left;
-}
-
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.category-card {
-  position: relative;
-  display: flex;
-  min-height: 9.5rem;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
-  border-radius: 1.75rem;
-  padding: 1.1rem;
-  background: var(--card);
-  color: var(--foreground);
-  opacity: var(--category-opacity);
-  text-decoration: none;
-  transform: translateY(var(--category-lift)) scale(var(--category-scale));
-  transition:
-    box-shadow 200ms ease,
-    border-color 200ms ease;
-  will-change: transform;
-}
-
-.category-card:hover {
-  border-color: color-mix(in oklab, var(--foreground) 24%, transparent);
-  box-shadow: var(--shadow-lifted);
-}
-
-.category-card--tomato {
-  background: oklch(0.92 0.055 44);
-}
-.category-card--leaf {
-  background: oklch(0.91 0.06 139);
-}
-.category-card--sun {
-  background: oklch(0.94 0.075 91);
-}
-.category-card--sky {
-  background: oklch(0.91 0.04 226);
-}
-.category-card--plum {
-  background: oklch(0.92 0.035 339);
-}
-.category-card--mint {
-  background: oklch(0.93 0.04 173);
-}
-
-.category-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.category-icon {
-  display: grid;
-  width: 2.8rem;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--cream);
-}
-
-.category-icon svg {
-  width: 1.25rem;
-}
-
-.category-arrow {
-  width: 1.15rem;
-  transition: transform 180ms ease;
-}
-
-.category-card:hover .category-arrow {
-  transform: translate(2px, -2px);
-}
-
-.category-card h3 {
-  margin: 1.5rem 0 0.3rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.02rem, 2.4vw, 1.25rem);
-  font-weight: 750;
-  letter-spacing: -0.045em;
-}
-
-.category-card p {
-  margin: 0;
-  color: color-mix(in oklab, var(--foreground) 68%, transparent);
-  font-size: 0.72rem;
-  line-height: 1.45;
-}
-
-.category-index {
-  position: absolute;
-  right: 0.6rem;
-  bottom: -0.65rem;
-  color: color-mix(in oklab, var(--foreground) 6%, transparent);
-  font-family: var(--font-display);
-  font-size: 3.5rem;
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
-}
-
 .wholesale-panel {
   overflow: hidden;
   border-radius: 2rem;
@@ -1014,7 +855,6 @@
   }
 }
 
-
 @media (min-width: 40rem) {
   .header-inner,
   .hero,
@@ -1030,16 +870,6 @@
 
   .hero-actions .button {
     width: auto;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .category-card {
-    min-height: 11.5rem;
-    padding: 1.4rem;
   }
 
   .footer-inner {
@@ -1076,14 +906,6 @@
   .mode-switch {
     flex: none;
     margin-bottom: 0.4rem;
-  }
-
-  .category-scroll {
-    height: 170vh;
-  }
-
-  .category-card {
-    min-height: 12.5rem;
   }
 
   .wholesale-panel {
@@ -1136,24 +958,6 @@
     transition-duration: 0.01ms !important;
   }
 
-  .category-scroll {
-    height: auto;
-    min-height: 0;
-  }
-
-  .category-sticky {
-    position: static;
-    min-height: 0;
-  }
-
-  .category-card {
-    opacity: 1;
-    transform: none;
-  }
-
-  .scroll-instruction {
-    display: none;
-  }
 }
 
 /* ---------- Events banner tab ---------- */
@@ -1576,20 +1380,6 @@
 /* ---------- School shopping: section ---------- */
 .school {
   margin-bottom: 0.75rem;
-}
-
-.school .events-tab {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-
-.school .events-tab-icon {
-  background: var(--sun);
-  color: var(--ink);
-}
-
-.school .events-tab-copy small {
-  color: color-mix(in oklab, var(--primary-foreground) 78%, transparent);
 }
 
 .school .events-panel-inner {

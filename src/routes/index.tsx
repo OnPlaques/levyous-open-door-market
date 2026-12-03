@@ -20,11 +20,10 @@ import {
   Wheat,
 } from "lucide-react";
 
-import { CategoryShowcase } from "@/components/store/CategoryShowcase";
 import { SchoolHeroCard, SchoolShop } from "@/components/store/SchoolShop";
 import { BrandMark } from "@/components/store/StoreIllustration";
 import { CallLink, DirectionsLink, WhatsAppLink } from "@/components/store/StoreActions";
-import { AREAS, EVENTS, FAQS, PAGE_COPY, STORE, WHOLESALE } from "@/config/store";
+import { AREAS, EVENTS, FAQS, PAGE_COPY, RETAIL, STORE, WHOLESALE } from "@/config/store";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
 
@@ -105,6 +104,7 @@ function OpenStatus() {
 function Index() {
   const [shoppingMode, setShoppingMode] = useState<"retail" | "wholesale">("retail");
   const [eventsOpen, setEventsOpen] = useState(false);
+  const shopPanel = shoppingMode === "retail" ? RETAIL : WHOLESALE;
   const [schoolOpen, setSchoolOpen] = useState(false);
 
   useEffect(() => {
@@ -212,9 +212,6 @@ function Index() {
             )}
           </div>
           <SchoolHeroCard onOpen={() => setSchoolOpen(true)} />
-          <a className="sr-only" href="#shop">
-            Skip to shopping categories
-          </a>
         </section>
 
         <SchoolShop open={schoolOpen} onToggle={() => setSchoolOpen((open) => !open)} />
@@ -297,39 +294,39 @@ function Index() {
             </div>
           </div>
 
-          {shoppingMode === "retail" ? (
-            <div id="retail-panel" role="tabpanel">
-              <CategoryShowcase />
-            </div>
-          ) : (
-            <div id="wholesale-panel" role="tabpanel" className="wholesale-panel" data-reveal>
-              <div className="wholesale-intro">
-                <p className="eyebrow">{WHOLESALE.eyebrow}</p>
-                <h3>{WHOLESALE.title}</h3>
-                <p>{WHOLESALE.description}</p>
-                <ul className="benefit-list">
-                  {WHOLESALE.benefits.map((benefit) => (
-                    <li key={benefit}>
-                      <Check aria-hidden="true" /> {benefit}
-                    </li>
-                  ))}
-                </ul>
-                <WhatsAppLink message={WHOLESALE.message} className="button button--cream">
-                  <MessageCircle aria-hidden="true" />
-                  Request wholesale prices
-                </WhatsAppLink>
-              </div>
-              <div className="wholesale-steps">
-                {WHOLESALE.steps.map((step) => (
-                  <div className="wholesale-step" key={step.number}>
-                    <span>{step.number}</span>
-                    <h4>{step.title}</h4>
-                    <p>{step.text}</p>
-                  </div>
+          <div
+            id={`${shoppingMode}-panel`}
+            key={shoppingMode}
+            role="tabpanel"
+            className="wholesale-panel"
+            data-reveal
+          >
+            <div className="wholesale-intro">
+              <p className="eyebrow">{shopPanel.eyebrow}</p>
+              <h3>{shopPanel.title}</h3>
+              <p>{shopPanel.description}</p>
+              <ul className="benefit-list">
+                {shopPanel.benefits.map((benefit) => (
+                  <li key={benefit}>
+                    <Check aria-hidden="true" /> {benefit}
+                  </li>
                 ))}
-              </div>
+              </ul>
+              <WhatsAppLink message={shopPanel.message} className="button button--cream">
+                <MessageCircle aria-hidden="true" />
+                {shopPanel.cta}
+              </WhatsAppLink>
             </div>
-          )}
+            <div className="wholesale-steps">
+              {shopPanel.steps.map((step) => (
+                <div className="wholesale-step" key={step.number}>
+                  <span>{step.number}</span>
+                  <h4>{step.title}</h4>
+                  <p>{step.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="areas-section" id="areas" aria-labelledby="areas-title">
