@@ -1,0 +1,607 @@
+import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { Confirm, SELECT_CLASS } from "@/components/admin/Confirm";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  addPurchase,
+  addTransfer,
+  deletePurchase,
+  deleteTransfer,
+  saveClosing,
+  submitRecord,
+  unlockRecord,
+  type DailyRecord,
+} from "@/data/records";
+import {
+  ACCOUNTS,
+  ACCOUNT_LABEL,
+  dayFlags,
+  summariseDay,
+  type Account,
+  type Balances,
+} from "@/lib/daily-record";
+import { formatDateTime, formatDay } from "@/lib/dates";
+import { formatKsh, parseMoney } from "@/lib/money";
+
+function BalanceRow({ balances }: { balances: Balances }) {
+  return (
+    <dl className="grid grid-cols-3 gap-3">
+      {ACCOUNTS.map((account) => (
+        <div key={account}>
+          <dt className="text-sm text-muted-foreground">{ACCOUNT_LABEL[account]}</dt>
+          <dd
+            className={`font-medium tabular-nums ${balances[account] < 0 ? "text-destructive" : ""}`}
+          >
+            {formatKsh(balances[account])}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Card({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border bg-card p-5">
+      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      {hint ? <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p> : null}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function ErrorText({ children }: { children: string | null }) {
+  return children ? (
+    <p role="alert" className="text-sm font-medium text-destructive">
+      {children}
+    </p>
+  ) : null;
+}
+
+function AccountSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: Account;
+  onChange: (value: Account) => void;
+}) {
+  return (
+    <select
+      id={id}
+      className={SELECT_CLASS}
+      value={value}
+      onChange={(e) => onChange(e.target.value as Account)}
+    >
+      {ACCOUNTS.map((account) => (
+        <option key={account} value={account}>
+          {ACCOUNT_LABEL[account]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function PurchaseDialog({ recordId, onDone }: { recordId: string; onDone: (saved: boolean) => void }) {
+  const [supplier, setSupplier] = useState("");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [paidFrom, setPaidFrom] = useState<Account>("cash");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const value = parseMoney(amount);
+    if (!supplier.trim()) return setError("Enter the supplier.");
+    if (!description.trim()) return setError("Enter what was bought.");
+    if (value === null || value <= 0) return setError("Enter the amount as a number above 0.");
+    setError(null);
+    setSaving(true);
+    const failed = await addPurchase(recordId, {
+      supplier: supplier.trim(),
+      description: description.trim(),
+      amount: value,
+      paidFrom,
+    });
+    setSaving(false);
+    if (failed) return setError(failed);
+    onDone(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onDone(false))}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add a stock purchase</DialogTitle>
+          <DialogDescription>
+            The amount is taken off the balance it was paid from.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <Label htmlFor="purchase-supplier">Supplier</Label>
+            <Input
+              id="purchase-supplier"
+              className="h-12"
+              maxLength={120}
+              value={supplier}
+              onChange={(e) => setSupplier(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="purchase-description">What was bought</Label>
+            <Input
+              id="purchase-description"
+              className="h-12"
+              maxLength={300}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="purchase-amount">Amount (KSh)</Label>
+              <Input
+                id="purchase-amount"
+                inputMode="decimal"
+                className="h-12"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="purchase-from">Paid from</Label>
+              <AccountSelect id="purchase-from" value={paidFrom} onChange={setPaidFrom} />
+            </div>
+          </div>
+          <ErrorText>{error}</ErrorText>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" className="h-11" onClick={() => onDone(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" className="h-11" disabled={saving}>
+              {saving ? "Saving…" : "Add purchase"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function TransferDialog({ recordId, onDone }: { recordId: string; onDone: (saved: boolean) => void }) {
+  const [from, setFrom] = useState<Account>("till");
+  const [to, setTo] = useState<Account>("cash");
+  const [amount, setAmount] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    const value = parseMoney(amount);
+    if (from === to) return setError("Choose two different balances.");
+    if (value === null || value <= 0) return setError("Enter the amount as a number above 0.");
+    setError(null);
+    setSaving(true);
+    const failed = await addTransfer(recordId, { from, to, amount: value });
+    setSaving(false);
+    if (failed) return setError(failed);
+    onDone(true);
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onDone(false))}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Move money</DialogTitle>
+          <DialogDescription>
+            Use this when money moves between Cash, Float and Till.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="transfer-from">From</Label>
+              <AccountSelect id="transfer-from" value={from} onChange={setFrom} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="transfer-to">To</Label>
+              <AccountSelect id="transfer-to" value={to} onChange={setTo} />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="transfer-amount">Amount (KSh)</Label>
+            <Input
+              id="transfer-amount"
+              inputMode="decimal"
+              className="h-12"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </div>
+          <ErrorText>{error}</ErrorText>
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" className="h-11" onClick={() => onDone(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" className="h-11" disabled={saving}>
+              {saving ? "Saving…" : "Move money"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Figure({ label, value, hint }: { label: string; value: number | null; hint?: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd
+        className={`text-lg font-semibold tabular-nums ${value !== null && value < 0 ? "text-destructive" : ""}`}
+      >
+        {value === null ? "—" : formatKsh(value)}
+      </dd>
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * One shop's day. People who may edit see the forms while the day is open;
+ * everyone else (and every submitted day) sees it read only.
+ */
+export function RecordView({
+  record,
+  shopName,
+  canEdit,
+  isAdmin,
+  usualTakings = null,
+}: {
+  record: DailyRecord;
+  shopName: string;
+  canEdit: boolean;
+  isAdmin: boolean;
+  usualTakings?: number | null;
+}) {
+  const queryClient = useQueryClient();
+  const editing = canEdit && record.status === "open";
+  const [dialog, setDialog] = useState<"purchase" | "transfer" | null>(null);
+  const [typed, setTyped] = useState<Record<Account, string>>({
+    cash: record.closing ? String(record.closing.cash) : "",
+    float: record.closing ? String(record.closing.float) : "",
+    till: record.closing ? String(record.closing.till) : "",
+  });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["records"] });
+
+  const parsed = {
+    cash: parseMoney(typed.cash),
+    float: parseMoney(typed.float),
+    till: parseMoney(typed.till),
+  };
+  const typedClosing: Balances | null =
+    parsed.cash !== null && parsed.float !== null && parsed.till !== null
+      ? { cash: parsed.cash, float: parsed.float, till: parsed.till }
+      : null;
+  const closing = editing ? typedClosing : record.closing;
+  const summary = summariseDay({
+    opening: record.opening,
+    closing,
+    purchases: record.purchases,
+    transfers: record.transfers,
+  });
+  const flags = dayFlags(summary, isAdmin ? usualTakings : null);
+
+  async function run(action: () => Promise<string | null>, done: string) {
+    setBusy(true);
+    const failed = await action();
+    setBusy(false);
+    if (failed) {
+      toast.error(failed);
+      return false;
+    }
+    toast.success(done);
+    await refresh();
+    return true;
+  }
+
+  async function saveForLater() {
+    if (!typedClosing) {
+      return setError("Enter all three closing balances as numbers, 0 or more.");
+    }
+    setError(null);
+    await run(() => saveClosing(record.id, typedClosing), "Closing balances saved.");
+  }
+
+  async function submitDay() {
+    if (!typedClosing) {
+      return setError("Enter all three closing balances as numbers, 0 or more.");
+    }
+    setError(null);
+    await run(async () => {
+      const failed = await saveClosing(record.id, typedClosing);
+      return failed ?? (await submitRecord(record.id));
+    }, "Day submitted. Thank you.");
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm text-muted-foreground">{shopName}</p>
+          <p className="font-display text-xl font-semibold">{formatDay(record.date)}</p>
+        </div>
+        <span
+          className={`rounded-full px-3 py-1 text-sm font-medium ${
+            record.status === "submitted"
+              ? "bg-primary/10 text-primary"
+              : "bg-secondary text-secondary-foreground"
+          }`}
+        >
+          {record.status === "submitted" ? "Submitted" : "Not submitted yet"}
+        </span>
+      </div>
+
+      {record.status === "submitted" && record.submittedAt ? (
+        <p className="text-sm text-muted-foreground">
+          Submitted {formatDateTime(record.submittedAt)}. It can no longer be changed
+          {isAdmin ? " unless you unlock it." : ". Ask the owner if something is wrong."}
+        </p>
+      ) : null}
+      {record.status === "open" && record.unlockedAt ? (
+        <p className="text-sm text-muted-foreground">
+          The owner unlocked this day on {formatDateTime(record.unlockedAt)} so it can be
+          corrected. Changes are logged.
+        </p>
+      ) : null}
+
+      {flags.length > 0 ? (
+        <div className="rounded-xl border border-accent bg-accent/30 p-4" role="status">
+          <p className="font-medium">Worth a second look</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+            {flags.map((flag) => (
+              <li key={flag}>{flag}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <Card title="Opening balances" hint="Carried over from the last submitted day.">
+        <BalanceRow balances={record.opening} />
+      </Card>
+
+      <Card title="Stock purchases" hint="Everything bought for the shop today.">
+        {record.purchases.length === 0 ? (
+          <p className="text-muted-foreground">No purchases recorded.</p>
+        ) : (
+          <ul className="divide-y">
+            {record.purchases.map((p) => (
+              <li key={p.id} className="flex items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{p.supplier}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {p.description} · paid from {ACCOUNT_LABEL[p.paidFrom]}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className="font-medium tabular-nums">{formatKsh(p.amount)}</span>
+                  {editing ? (
+                    <Confirm
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-11"
+                          aria-label={`Remove purchase from ${p.supplier}`}
+                        >
+                          <Trash2 className="size-5" />
+                        </Button>
+                      }
+                      title="Remove this purchase?"
+                      description={`${p.supplier}, ${formatKsh(p.amount)} will be taken off the record.`}
+                      confirmLabel="Remove"
+                      onConfirm={() => void run(() => deletePurchase(p.id), "Purchase removed.")}
+                    />
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+          <p className="font-medium">
+            Total bought:{" "}
+            <span className="tabular-nums">{formatKsh(summary.purchasesTotal)}</span>
+          </p>
+          {editing ? (
+            <Button variant="outline" className="h-11" onClick={() => setDialog("purchase")}>
+              Add a purchase
+            </Button>
+          ) : null}
+        </div>
+      </Card>
+
+      <Card title="Money moved" hint="Only when money moved between Cash, Float and Till.">
+        {record.transfers.length === 0 ? (
+          <p className="text-muted-foreground">No money moved.</p>
+        ) : (
+          <ul className="divide-y">
+            {record.transfers.map((t) => (
+              <li key={t.id} className="flex items-center justify-between gap-3 py-3">
+                <p>
+                  {ACCOUNT_LABEL[t.from]} to {ACCOUNT_LABEL[t.to]}
+                </p>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className="font-medium tabular-nums">{formatKsh(t.amount)}</span>
+                  {editing ? (
+                    <Confirm
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-11"
+                          aria-label="Remove this transfer"
+                        >
+                          <Trash2 className="size-5" />
+                        </Button>
+                      }
+                      title="Remove this transfer?"
+                      description={`${ACCOUNT_LABEL[t.from]} to ${ACCOUNT_LABEL[t.to]}, ${formatKsh(t.amount)} will be taken off the record.`}
+                      confirmLabel="Remove"
+                      onConfirm={() => void run(() => deleteTransfer(t.id), "Transfer removed.")}
+                    />
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {editing ? (
+          <div className="mt-3 border-t pt-3">
+            <Button variant="outline" className="h-11" onClick={() => setDialog("transfer")}>
+              Move money
+            </Button>
+          </div>
+        ) : null}
+      </Card>
+
+      <Card
+        title="Expected before sales"
+        hint="Opening, less purchases, plus or minus money moved."
+      >
+        <BalanceRow balances={summary.expected} />
+      </Card>
+
+      <Card title="Closing balances" hint="What is actually there at the end of the day.">
+        {editing ? (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {ACCOUNTS.map((account) => (
+                <div key={account} className="space-y-1.5">
+                  <Label htmlFor={`closing-${account}`}>
+                    Closing {ACCOUNT_LABEL[account]} (KSh)
+                  </Label>
+                  <Input
+                    id={`closing-${account}`}
+                    inputMode="decimal"
+                    className="h-12"
+                    value={typed[account]}
+                    onChange={(e) => setTyped((t) => ({ ...t, [account]: e.target.value }))}
+                  />
+                </div>
+              ))}
+            </div>
+            <ErrorText>{error}</ErrorText>
+          </div>
+        ) : record.closing ? (
+          <BalanceRow balances={record.closing} />
+        ) : (
+          <p className="text-muted-foreground">Not entered yet.</p>
+        )}
+      </Card>
+
+      <Card title="The day in short">
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <Figure
+            label="Takings for the day"
+            value={summary.impliedTakings}
+            hint="Closing total, less opening total, plus stock bought."
+          />
+          <Figure label="Stock bought" value={summary.purchasesTotal} />
+          <Figure
+            label="Till payments received"
+            value={summary.tillPayments}
+            hint="Paid by customers to the Till."
+          />
+          <Figure
+            label="Taken in Cash and Float"
+            value={summary.cashFloatTakings}
+            hint="Counted together, so deposits and withdrawals do not change it."
+          />
+        </dl>
+      </Card>
+
+      {editing ? (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Confirm
+            trigger={
+              <Button className="h-12 flex-1 text-base" disabled={busy}>
+                Submit day
+              </Button>
+            }
+            title="Submit this day?"
+            description="After you submit, the record can no longer be changed. Only the owner can unlock it."
+            confirmLabel="Submit day"
+            onConfirm={() => void submitDay()}
+          />
+          <Button
+            variant="outline"
+            className="h-12 flex-1 text-base"
+            disabled={busy}
+            onClick={() => void saveForLater()}
+          >
+            Save and finish later
+          </Button>
+        </div>
+      ) : null}
+
+      {isAdmin && record.status === "submitted" ? (
+        <Confirm
+          trigger={
+            <Button variant="outline" className="h-12" disabled={busy}>
+              Unlock this day to correct it
+            </Button>
+          }
+          title="Unlock this day?"
+          description="The day will be open for changes again until it is submitted. The unlock and every change are logged."
+          confirmLabel="Unlock"
+          onConfirm={() => void run(() => unlockRecord(record.id), "Day unlocked.")}
+        />
+      ) : null}
+
+      {dialog === "purchase" ? (
+        <PurchaseDialog
+          recordId={record.id}
+          onDone={(saved) => {
+            setDialog(null);
+            if (saved) {
+              toast.success("Purchase added.");
+              void refresh();
+            }
+          }}
+        />
+      ) : null}
+      {dialog === "transfer" ? (
+        <TransferDialog
+          recordId={record.id}
+          onDone={(saved) => {
+            setDialog(null);
+            if (saved) {
+              toast.success("Money moved.");
+              void refresh();
+            }
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}

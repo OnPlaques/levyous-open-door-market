@@ -39,6 +39,163 @@ export type Database = {
         }
         Relationships: []
       }
+      catalogue_items: {
+        Row: {
+          available: boolean
+          category: string
+          choices: string
+          created_at: string
+          description: string
+          id: string
+          name: string
+          price: number | null
+          section: string
+          sort_order: number
+          status: string
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          category?: string
+          choices?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          price?: number | null
+          section: string
+          sort_order?: number
+          status?: string
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          available?: boolean
+          category?: string
+          choices?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          price?: number | null
+          section?: string
+          sort_order?: number
+          status?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogue_items_section_fkey"
+            columns: ["section"]
+            isOneToOne: false
+            referencedRelation: "catalogue_sections"
+            referencedColumns: ["section"]
+          },
+        ]
+      }
+      catalogue_sections: {
+        Row: {
+          dirty: boolean
+          published_at: string | null
+          published_by: string | null
+          published_items: NonNullable<Json>
+          published_visible: boolean
+          section: string
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          dirty?: boolean
+          published_at?: string | null
+          published_by?: string | null
+          published_items?: NonNullable<Json>
+          published_visible?: boolean
+          section: string
+          visible?: boolean
+        }
+        Update: {
+          dirty?: boolean
+          published_at?: string | null
+          published_by?: string | null
+          published_items?: NonNullable<Json>
+          published_visible?: boolean
+          section?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
+      daily_records: {
+        Row: {
+          closing_cash: number | null
+          closing_float: number | null
+          closing_till: number | null
+          created_at: string
+          created_by: string | null
+          id: string
+          opening_cash: number
+          opening_float: number
+          opening_till: number
+          record_date: string
+          shop_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          unlocked_at: string | null
+          unlocked_by: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closing_cash?: number | null
+          closing_float?: number | null
+          closing_till?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          opening_cash: number
+          opening_float: number
+          opening_till: number
+          record_date: string
+          shop_id: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          closing_cash?: number | null
+          closing_float?: number | null
+          closing_till?: number | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          opening_cash?: number
+          opening_float?: number
+          opening_till?: number
+          record_date?: string
+          shop_id?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          unlocked_at?: string | null
+          unlocked_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_records_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           active: boolean
@@ -124,6 +281,87 @@ export type Database = {
         }
         Relationships: []
       }
+      stock_purchases: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          daily_record_id: string
+          description: string
+          id: string
+          paid_from: string
+          supplier: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          daily_record_id: string
+          description: string
+          id?: string
+          paid_from: string
+          supplier: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          daily_record_id?: string
+          description?: string
+          id?: string
+          paid_from?: string
+          supplier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_purchases_daily_record_id_fkey"
+            columns: ["daily_record_id"]
+            isOneToOne: false
+            referencedRelation: "daily_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transfers: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          daily_record_id: string
+          from_account: string
+          id: string
+          to_account: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          daily_record_id: string
+          from_account: string
+          id?: string
+          to_account: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          daily_record_id?: string
+          from_account?: string
+          id?: string
+          to_account?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfers_daily_record_id_fkey"
+            columns: ["daily_record_id"]
+            isOneToOne: false
+            referencedRelation: "daily_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -148,6 +386,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      catalogue_snapshot: { Args: { _section: string }; Returns: Json }
       complete_password_change: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -160,6 +399,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      publish_catalogue: { Args: { _section: string }; Returns: string }
+      start_daily_record: {
+        Args: { _date?: string; _shop_id: string }
+        Returns: string
+      }
+      submit_daily_record: { Args: { _record_id: string }; Returns: undefined }
+      unlock_daily_record: { Args: { _record_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "worker"
