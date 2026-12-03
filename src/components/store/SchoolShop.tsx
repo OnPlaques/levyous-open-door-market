@@ -1,0 +1,312 @@
+import { useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BedDouble,
+  Calculator,
+  ChevronDown,
+  Cookie,
+  Droplets,
+  Footprints,
+  GraduationCap,
+  MessageCircle,
+  Minus,
+  NotebookPen,
+  PaintBucket,
+  PencilRuler,
+  Plus,
+  ShoppingCart,
+  Trash2,
+} from "lucide-react";
+
+import { SCHOOL } from "@/config/store";
+import type { SchoolItem } from "@/config/store";
+import { getWhatsAppUrl } from "@/lib/contact";
+import { buildSchoolOrderMessage, formatKsh, getSchoolOrderSummary } from "@/lib/school-order";
+import type { SchoolOrderLine } from "@/lib/school-order";
+
+const groupIcons = {
+  book: NotebookPen,
+  pencil: PencilRuler,
+  shoe: Footprints,
+  bed: BedDouble,
+  soap: Droplets,
+  snack: Cookie,
+};
+
+const cardIcons = [NotebookPen, Calculator, Footprints, PaintBucket];
+
+export function SchoolHeroCard({ onOpen }: { onOpen: () => void }) {
+  return (
+    <a className="school-card" href="#school" onClick={onOpen}>
+      <span className="school-card-badge">
+        <GraduationCap aria-hidden="true" />
+        {SCHOOL.cardBadge}
+      </span>
+      <strong>{SCHOOL.cardTitle}</strong>
+      <p>{SCHOOL.cardText}</p>
+      <ul>
+        {SCHOOL.cardHighlights.map((highlight, index) => {
+          const Icon = cardIcons[index % cardIcons.length] ?? NotebookPen;
+          return (
+            <li key={highlight}>
+              <Icon aria-hidden="true" />
+              {highlight}
+            </li>
+          );
+        })}
+      </ul>
+      <span className="school-card-cta">
+        {SCHOOL.cardCta}
+        <ArrowRight aria-hidden="true" />
+      </span>
+    </a>
+  );
+}
+
+type Cart = Record<string, SchoolOrderLine>;
+
+function ItemRow({
+  item,
+  cart,
+  onChange,
+}: {
+  item: SchoolItem;
+  cart: Cart;
+  onChange: (line: SchoolOrderLine, quantity: number) => void;
+}) {
+  const [variantIndex, setVariantIndex] = useState(0);
+  const [picked, setPicked] = useState<Record<string, string>>({});
+
+  const variant = item.variants[variantIndex] ?? item.variants[0];
+  const choiceValues = (item.choices ?? []).map(
+    (choice) => picked[choice.label] ?? choice.values[0] ?? "",
+  );
+  const detail = [variant?.label ?? "", ...choiceValues].filter(Boolean).join(", ");
+  const key = `${item.id}|${detail}`;
+  const quantity = cart[key]?.quantity ?? 0;
+  const price = variant?.price ?? null;
+  const line: SchoolOrderLine = { key, name: item.name, detail, unitPrice: price, quantity };
+  const inList = Object.keys(cart).some((cartKey) => cartKey.startsWith(`${item.id}|`));
+
+  return (
+    <li className="school-item" data-picked={inList}>
+      <div className="school-item-head">
+        <div>
+          <h3>{item.name}</h3>
+          {item.note && <p className="school-item-note">{item.note}</p>}
+        </div>
+        <span className="school-price" data-unpriced={price === null}>
+          {price === null ? "Ask for price" : formatKsh(price)}
+        </span>
+      </div>
+      <div className="school-item-controls">
+        {item.variants.length > 1 && (
+          <label className="school-field">
+            {item.variantLabel ?? "Option"}
+            <select
+              value={variantIndex}
+              onChange={(event) => setVariantIndex(Number(event.target.value))}
+            >
+              {item.variants.map((option, index) => (
+                <option key={option.label} value={index}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {(item.choices ?? []).map((choice, index) => (
+          <label className="school-field" key={choice.label}>
+            {choice.label}
+            <select
+              value={choiceValues[index]}
+              onChange={(event) =>
+                setPicked((current) => ({ ...current, [choice.label]: event.target.value }))
+              }
+            >
+              {choice.values.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+        {quantity === 0 ? (
+          <button
+            type="button"
+            className="school-add"
+            onClick={() => onChange(line, 1)}
+            aria-label={`Add ${item.name} to your list`}
+          >
+            <Plus aria-hidden="true" /> Add
+          </button>
+        ) : (
+          <div className="school-stepper">
+            <button
+              type="button"
+              onClick={() => onChange(line, quantity - 1)}
+              aria-label={`One less ${item.name}`}
+            >
+              <Minus aria-hidden="true" />
+            </button>
+            <output aria-label={`${item.name} quantity`}>{quantity}</output>
+            <button
+              type="button"
+              onClick={() => onChange(line, quantity + 1)}
+              aria-label={`One more ${item.name}`}
+            >
+              <Plus aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const [groupIndex, setGroupIndex] = useState(0);
+  const [cart, setCart] = useState<Cart>({});
+
+  const lines = useMemo(() => Object.values(cart), [cart]);
+  const summary = getSchoolOrderSummary(lines);
+  const group = SCHOOL.groups[groupIndex] ?? SCHOOL.groups[0];
+
+  const setQuantity = (line: SchoolOrderLine, quantity: number) =>
+    setCart((current) => {
+      const next = { ...current };
+      if (quantity <= 0) delete next[line.key];
+      else next[line.key] = { ...line, quantity: Math.min(quantity, 999) };
+      return next;
+    });
+
+  const totalLabel =
+    summary.unpricedCount === 0
+      ? formatKsh(summary.total)
+      : summary.total > 0
+        ? `${formatKsh(summary.total)} + items to price`
+        : "Shop will confirm";
+  const countLabel = `${summary.itemCount} ${summary.itemCount === 1 ? "item" : "items"}`;
+
+  return (
+    <section className="events school" id="school" aria-label="School shopping" data-open={open}>
+      <button
+        type="button"
+        className="events-tab"
+        aria-expanded={open}
+        aria-controls="school-panel"
+        onClick={onToggle}
+      >
+        <span className="events-tab-icon">
+          <GraduationCap aria-hidden="true" />
+        </span>
+        <span className="events-tab-copy">
+          <strong>{SCHOOL.bannerTitle}</strong>
+          <small>{SCHOOL.bannerNote}</small>
+        </span>
+        <ChevronDown className="events-tab-chevron" aria-hidden="true" />
+      </button>
+      <div className="events-panel" id="school-panel" inert={!open}>
+        <div className="events-panel-inner">
+          <div className="school-body">
+            <div className="school-intro">
+              <h2>{SCHOOL.title}</h2>
+              <p>{SCHOOL.description}</p>
+            </div>
+
+            <div className="school-shop">
+              <div>
+                <div className="school-groups" role="tablist" aria-label="School item groups">
+                  {SCHOOL.groups.map((entry, index) => {
+                    const Icon = groupIcons[entry.icon];
+                    return (
+                      <button
+                        key={entry.name}
+                        type="button"
+                        role="tab"
+                        aria-selected={index === groupIndex}
+                        onClick={() => setGroupIndex(index)}
+                      >
+                        <Icon aria-hidden="true" />
+                        {entry.name}
+                      </button>
+                    );
+                  })}
+                </div>
+                <ul className="school-items" key={group?.name}>
+                  {group?.items.map((item) => (
+                    <ItemRow key={item.id} item={item} cart={cart} onChange={setQuantity} />
+                  ))}
+                </ul>
+              </div>
+
+              <aside className="school-list" id="school-list" aria-label="Your school list">
+                <h3>
+                  <ShoppingCart aria-hidden="true" /> Your list
+                </h3>
+                {lines.length === 0 ? (
+                  <p className="school-list-empty">
+                    Nothing picked yet. Tap “Add” on the items you need.
+                  </p>
+                ) : (
+                  <>
+                    <ul>
+                      {lines.map((line) => (
+                        <li key={line.key}>
+                          <div>
+                            <strong>{line.name}</strong>
+                            <small>
+                              {[line.detail, `Qty ${line.quantity}`].filter(Boolean).join(" · ")}
+                            </small>
+                          </div>
+                          <div className="school-list-line-end">
+                            {line.unitPrice !== null && formatKsh(line.unitPrice * line.quantity)}
+                            <button
+                              type="button"
+                              className="school-list-remove"
+                              onClick={() => setQuantity(line, 0)}
+                              aria-label={`Remove ${line.name} from your list`}
+                            >
+                              <Trash2 aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="school-total">
+                      <span>Total · {countLabel}</span>
+                      <span>{totalLabel}</span>
+                    </div>
+                  </>
+                )}
+                {lines.length === 0 ? (
+                  <button type="button" className="button button--accent" disabled>
+                    <MessageCircle aria-hidden="true" /> Proceed to pay
+                  </button>
+                ) : (
+                  <a
+                    className="button button--accent"
+                    href={getWhatsAppUrl(buildSchoolOrderMessage(SCHOOL.messageIntro, lines))}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle aria-hidden="true" /> Proceed to pay
+                  </a>
+                )}
+                <p className="school-list-note">{SCHOOL.listNote}</p>
+              </aside>
+            </div>
+
+            {lines.length > 0 && (
+              <div className="school-bar">
+                <span>
+                  {countLabel} · {totalLabel}
+                </span>
+                <a href="#school-list">View list</a>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

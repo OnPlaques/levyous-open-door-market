@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 
 import { CategoryShowcase } from "@/components/store/CategoryShowcase";
-import { BrandMark, StoreIllustration } from "@/components/store/StoreIllustration";
+import { SchoolHeroCard, SchoolShop } from "@/components/store/SchoolShop";
+import { BrandMark } from "@/components/store/StoreIllustration";
 import { CallLink, DirectionsLink, WhatsAppLink } from "@/components/store/StoreActions";
 import { AREAS, EVENTS, FAQS, PAGE_COPY, STORE, WHOLESALE } from "@/config/store";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
@@ -40,7 +41,7 @@ const hoursSummary = getHoursSummary(STORE.hours);
 
 const title = "Levyous Food Store – Retail and wholesale in Marram, Solai";
 const description =
-  "Shop groceries, fresh produce, drinks and household essentials in Marram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
+  "Shop groceries, school items, drinks and household essentials in Marram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -104,6 +105,7 @@ function OpenStatus() {
 function Index() {
   const [shoppingMode, setShoppingMode] = useState<"retail" | "wholesale">("retail");
   const [eventsOpen, setEventsOpen] = useState(false);
+  const [schoolOpen, setSchoolOpen] = useState(false);
 
   useEffect(() => {
     let frame = 0;
@@ -164,6 +166,9 @@ function Index() {
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#shop">Shop</a>
+            <a href="#school" onClick={() => setSchoolOpen(true)}>
+              School
+            </a>
             <a href="#events" onClick={() => setEventsOpen(true)}>
               Events
             </a>
@@ -206,11 +211,13 @@ function Index() {
               </p>
             )}
           </div>
-          <StoreIllustration />
+          <SchoolHeroCard onOpen={() => setSchoolOpen(true)} />
           <a className="sr-only" href="#shop">
             Skip to shopping categories
           </a>
         </section>
+
+        <SchoolShop open={schoolOpen} onToggle={() => setSchoolOpen((open) => !open)} />
 
         <section
           className="events"

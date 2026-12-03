@@ -164,3 +164,301 @@ export const PAGE_COPY = {
   visitTitle: "Come by. Say hello. Stock up.",
   reviewTitle: "Shopped with us? Tell your neighbours.",
 } as const;
+
+// ----------------------------------------------------------------------------
+// SCHOOL SHOPPING
+// Set each price in Kenyan shillings (a plain number, e.g. 35). Leave `null`
+// until the price is confirmed: the page then shows "Ask for price" and the
+// shop confirms it on WhatsApp.
+// ----------------------------------------------------------------------------
+export type SchoolVariant = { label: string; price: number | null };
+export type SchoolChoice = { label: string; values: string[] };
+export type SchoolItem = {
+  id: string;
+  name: string;
+  note?: string;
+  variantLabel?: string;
+  variants: SchoolVariant[];
+  choices?: SchoolChoice[];
+};
+export type SchoolGroup = {
+  name: string;
+  icon: "book" | "pencil" | "shoe" | "bed" | "soap" | "snack";
+  items: SchoolItem[];
+};
+
+const one = (price: number | null = null): SchoolVariant[] => [{ label: "", price }];
+const each = (...labels: string[]): SchoolVariant[] =>
+  labels.map((label) => ({ label, price: null }));
+
+const ruling: SchoolChoice = { label: "Ruling", values: ["Ruled", "Squared", "Plain"] };
+const shoeSizes = each("Kids 9 – 13", "Size 1 – 3", "Size 4 – 6", "Size 7 – 10");
+
+export const SCHOOL: {
+  cardBadge: string;
+  cardTitle: string;
+  cardText: string;
+  cardHighlights: string[];
+  cardCta: string;
+  bannerTitle: string;
+  bannerNote: string;
+  title: string;
+  description: string;
+  listNote: string;
+  messageIntro: string;
+  groups: SchoolGroup[];
+} = {
+  cardBadge: "Back to school",
+  cardTitle: "School shopping, all in one stop.",
+  cardText: "Pick what your student needs and send the list to us on WhatsApp.",
+  cardHighlights: ["Exercise books", "Calculators", "Shoes & socks", "Buckets & more"],
+  cardCta: "Pick school items",
+  bannerTitle: "Back to school shopping",
+  bannerNote: "Tap to pick school items and send your list",
+  title: "Tick off the school list.",
+  description:
+    "Choose the items and how many you need. When you are done, send your list to the shop on WhatsApp to pay and collect.",
+  listNote: "We will confirm what is in stock, your total and how to pay.",
+  messageIntro: "Hello Levyous Food Store, I would like to buy these school items:",
+  groups: [
+    {
+      name: "Books & paper",
+      icon: "book",
+      items: [
+        {
+          id: "exercise-a5",
+          name: "Exercise book – A5",
+          note: "The small size",
+          variantLabel: "Pages",
+          variants: each(
+            "32 pages",
+            "48 pages",
+            "64 pages",
+            "80 pages",
+            "96 pages",
+            "120 pages",
+            "200 pages",
+          ),
+          choices: [ruling],
+        },
+        {
+          id: "exercise-a4",
+          name: "Exercise book – A4",
+          note: "The big size",
+          variantLabel: "Pages",
+          variants: each("48 pages", "64 pages", "96 pages", "120 pages", "200 pages"),
+          choices: [ruling],
+        },
+        {
+          id: "hardcover-a4",
+          name: "Hardcover book – A4",
+          variantLabel: "Size",
+          variants: each("2 quire", "3 quire", "4 quire"),
+        },
+        {
+          id: "hardcover-a5",
+          name: "Hardcover book – A5",
+          variantLabel: "Size",
+          variants: each("2 quire", "3 quire"),
+        },
+        { id: "graph-book", name: "Graph book", variants: one() },
+        { id: "drawing-book", name: "Drawing book", variants: one() },
+        {
+          id: "foolscap",
+          name: "Foolscap paper",
+          variantLabel: "Pack",
+          variants: each("Quarter ream", "Half ream", "Full ream"),
+        },
+        {
+          id: "book-covers",
+          name: "Book covers",
+          variantLabel: "Type",
+          variants: each("Brown paper", "Clear plastic"),
+        },
+      ],
+    },
+    {
+      name: "Stationery",
+      icon: "pencil",
+      items: [
+        { id: "calculator", name: "Scientific calculator", variants: one() },
+        { id: "math-set", name: "Mathematical set", variants: one() },
+        {
+          id: "pens",
+          name: "Biro pens",
+          variantLabel: "Pack",
+          variants: each("Single", "Packet"),
+          choices: [{ label: "Colour", values: ["Blue", "Black", "Red"] }],
+        },
+        {
+          id: "pencils",
+          name: "HB pencils",
+          variantLabel: "Pack",
+          variants: each("Single", "Packet"),
+        },
+        { id: "rubber", name: "Rubber (eraser)", variants: one() },
+        { id: "sharpener", name: "Sharpener", variants: one() },
+        { id: "ruler", name: "Ruler", variantLabel: "Length", variants: each("15 cm", "30 cm") },
+        { id: "crayons", name: "Crayons", variants: one() },
+        { id: "colour-pencils", name: "Colour pencils", variants: one() },
+        { id: "glue", name: "Office glue", variants: one() },
+        { id: "pencil-case", name: "Pencil case", variants: one() },
+        {
+          id: "school-bag",
+          name: "School bag",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+      ],
+    },
+    {
+      name: "Shoes & socks",
+      icon: "shoe",
+      items: [
+        {
+          id: "school-shoes",
+          name: "School shoes",
+          note: "Tell us the exact size on WhatsApp",
+          variantLabel: "Size",
+          variants: shoeSizes,
+          choices: [{ label: "Colour", values: ["Black", "Brown"] }],
+        },
+        {
+          id: "rubber-shoes",
+          name: "Rubber shoes (games)",
+          note: "Tell us the exact size on WhatsApp",
+          variantLabel: "Size",
+          variants: shoeSizes,
+          choices: [{ label: "Colour", values: ["Black", "White"] }],
+        },
+        {
+          id: "socks",
+          name: "School socks",
+          variantLabel: "Pack",
+          variants: each("1 pair", "3 pairs"),
+          choices: [
+            { label: "Colour", values: ["Grey", "White", "Black", "Navy blue", "Maroon", "Green"] },
+          ],
+        },
+        {
+          id: "slippers",
+          name: "Slippers",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+          choices: [{ label: "Colour", values: ["Blue", "Black", "Red", "Green"] }],
+        },
+        {
+          id: "crocs",
+          name: "Crocs",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+          choices: [{ label: "Colour", values: ["Black", "Navy blue", "White", "Pink"] }],
+        },
+        {
+          id: "shoe-polish",
+          name: "Shoe polish",
+          variants: one(),
+          choices: [{ label: "Colour", values: ["Black", "Brown"] }],
+        },
+        { id: "shoe-brush", name: "Shoe brush", variants: one() },
+      ],
+    },
+    {
+      name: "Boarding items",
+      icon: "bed",
+      items: [
+        {
+          id: "bucket",
+          name: "Bucket",
+          variantLabel: "Size",
+          variants: each("10 litres", "20 litres"),
+        },
+        {
+          id: "basin",
+          name: "Basin",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+        {
+          id: "metal-box",
+          name: "Metal box (trunk)",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+        {
+          id: "padlock",
+          name: "Padlock",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+        { id: "blanket", name: "Blanket", variants: one() },
+        { id: "bedsheets", name: "Bedsheets (pair)", variants: one() },
+        { id: "towel", name: "Towel", variants: one() },
+        { id: "hangers", name: "Hangers", variants: one() },
+        { id: "pegs", name: "Pegs", variants: one() },
+        { id: "plate-cup-spoon", name: "Plate, cup & spoon", variants: one() },
+        { id: "water-bottle", name: "Water bottle", variants: one() },
+        { id: "torch", name: "Torch", variants: one() },
+      ],
+    },
+    {
+      name: "Personal care",
+      icon: "soap",
+      items: [
+        { id: "bar-soap", name: "Bar soap", variants: one() },
+        { id: "bathing-soap", name: "Bathing soap", variants: one() },
+        {
+          id: "washing-powder",
+          name: "Washing powder",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+        { id: "toothpaste", name: "Toothpaste", variants: one() },
+        { id: "toothbrush", name: "Toothbrush", variants: one() },
+        {
+          id: "tissue",
+          name: "Tissue paper",
+          variantLabel: "Pack",
+          variants: each("Single roll", "Pack of 4", "Pack of 10"),
+        },
+        {
+          id: "petroleum-jelly",
+          name: "Petroleum jelly",
+          variantLabel: "Size",
+          variants: each("Small", "Medium", "Large"),
+        },
+        { id: "body-lotion", name: "Body lotion", variants: one() },
+        { id: "sanitary-pads", name: "Sanitary pads", variants: one() },
+        { id: "comb", name: "Comb", variants: one() },
+      ],
+    },
+    {
+      name: "Snacks & drinks",
+      icon: "snack",
+      items: [
+        {
+          id: "juice",
+          name: "Juice (to dilute)",
+          variantLabel: "Size",
+          variants: each("1.5 litres", "3 litres", "5 litres"),
+        },
+        {
+          id: "biscuits",
+          name: "Biscuits",
+          variantLabel: "Pack",
+          variants: each("Single packet", "Carton"),
+        },
+        { id: "sugar", name: "Sugar", variantLabel: "Size", variants: each("1 kg", "2 kg") },
+        { id: "drinking-chocolate", name: "Drinking chocolate", variants: one() },
+        {
+          id: "margarine",
+          name: "Margarine",
+          variantLabel: "Size",
+          variants: each("250 g", "500 g", "1 kg"),
+        },
+        { id: "peanut-butter", name: "Peanut butter", variants: one() },
+        { id: "tomato-sauce", name: "Tomato sauce", variants: one() },
+      ],
+    },
+  ],
+};
