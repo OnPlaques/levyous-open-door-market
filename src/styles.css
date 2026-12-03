@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/dm-sans/opsz.css";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -38,8 +40,8 @@
   --color-sun: var(--sun);
   --color-cream: var(--cream);
   --color-ink: var(--ink);
-  --font-sans: "DM Sans", sans-serif;
-  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
 }
 
 :root {
@@ -1608,4 +1610,35 @@
 
 .footer-bottom a:hover {
   color: var(--cream);
+}
+
+/* ---------- Small and in-between screens ---------- */
+.button,
+.school-bar a,
+.brand-lockup-copy small {
+  white-space: nowrap;
+}
+
+.school-bar span {
+  min-width: 0;
+}
+
+.mobile-actions {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+@media (max-width: 22.5rem) {
+  .header-inner {
+    gap: 0.5rem;
+  }
+
+  .brand-lockup-copy small {
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
+
+  .site-header .button--small {
+    padding-inline: 0.8rem;
+  }
 }

@@ -34,3 +34,5 @@ use the editor.
 - All shop content (contacts, hours, areas, retail and wholesale copy, events, school items) lives in `src/config/store.ts`; page components only render it. Why: the owner's details change often and must be edited in one place.
 - Derive displayed opening hours from `STORE.hours` via helpers in `src/lib/store-hours.ts`, never hardcode them in markup. Why: the live open/closed badge and the printed hours must always agree.
 - Build the school-order WhatsApp message and totals only in `src/lib/school-order.ts`; the school item catalogue (with nullable prices) lives in `src/config/store.ts`. Why: what the customer sees and what the shop receives must match, and unpriced items must never show a made-up price.
+- Fonts are self-hosted from `@fontsource-variable/*` (imported in `src/styles.css`, preloaded in `src/routes/__root.tsx`); do not load fonts from a remote stylesheet. Why: remote fonts arrived late and made the text blink on load.
+- Anything visible on first paint must render the same on the server and in the browser (no "loading…" text swapped in after load, no entrance animations). Why: the owner wants the page to open without blinking.

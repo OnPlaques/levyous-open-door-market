@@ -83,7 +83,8 @@ export const Route = createFileRoute("/")({
 });
 
 function OpenStatus() {
-  const [status, setStatus] = useState<StoreStatus | null>(null);
+  // Worked out straight away (also on the server) so the badge never changes text after load.
+  const [status, setStatus] = useState<StoreStatus>(() => getStoreStatus(new Date(), STORE.hours));
 
   useEffect(() => {
     const update = () => setStatus(getStoreStatus(new Date(), STORE.hours));
@@ -93,9 +94,9 @@ function OpenStatus() {
   }, []);
 
   return (
-    <div className="status-badge" data-open={status?.isOpen}>
+    <div className="status-badge" data-open={status.isOpen} suppressHydrationWarning>
       <span className="status-dot" aria-hidden="true" />
-      <span>{status?.label ?? "Checking today’s hours…"}</span>
+      <span suppressHydrationWarning>{status.label}</span>
     </div>
   );
 }
