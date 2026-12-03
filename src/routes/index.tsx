@@ -3,24 +3,40 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   Check,
+  ChevronDown,
   Clock3,
+  CupSoda,
+  GlassWater,
   MapPin,
   MessageCircle,
   Navigation,
+  Package,
   PackageCheck,
+  PartyPopper,
   Phone,
   Plus,
-  Quote,
   ShoppingBag,
   Store,
+  Wheat,
 } from "lucide-react";
 
 import { CategoryShowcase } from "@/components/store/CategoryShowcase";
 import { BrandMark, StoreIllustration } from "@/components/store/StoreIllustration";
 import { CallLink, DirectionsLink, WhatsAppLink } from "@/components/store/StoreActions";
-import { AREAS, FAQS, PAGE_COPY, REVIEW_PLACEHOLDERS, STORE, WHOLESALE } from "@/config/store";
-import { formatTime, getNairobiDayAndMinutes, getStoreStatus } from "@/lib/store-hours";
+import { AREAS, EVENTS, FAQS, PAGE_COPY, STORE, WHOLESALE } from "@/config/store";
+import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
+
+const eventIcons = {
+  package: Package,
+  wheat: Wheat,
+  glass: GlassWater,
+  cup: CupSoda,
+  party: PartyPopper,
+  plus: Plus,
+};
+
+const hoursSummary = getHoursSummary(STORE.hours);
 
 const title = "Levyous Food Store – Retail and wholesale in Marram, Solai";
 const description =
@@ -87,11 +103,9 @@ function OpenStatus() {
 
 function Index() {
   const [shoppingMode, setShoppingMode] = useState<"retail" | "wholesale">("retail");
-  const [today, setToday] = useState<string | null>(null);
+  const [eventsOpen, setEventsOpen] = useState(false);
 
   useEffect(() => {
-    setToday(getNairobiDayAndMinutes(new Date()).day);
-
     let frame = 0;
     const updateProgress = () => {
       frame = 0;
@@ -150,7 +164,9 @@ function Index() {
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#shop">Shop</a>
-            <a href="#areas">Areas</a>
+            <a href="#events" onClick={() => setEventsOpen(true)}>
+              Events
+            </a>
             <a href="#visit">Visit</a>
             <a href="#faq">FAQs</a>
           </nav>
@@ -196,19 +212,54 @@ function Index() {
           </a>
         </section>
 
-        <div className="area-strip" aria-label={`Areas served: ${AREAS.join(", ")}`}>
-          <div className="area-track" aria-hidden="true">
-            {[0, 1].map((group) => (
-              <div className="area-group" key={group}>
-                {AREAS.map((area) => (
-                  <span key={`${group}-${area}`}>
-                    {area} <Plus aria-hidden="true" />
-                  </span>
-                ))}
+        <section
+          className="events"
+          id="events"
+          aria-label="Shopping for weddings and events"
+          data-open={eventsOpen}
+        >
+          <button
+            type="button"
+            className="events-tab"
+            aria-expanded={eventsOpen}
+            aria-controls="events-panel"
+            onClick={() => setEventsOpen((open) => !open)}
+          >
+            <span className="events-tab-icon">
+              <PartyPopper aria-hidden="true" />
+            </span>
+            <span className="events-tab-copy">
+              <strong>{EVENTS.bannerTitle}</strong>
+              <small>{EVENTS.bannerNote}</small>
+            </span>
+            <ChevronDown className="events-tab-chevron" aria-hidden="true" />
+          </button>
+          <div className="events-panel" id="events-panel" inert={!eventsOpen}>
+            <div className="events-panel-inner">
+              <div className="events-body">
+                <div className="events-copy">
+                  <h2>{EVENTS.title}</h2>
+                  <p>{EVENTS.description}</p>
+                  <WhatsAppLink message={EVENTS.message} className="button button--accent">
+                    <MessageCircle aria-hidden="true" />
+                    Send your event list
+                  </WhatsAppLink>
+                </div>
+                <ul className="events-items">
+                  {EVENTS.items.map((item) => {
+                    const Icon = eventIcons[item.icon];
+                    return (
+                      <li key={item.name}>
+                        <Icon aria-hidden="true" />
+                        {item.name}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            ))}
+            </div>
           </div>
-        </div>
+        </section>
 
         <section className="section" id="shop" aria-labelledby="shop-title">
           <div className="shopping-header" data-reveal>
@@ -275,26 +326,28 @@ function Index() {
         </section>
 
         <section className="areas-section" id="areas" aria-labelledby="areas-title">
-          <div className="areas-inner">
-            <div className="areas-copy" data-reveal>
+          <div className="areas-inner" data-reveal>
+            <div className="areas-copy">
               <p className="eyebrow">Close to home</p>
               <h2 id="areas-title">{PAGE_COPY.areasTitle}</h2>
               <p>{PAGE_COPY.areasDescription}</p>
+            </div>
+            <div className="areas-side">
+              <ul className="area-chips">
+                {AREAS.map((area) => (
+                  <li key={area}>
+                    <MapPin aria-hidden="true" />
+                    {area}
+                  </li>
+                ))}
+              </ul>
               <WhatsAppLink
                 message="Hello Levyous Food Store, I would like to ask about shopping or delivery in my area. I am in:"
-                className="button button--cream mt-7"
+                className="button button--cream"
               >
                 <MessageCircle aria-hidden="true" /> Ask about your area
               </WhatsAppLink>
             </div>
-            <ul className="area-list" data-reveal>
-              {AREAS.map((area, index) => (
-                <li key={area}>
-                  <span>{area}</span>
-                  <small>{index === 0 ? "Our home" : "Area served"}</small>
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
@@ -302,7 +355,6 @@ function Index() {
           <div className="visit-copy" data-reveal>
             <p className="eyebrow">Visit the store</p>
             <h2 id="visit-title">{PAGE_COPY.visitTitle}</h2>
-            <p>{STORE.address}</p>
           </div>
           <div className="visit-grid">
             <div className="map-card" data-reveal>
@@ -325,74 +377,61 @@ function Index() {
                 <DirectionsLink className="button button--primary button--small">Go</DirectionsLink>
               </div>
             </div>
-            <div className="hours-card" data-reveal>
-              <div className="hours-card-header">
-                <h3>Opening hours</h3>
-                <Clock3 aria-hidden="true" />
+            <div className="info-card" data-reveal>
+              <div className="info-row">
+                <span className="info-icon">
+                  <Clock3 aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Opening hours</h3>
+                  {hoursSummary.map((group) => (
+                    <p className="info-main" key={group.days}>
+                      {group.days}
+                      <span>{group.time}</span>
+                    </p>
+                  ))}
+                  {!STORE.hoursConfirmed && (
+                    <p className="info-note">Sample hours. Please confirm before visiting.</p>
+                  )}
+                </div>
               </div>
-              <dl className="hours-list">
-                {STORE.hours.map((entry) => (
-                  <div className="hours-row" data-today={today === entry.day} key={entry.day}>
-                    <dt>
-                      {entry.day}
-                      {today === entry.day ? " · Today" : ""}
-                    </dt>
-                    <dd>
-                      {formatTime(entry.open)}–{formatTime(entry.close)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              {!STORE.hoursConfirmed && (
-                <p className="hours-note">
-                  Sample hours from the brief. Please confirm before visiting.
-                </p>
-              )}
+              <div className="info-row">
+                <span className="info-icon">
+                  <MapPin aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Where we are</h3>
+                  <p className="info-note">{STORE.address}</p>
+                </div>
+              </div>
+              <div className="info-row">
+                <span className="info-icon">
+                  <Phone aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>Call the shop</h3>
+                  <a className="info-link" href={`tel:${STORE.phoneHref}`}>
+                    {STORE.phoneDisplay}
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="section pt-0" aria-labelledby="reviews-title">
-          <div className="section-heading" data-reveal>
-            <p className="eyebrow">From the community</p>
+        {STORE.googleReviewUrl && (
+          <section className="section review-band" aria-labelledby="reviews-title" data-reveal>
             <h2 id="reviews-title">{PAGE_COPY.reviewTitle}</h2>
-            <p>
-              Real Google reviews will be added here. No invented praise, just honest experiences.
-            </p>
-          </div>
-          <div className="reviews-grid">
-            {REVIEW_PLACEHOLDERS.map((review, index) => (
-              <article
-                className={`review-card reveal-delay-${index + 1}`}
-                data-reveal
-                key={review.title}
-              >
-                <Quote aria-hidden="true" />
-                <div>
-                  <h3>{review.title}</h3>
-                  <p>{review.text}</p>
-                </div>
-                <small>{review.label}</small>
-              </article>
-            ))}
-          </div>
-          <div className="review-action" data-reveal>
-            {STORE.googleReviewUrl ? (
-              <a
-                href={STORE.googleReviewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="button button--outline"
-              >
-                Leave a Google review <ArrowRight aria-hidden="true" />
-              </a>
-            ) : (
-              <button className="button button--outline" type="button" disabled>
-                Leave a Google review <ArrowRight aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </section>
+            <a
+              href={STORE.googleReviewUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="button button--outline"
+            >
+              Leave a Google review <ArrowRight aria-hidden="true" />
+            </a>
+          </section>
+        )}
 
         <section className="section faq-section" id="faq" aria-labelledby="faq-title">
           <div className="section-heading" data-reveal>
@@ -456,7 +495,7 @@ function Index() {
             </span>
           </div>
           <div className="footer-bottom">
-            © {new Date().getFullYear()} {STORE.name}. Made for our neighbours in Solai.
+            © {new Date().getFullYear()} {STORE.name}. Retail and wholesale.
           </div>
         </div>
       </footer>

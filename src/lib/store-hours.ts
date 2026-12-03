@@ -69,3 +69,20 @@ export function getStoreStatus(date: Date, schedule: readonly StoreDay[]): Store
 
   return { isOpen: false, label: "Opening hours unavailable" };
 }
+
+/** Groups consecutive days that share the same hours, e.g. "Monday – Sunday". */
+export function getHoursSummary(schedule: readonly StoreDay[]) {
+  const groups: { first: StoreDay; last: StoreDay }[] = [];
+  for (const entry of schedule) {
+    const current = groups[groups.length - 1];
+    if (current && current.last.open === entry.open && current.last.close === entry.close) {
+      current.last = entry;
+    } else {
+      groups.push({ first: entry, last: entry });
+    }
+  }
+  return groups.map(({ first, last }) => ({
+    days: first.day === last.day ? first.day : `${first.day} – ${last.day}`,
+    time: `${formatTime(first.open)} – ${formatTime(first.close)}`,
+  }));
+}

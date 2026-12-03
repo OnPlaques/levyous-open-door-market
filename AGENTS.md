@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All shop content (contacts, hours, areas, categories, events, copy) lives in `src/config/store.ts`; page components only render it. Why: the owner's details change often and must be edited in one place.
+- Derive displayed opening hours from `STORE.hours` via helpers in `src/lib/store-hours.ts`, never hardcode them in markup. Why: the live open/closed badge and the printed hours must always agree.

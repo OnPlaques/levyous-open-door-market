@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { STORE } from "@/config/store";
-import { formatTime, getStoreStatus } from "./store-hours";
+import { formatTime, getHoursSummary, getStoreStatus } from "./store-hours";
 
 // Nairobi is UTC+3. These dates exercise the confirmed 6:30am–10:00pm daily hours.
 describe("store opening hours", () => {
@@ -38,5 +38,11 @@ describe("store opening hours", () => {
   it("formats the confirmed times in friendly 12-hour form", () => {
     expect(formatTime("06:30")).toBe("6:30am");
     expect(formatTime("22:00")).toBe("10:00pm");
+  });
+
+  it("shows the week as one Monday – Sunday line", () => {
+    expect(getHoursSummary(STORE.hours)).toEqual([
+      { days: "Monday – Sunday", time: "6:30am – 10:00pm" },
+    ]);
   });
 });

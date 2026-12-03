@@ -108,23 +108,23 @@ export const WHOLESALE = {
     "Hello Levyous Food Store, I run a small shop and would like to request wholesale prices. Here is my list:",
 } as const;
 
-export const REVIEW_PLACEHOLDERS = [
-  {
-    title: "Your shopping experience",
-    text: "A real customer review can live here once it has been added.",
-    label: "Google review placeholder",
-  },
-  {
-    title: "A word from a local family",
-    text: "Share what you bought and how your visit to Levyous went.",
-    label: "Customer story placeholder",
-  },
-  {
-    title: "A note from a retailer",
-    text: "Wholesale customers can share their experience of ordering in bulk.",
-    label: "Retailer review placeholder",
-  },
-] as const;
+export const EVENTS = {
+  bannerTitle: "Planning a wedding or event?",
+  bannerNote: "Tap to see what you can shop for it here",
+  title: "Shop for your big day in one place.",
+  description:
+    "Weddings, parties and other gatherings need a lot at once. Send us your list and ask about bulk quantities.",
+  items: [
+    { name: "Bulk sugar", icon: "package" },
+    { name: "Baking flour", icon: "wheat" },
+    { name: "Juice", icon: "glass" },
+    { name: "Soda", icon: "cup" },
+    { name: "Decorations", icon: "party" },
+    { name: "And many more", icon: "plus" },
+  ],
+  message:
+    "Hello Levyous Food Store, I am planning an event and would like to shop with you. Here is my list:",
+} as const;
 
 export const FAQS = [
   {
@@ -162,5 +162,5 @@ export const PAGE_COPY = {
   areasDescription:
     "Local families and small retailers are welcome. Ask us about retail shopping, bulk orders and delivery options in your area.",
   visitTitle: "Come by. Say hello. Stock up.",
-  reviewTitle: "Good neighbours. Real experiences.",
+  reviewTitle: "Shopped with us? Tell your neighbours.",
 } as const;
