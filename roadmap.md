@@ -7,5 +7,5 @@
 - [x] Add the confirmed call number 0725 520 386 to all call actions and footer.
 - [x] Connect the confirmed WhatsApp number +254 792 910 360 to orders and wholesale requests.
 - [x] Set confirmed opening hours to every day, 6:30am–10:00pm, and update time tests.
-- [ ] Replace the area map with the exact shop pin — waiting for the shop's Google Maps link.
+- [ ] Replace the area map with the exact shop pin — Google Maps searches for Maram/Marram Centre and Levyous returned no reliable match; waiting for a dropped pin shared from outside the shop.
 - [ ] Activate the Google review button — waiting for the shop's Google review link.
