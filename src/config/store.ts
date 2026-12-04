@@ -143,7 +143,7 @@ export const PAGE_COPY = {
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   areasTitle: "Serving all of Solai.",
   areasDescription:
-    "Murram, Chamasis, Sigito, Majitamu, KFA and Kamukunji are all inside Solai. Ask us about retail shopping, bulk orders and delivery in your area.",
+    "Ask us about retail shopping, bulk orders and delivery in your area.",
   visitTitle: "Come by. Say hello. Stock up.",
   reviewTitle: "Shopped with us? Tell your neighbours.",
 } as const;
