@@ -41,12 +41,12 @@ export function AreaPins() {
       </p>
       <ul className="area-pins" aria-label={`Places we serve inside ${AREA_REGION}`}>
         {AREAS.map((area, index) => (
-          <li className="area-pin" data-home={area === "Marram"} key={area} style={{ "--i": index } as CSSProperties}>
+          <li className="area-pin" data-home={area === "Murram"} key={area} style={{ "--i": index } as CSSProperties}>
             <span className="area-pin-mark" aria-hidden="true">
               <MapPin />
             </span>
             <span className="area-pin-name">{area}</span>
-            {area === "Marram" && <small className="area-pin-note">Our shop</small>}
+            {area === "Murram" && <small className="area-pin-note">Our shop</small>}
           </li>
         ))}
       </ul>

@@ -38,9 +38,9 @@ const eventIcons = {
 
 const hoursSummary = getHoursSummary(STORE.hours);
 
-const title = "Levyous Food Store – Retail and wholesale in Marram, Solai";
+const title = "Levyous Food Store – Retail and wholesale in Murram, Solai";
 const description =
-  "Shop groceries, school items, drinks and household essentials in Marram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
+  "Shop groceries, school items, drinks and household essentials in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/")({
           description,
           address: {
             "@type": "PostalAddress",
-            streetAddress: "Marram area, past Kamukunji trading centre",
+            streetAddress: "Murram area, past Kamukunji trading centre",
             addressLocality: "Solai",
             addressRegion: "Nakuru County",
             addressCountry: "KE",
@@ -460,7 +460,7 @@ function Index() {
           <div className="footer-links">
             <h2>Find us</h2>
             <span>
-              <MapPin aria-hidden="true" /> Marram, Solai
+              <MapPin aria-hidden="true" /> Murram, Solai
             </span>
             <span>
               <Store aria-hidden="true" /> Past Kamukunji trading centre

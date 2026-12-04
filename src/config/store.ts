@@ -7,8 +7,8 @@
 export const STORE = {
   name: "Levyous Food Store",
   shortName: "Levyous",
-  location: "Marram, Solai",
-  address: "Marram area, Solai, Nakuru County, past Kamukunji trading centre",
+  location: "Murram, Solai",
+  address: "Murram area, Solai, Nakuru County, past Kamukunji trading centre",
   county: "Nakuru County",
   country: "Kenya",
   // Use digits only for WhatsApp, including country code: e.g. 2547XXXXXXXX.
@@ -17,7 +17,7 @@ export const STORE = {
   whatsappNumber: "254792910360",
   googleMapsConfirmed: false,
   googleMapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Marram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya",
+    "https://www.google.com/maps/search/?api=1&query=Murram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya",
   googleReviewUrl: "",
   // Confirmed by the shop: open every day from 6:30am to 10:00pm.
   hoursConfirmed: true,
@@ -34,7 +34,7 @@ export const STORE = {
 
 // Solai is the whole area. Every place below is inside Solai.
 export const AREA_REGION = "Solai";
-export const AREAS = ["Marram", "Chamasis", "Sigito", "Majitamu", "KFA", "Kamukunji"] as const;
+export const AREAS = ["Murram", "Chamasis", "Sigito", "Majitamu", "KFA", "Kamukunji"] as const;
 
 export const RETAIL = {
   eyebrow: "For homes & families",
@@ -138,12 +138,12 @@ export const PAGE_COPY = {
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Shop everyday essentials for your family, or buy in bulk for your business, all in Marram, Solai.",
+    "Shop everyday essentials for your family, or buy in bulk for your business, all in Murram, Solai.",
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   areasTitle: "Serving all of Solai.",
   areasDescription:
-    "Marram, Chamasis, Sigito, Majitamu, KFA and Kamukunji are all inside Solai. Ask us about retail shopping, bulk orders and delivery in your area.",
+    "Murram, Chamasis, Sigito, Majitamu, KFA and Kamukunji are all inside Solai. Ask us about retail shopping, bulk orders and delivery in your area.",
   visitTitle: "Come by. Say hello. Stock up.",
   reviewTitle: "Shopped with us? Tell your neighbours.",
 } as const;

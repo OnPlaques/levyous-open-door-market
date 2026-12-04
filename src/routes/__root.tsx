@@ -85,17 +85,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Levyous Food Store | Marram, Solai" },
+      { title: "Levyous Food Store | Murram, Solai" },
       {
         name: "description",
         content:
-          "Groceries, fresh produce and household essentials for local families and small shops in Marram, Solai.",
+          "Groceries, fresh produce and household essentials for local families and small shops in Murram, Solai.",
       },
       { name: "author", content: "Levyous Food Store" },
-      { property: "og:title", content: "Levyous Food Store | Marram, Solai" },
+      { property: "og:title", content: "Levyous Food Store | Murram, Solai" },
       {
         property: "og:description",
-        content: "Your local retail and wholesale food and household store in Marram, Solai.",
+        content: "Your local retail and wholesale food and household store in Murram, Solai.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
