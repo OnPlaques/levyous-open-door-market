@@ -171,15 +171,6 @@ function Index() {
               <strong>{STORE.name}</strong> — {PAGE_COPY.heroDescription}
             </p>
             <OpenStatus />
-            <div className="hero-actions">
-              <WhatsAppLink
-                message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
-                className="button button--accent"
-              >
-                <MessageCircle aria-hidden="true" />
-                Order on WhatsApp
-              </WhatsAppLink>
-            </div>
             {!STORE.hoursConfirmed && (
               <p className="hero-footnote">
                 Opening hours shown are samples awaiting confirmation.
@@ -257,12 +248,6 @@ function Index() {
                   </li>
                 ))}
               </ul>
-              <WhatsAppLink
-                message="Hello Levyous Food Store, I would like to ask about shopping or delivery in my area. I am in:"
-                className="button button--cream"
-              >
-                <MessageCircle aria-hidden="true" /> Ask about your area
-              </WhatsAppLink>
             </div>
           </div>
         </section>
@@ -313,10 +298,6 @@ function Index() {
                   </li>
                 ))}
               </ul>
-              <WhatsAppLink message={shopPanel.message} className="button button--cream">
-                <MessageCircle aria-hidden="true" />
-                {shopPanel.cta}
-              </WhatsAppLink>
             </div>
             <div className="wholesale-steps">
               {shopPanel.steps.map((step) => (
@@ -349,7 +330,6 @@ function Index() {
             <div className="visit-copy">
               <p className="eyebrow">Visit the store</p>
               <h2 id="visit-title">{PAGE_COPY.visitTitle}</h2>
-              <CallLink className="button button--primary">Call {STORE.phoneDisplay}</CallLink>
             </div>
             <div className="info-card">
               <div className="info-row">
@@ -405,7 +385,7 @@ function Index() {
         <div className="footer-inner">
           <div className="footer-cta">
             <h2>Ready when you are.</h2>
-            <p>Send your list on WhatsApp or call the shop. We will get your order ready.</p>
+            <p>Send your list on WhatsApp and we will get your order ready.</p>
             <div className="footer-cta-actions">
               <WhatsAppLink
                 message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
@@ -414,7 +394,6 @@ function Index() {
                 <MessageCircle aria-hidden="true" />
                 Order on WhatsApp
               </WhatsAppLink>
-              <CallLink className="button button--cream">Call us</CallLink>
             </div>
           </div>
           <div className="footer-brand">
@@ -439,20 +418,14 @@ function Index() {
           <div className="footer-links" id="contact-details">
             <h2>Talk to us</h2>
             {STORE.phoneDisplay ? (
-              <a href={`tel:${STORE.phoneHref}`}>
+              <span>
                 <Phone aria-hidden="true" /> {STORE.phoneDisplay}
-              </a>
+              </span>
             ) : (
               <span>
                 <Phone aria-hidden="true" /> Phone number being added
               </span>
             )}
-            <WhatsAppLink
-              message="Hello Levyous Food Store, I would like to make an enquiry."
-              className=""
-            >
-              <MessageCircle aria-hidden="true" /> WhatsApp the shop
-            </WhatsAppLink>
           </div>
           <div className="footer-bottom">
             <span>
@@ -465,15 +438,6 @@ function Index() {
         </div>
       </footer>
 
-      <nav className="mobile-actions" aria-label="Quick contact actions">
-        <CallLink className="button">Call</CallLink>
-        <WhatsAppLink
-          message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
-          className="button button--mobile-primary"
-        >
-          <MessageCircle aria-hidden="true" /> WhatsApp
-        </WhatsAppLink>
-      </nav>
     </div>
   );
 }

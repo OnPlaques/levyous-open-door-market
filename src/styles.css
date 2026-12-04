@@ -1700,12 +1700,9 @@ html {
   justify-content: center;
 }
 
+/* The decorative ring behind the hero is removed */
 .hero::before {
-  top: 50%;
-  right: auto;
-  left: 50%;
-  width: min(56rem, 130%);
-  transform: translate(-50%, -50%);
+  display: none;
 }
 
 .hero .eyebrow::after,
@@ -2029,4 +2026,13 @@ summary:focus-visible {
       animation-range: 0 6rem;
     }
   }
+}
+
+/* The floating Call/WhatsApp bar is gone, so bring things back down */
+.school-bar {
+  bottom: 1rem;
+}
+
+.footer-inner {
+  padding-bottom: 3.5rem;
 }
