@@ -22,7 +22,8 @@ import {
 
 import { SchoolShop } from "@/components/store/SchoolShop";
 import { CallLink, WhatsAppLink } from "@/components/store/StoreActions";
-import { AREAS, EVENTS, FAQS, PAGE_COPY, RETAIL, STORE, WHOLESALE } from "@/config/store";
+import { AREA_REGION, AREAS, EVENTS, FAQS, PAGE_COPY, RETAIL, STORE, WHOLESALE } from "@/config/store";
+import { AreaPins } from "@/components/store/AreaPins";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
 
@@ -73,7 +74,7 @@ export const Route = createFileRoute("/")({
             opens: entry.open,
             closes: entry.close,
           })),
-          areaServed: [...AREAS],
+          areaServed: [AREA_REGION, ...AREAS],
           ...(STORE.googleMapsConfirmed ? { hasMap: STORE.googleMapsUrl } : {}),
         }),
       },
@@ -298,16 +299,7 @@ function Index() {
               <h2 id="areas-title">{PAGE_COPY.areasTitle}</h2>
               <p>{PAGE_COPY.areasDescription}</p>
             </div>
-            <div className="areas-side">
-              <ul className="area-chips">
-                {AREAS.map((area) => (
-                  <li key={area}>
-                    <MapPin aria-hidden="true" />
-                    {area}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <AreaPins />
           </div>
         </section>
 

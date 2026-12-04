@@ -32,7 +32,9 @@ export const STORE = {
   ],
 } as const;
 
-export const AREAS = ["Marram", "Chamasis", "Majitamu", "Sigito", "Solai"] as const;
+// Solai is the whole area. Every place below is inside Solai.
+export const AREA_REGION = "Solai";
+export const AREAS = ["Marram", "Chamasis", "Sigito", "Majitamu", "KFA", "Kamukunji"] as const;
 
 export const RETAIL = {
   eyebrow: "For homes & families",
@@ -139,9 +141,9 @@ export const PAGE_COPY = {
     "Shop everyday essentials for your family, or buy in bulk for your business, all in Marram, Solai.",
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
-  areasTitle: "Serving Marram and beyond.",
+  areasTitle: "Serving all of Solai.",
   areasDescription:
-    "Local families and small retailers are welcome. Ask us about retail shopping, bulk orders and delivery options in your area.",
+    "Marram, Chamasis, Sigito, Majitamu, KFA and Kamukunji are all inside Solai. Ask us about retail shopping, bulk orders and delivery in your area.",
   visitTitle: "Come by. Say hello. Stock up.",
   reviewTitle: "Shopped with us? Tell your neighbours.",
 } as const;
