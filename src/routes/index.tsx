@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   Store,
   Wheat,
+  X,
 } from "lucide-react";
 
 import { SchoolShop } from "@/components/store/SchoolShop";
@@ -105,6 +106,51 @@ function Index() {
   const [eventsOpen, setEventsOpen] = useState(false);
   const shopPanel = shoppingMode === "retail" ? RETAIL : WHOLESALE;
   const [schoolOpen, setSchoolOpen] = useState(false);
+  const openedInApp = useRef(false);
+
+  // The School and Events banners open as their own full page. The address
+  // hash (#school, #events) drives it, so the phone's Back button closes it too.
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash;
+      setSchoolOpen(hash === "#school");
+      setEventsOpen(hash === "#events");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const openPage = useCallback((name: "school" | "events") => {
+    openedInApp.current = true;
+    window.location.hash = name;
+  }, []);
+
+  const closePage = useCallback(() => {
+    if (openedInApp.current) {
+      openedInApp.current = false;
+      window.history.back();
+    } else {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      setSchoolOpen(false);
+      setEventsOpen(false);
+    }
+  }, []);
+
+  const pageOpen = schoolOpen || eventsOpen;
+
+  useEffect(() => {
+    document.documentElement.style.overflow = pageOpen ? "hidden" : "";
+    if (!pageOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePage();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+    };
+  }, [pageOpen, closePage]);
 
   useEffect(() => {
     let frame = 0;
@@ -144,10 +190,10 @@ function Index() {
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             <a href="#shop">Shop</a>
-            <a href="#school" onClick={() => setSchoolOpen(true)}>
+            <a href="#school">
               School
             </a>
-            <a href="#events" onClick={() => setEventsOpen(true)}>
+            <a href="#events">
               Events
             </a>
             <a href="#visit">Visit</a>
@@ -179,7 +225,10 @@ function Index() {
         </section>
 
         <div className="banner-stack">
-          <SchoolShop open={schoolOpen} onToggle={() => setSchoolOpen((open) => !open)} />
+          <SchoolShop
+            open={schoolOpen}
+            onToggle={() => (schoolOpen ? closePage() : openPage("school"))}
+          />
 
           <section
             className="events"
@@ -192,7 +241,7 @@ function Index() {
               className="events-tab"
               aria-expanded={eventsOpen}
               aria-controls="events-panel"
-              onClick={() => setEventsOpen((open) => !open)}
+              onClick={() => (eventsOpen ? closePage() : openPage("events"))}
             >
               <span className="events-tab-icon">
                 <PartyPopper aria-hidden="true" />
@@ -204,6 +253,17 @@ function Index() {
               <ChevronDown className="events-tab-chevron" aria-hidden="true" />
             </button>
             <div className="events-panel" id="events-panel" inert={!eventsOpen}>
+              <div className="page-bar">
+                <span className="page-bar-title">{EVENTS.bannerTitle}</span>
+                <button
+                  type="button"
+                  className="page-close"
+                  aria-label="Close and go back to the main page"
+                  onClick={closePage}
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </div>
               <div className="events-panel-inner">
                 <div className="events-body">
                   <div className="events-copy">

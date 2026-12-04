@@ -13,6 +13,7 @@ import {
   Plus,
   ShoppingCart,
   Trash2,
+  X,
 } from "lucide-react";
 
 import { SCHOOL } from "@/config/store";
@@ -173,6 +174,17 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
         <ChevronDown className="events-tab-chevron" aria-hidden="true" />
       </button>
       <div className="events-panel" id="school-panel" inert={!open}>
+        <div className="page-bar">
+          <span className="page-bar-title">{SCHOOL.bannerTitle}</span>
+          <button
+            type="button"
+            className="page-close"
+            aria-label="Close and go back to the main page"
+            onClick={onToggle}
+          >
+            <X aria-hidden="true" />
+          </button>
+        </div>
         <div className="events-panel-inner">
           <div className="school-body">
             <div className="school-intro">
@@ -268,7 +280,17 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
                 <span>
                   {countLabel} · {totalLabel}
                 </span>
-                <a href="#school-list">View list</a>
+                <a
+                  href="#school-list"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document
+                      .getElementById("school-list")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  View list
+                </a>
               </div>
             )}
           </div>

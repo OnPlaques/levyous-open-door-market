@@ -2247,4 +2247,100 @@ body { background: #fffdfb; color: #302044; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-.hero::before { display: none; }
+/* --------------------------------------------------------------------------
+   School and Events open as their own full page, with a small X to go back
+   -------------------------------------------------------------------------- */
+.events-tab-chevron,
+.events[data-open="true"] .events-tab-chevron {
+  transform: rotate(-90deg);
+}
+
+.events:not([data-open="true"]) .page-bar {
+  display: none;
+}
+
+.events[data-open="true"] .events-panel {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: block;
+  width: auto;
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  animation: page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.events[data-open="true"] .events-panel-inner {
+  min-height: 0;
+  overflow: visible;
+  padding-bottom: 3rem;
+}
+
+.events[data-open="true"] .events-body,
+.events[data-open="true"] .school-body {
+  margin-top: 1.25rem;
+}
+
+.page-bar {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(0.8rem + env(safe-area-inset-top, 0px)) max(1.25rem, env(safe-area-inset-right, 0px))
+    0.8rem max(1.25rem, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.page-bar-title {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+
+.page-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.page-close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.page-close:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
