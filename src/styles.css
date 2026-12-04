@@ -1658,3 +1658,375 @@
     padding-inline: 0.8rem;
   }
 }
+
+/* =====================================================================
+   Design layer: one continuous page, centred composition, quiet motion.
+   Sits at the end of the file so it refines the rules above.
+   ===================================================================== */
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* One continuous page: a soft wash behind every section */
+.site-shell {
+  background:
+    radial-gradient(
+      52rem 30rem at 50% -6%,
+      color-mix(in oklab, var(--sun) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40rem 26rem at 100% 40%,
+      color-mix(in oklab, var(--leaf) 9%, transparent),
+      transparent 70%
+    ),
+    var(--background);
+}
+
+/* ---------- Centred composition (all screen sizes) ---------- */
+.hero {
+  justify-items: center;
+  text-align: center;
+}
+
+.hero h1,
+.hero-description {
+  margin-inline: auto;
+}
+
+.hero .eyebrow,
+.hero-actions {
+  justify-content: center;
+}
+
+.hero::before {
+  top: 50%;
+  right: auto;
+  left: 50%;
+  width: min(56rem, 130%);
+  transform: translate(-50%, -50%);
+}
+
+.hero .eyebrow::after,
+.section-heading .eyebrow::after,
+.areas-copy .eyebrow::after,
+.visit-copy .eyebrow::after {
+  width: 1.8rem;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+
+.section-heading,
+.areas-copy,
+.visit-copy {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-heading > p:not(.eyebrow),
+.areas-copy > p:not(.eyebrow),
+.visit-copy > p:not(.eyebrow) {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.shopping-header {
+  align-items: center;
+  text-align: center;
+}
+
+@media (min-width: 60rem) {
+  .shopping-header {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mode-switch {
+    margin-bottom: 0;
+  }
+}
+
+/* Areas: a rounded panel inside the page, not a full-width band */
+.areas-section {
+  width: min(100% - 2rem, 76rem);
+  margin: 1rem auto 0;
+  overflow: hidden;
+  border-radius: 2rem;
+}
+
+.areas-inner {
+  width: 100%;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 2rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.areas-side {
+  justify-items: center;
+}
+
+.area-chips {
+  justify-content: center;
+}
+
+@media (min-width: 40rem) {
+  .areas-section {
+    width: min(100% - 3rem, 76rem);
+  }
+}
+
+@media (min-width: 60rem) {
+  .areas-inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 4.5rem 3rem;
+  }
+}
+
+/* Visit: heading first, details centred underneath */
+.visit-grid {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 2rem;
+  text-align: center;
+}
+
+@media (min-width: 60rem) {
+  .visit-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 2.25rem;
+  }
+}
+
+.info-card {
+  width: min(100%, 44rem);
+  text-align: left;
+}
+
+.review-band {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.faq-list {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+/* ---------- Footer with its own call to action ---------- */
+.site-footer {
+  margin-top: 4rem;
+  border-radius: 2.5rem 2.5rem 0 0;
+}
+
+.footer-cta {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: center;
+  gap: 1rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--cream) 15%, transparent);
+  text-align: center;
+}
+
+.footer-cta h2 {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.footer-cta p {
+  max-width: 34rem;
+  margin: 0;
+  color: color-mix(in oklab, var(--cream) 70%, transparent);
+  line-height: 1.6;
+}
+
+.footer-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Small interactions that answer a tap or hover ---------- */
+.desktop-nav a {
+  position: relative;
+  padding-block: 0.4rem;
+}
+
+.desktop-nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.desktop-nav a:hover::after,
+.desktop-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.button svg {
+  transition: transform 200ms ease;
+}
+
+.button--outline:hover svg:last-child {
+  transform: translateX(4px);
+}
+
+.button--accent:hover:not(:disabled) {
+  box-shadow: 0 14px 28px -14px color-mix(in oklab, var(--accent) 75%, transparent);
+}
+
+.button--primary:hover:not(:disabled) {
+  box-shadow: 0 14px 28px -14px color-mix(in oklab, var(--primary) 75%, transparent);
+}
+
+.mode-switch button {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.area-chips li {
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.area-chips li:hover {
+  border-color: var(--sun);
+  background: color-mix(in oklab, var(--primary-foreground) 12%, transparent);
+  transform: translateY(-2px);
+}
+
+.faq-item summary {
+  transition: color 180ms ease;
+}
+
+.faq-item summary:hover {
+  color: var(--primary);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* The "open now" dot breathes, so the badge reads as live */
+@keyframes live-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--leaf) 18%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklab, var(--leaf) 4%, transparent);
+  }
+}
+
+.status-badge[data-open="true"] .status-dot {
+  animation: live-pulse 2.6s ease-in-out infinite;
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* One quick opening moment: the hero settles in, line by line */
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero-copy > * {
+    animation: hero-rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero-copy > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .hero-copy > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .hero-copy > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .hero-copy > :nth-child(5) {
+    animation-delay: 280ms;
+  }
+  .hero-copy > :nth-child(6) {
+    animation-delay: 350ms;
+  }
+}
+
+/* Content reveals as it scrolls into view. Browsers without scroll-driven
+   animation simply show everything straight away, so nothing flashes. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translateY(1.75rem);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes header-settle {
+      from {
+        border-bottom-color: transparent;
+        box-shadow: none;
+      }
+      to {
+        box-shadow: 0 10px 30px -22px color-mix(in oklab, var(--foreground) 60%, transparent);
+      }
+    }
+
+    .section-heading,
+    .wholesale-panel,
+    .areas-inner,
+    .visit-copy,
+    .info-card,
+    .faq-item,
+    .review-band,
+    .footer-cta {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .site-header {
+      animation: header-settle linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 6rem;
+    }
+  }
+}

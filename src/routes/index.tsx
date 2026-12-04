@@ -403,6 +403,20 @@ function Index() {
 
       <footer className="site-footer">
         <div className="footer-inner">
+          <div className="footer-cta">
+            <h2>Ready when you are.</h2>
+            <p>Send your list on WhatsApp or call the shop. We will get your order ready.</p>
+            <div className="footer-cta-actions">
+              <WhatsAppLink
+                message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
+                className="button button--accent"
+              >
+                <MessageCircle aria-hidden="true" />
+                Order on WhatsApp
+              </WhatsAppLink>
+              <CallLink className="button button--cream">Call us</CallLink>
+            </div>
+          </div>
           <div className="footer-brand">
             <a className="brand-lockup" href="#top">
               <BrandMark small />
