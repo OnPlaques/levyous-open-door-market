@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 
 import { SchoolShop } from "@/components/store/SchoolShop";
-import { BrandMark } from "@/components/store/StoreIllustration";
 import { CallLink, WhatsAppLink } from "@/components/store/StoreActions";
 import { AREAS, EVENTS, FAQS, PAGE_COPY, RETAIL, STORE, WHOLESALE } from "@/config/store";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
@@ -137,7 +136,7 @@ function Index() {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand-lockup" href="#top" aria-label="Levyous Food Store, back to top">
-            <BrandMark small />
+            <img className="brand-logo" src="/levyous-logo.png" alt="Levyous Food Store" />
             <span className="brand-lockup-copy">
               <strong>Levyous</strong>
               <small>Food Store · Solai</small>
@@ -398,7 +397,7 @@ function Index() {
           </div>
           <div className="footer-brand">
             <a className="brand-lockup" href="#top">
-              <BrandMark small />
+              <img className="brand-logo" src="/levyous-logo.png" alt="Levyous Food Store" />
               <span className="brand-lockup-copy">
                 <strong>{STORE.name}</strong>
                 <small>Retail + wholesale</small>

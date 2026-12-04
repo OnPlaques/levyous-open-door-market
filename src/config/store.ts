@@ -8,7 +8,7 @@ export const STORE = {
   name: "Levyous Food Store",
   shortName: "Levyous",
   location: "Marram, Solai",
-  address: "Marram area, Solai, Nakuru County — past Kamukunji trading centre",
+  address: "Marram area, Solai, Nakuru County, past Kamukunji trading centre",
   county: "Nakuru County",
   country: "Kenya",
   // Use digits only for WhatsApp, including country code: e.g. 2547XXXXXXXX.
@@ -66,7 +66,7 @@ export const WHOLESALE = {
   title: "Stock your shop without the runaround.",
   description:
     "Send us your shopping list and ask for bulk prices on the everyday products your customers need.",
-  benefits: ["Bulk prices on request", "A wide range in one place", "Pickup or delivery—ask us"],
+  benefits: ["Bulk prices on request", "A wide range in one place", "Pickup or delivery, just ask us"],
   steps: [
     {
       number: "01",
@@ -136,7 +136,7 @@ export const PAGE_COPY = {
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Shop everyday essentials for your family, or buy in bulk for your business—all in Marram, Solai.",
+    "Shop everyday essentials for your family, or buy in bulk for your business, all in Marram, Solai.",
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   areasTitle: "Serving Marram and beyond.",
