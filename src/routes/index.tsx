@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowUp,
   ArrowRight,
   Check,
   ChevronDown,
@@ -434,19 +435,6 @@ function Index() {
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <div className="footer-cta">
-            <h2>Ready when you are.</h2>
-            <p>Send your list on WhatsApp and we will get your order ready.</p>
-            <div className="footer-cta-actions">
-              <WhatsAppLink
-                message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
-                className="button button--accent"
-              >
-                <MessageCircle aria-hidden="true" />
-                Order on WhatsApp
-              </WhatsAppLink>
-            </div>
-          </div>
           <div className="footer-brand">
             <a className="brand-lockup" href="#top">
               <img className="brand-logo" src="/levyous-logo.png" alt="Levyous Food Store" />
@@ -477,6 +465,12 @@ function Index() {
                 <Phone aria-hidden="true" /> Phone number being added
               </span>
             )}
+            <WhatsAppLink
+              message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
+              className="footer-whatsapp"
+            >
+              <MessageCircle aria-hidden="true" /> Chat on WhatsApp
+            </WhatsAppLink>
           </div>
           <div className="footer-bottom">
             <span>
@@ -489,6 +483,9 @@ function Index() {
         </div>
       </footer>
 
+      <a className="to-top" href="#top" aria-label="Back to top">
+        <ArrowUp aria-hidden="true" />
+      </a>
     </div>
   );
 }

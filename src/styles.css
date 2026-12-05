@@ -2541,3 +2541,125 @@ body { background: #fffdfb; color: #302044; }
 .wholesale-intro .eyebrow {
   color: #c96b35;
 }
+
+/* --------------------------------------------------------------------------
+   A calmer finish: no dark footer block, no grey band, tighter spacing
+   -------------------------------------------------------------------------- */
+.section {
+  padding-block: clamp(2.75rem, 6vw, 5rem);
+}
+
+.areas-section {
+  background: transparent;
+}
+
+.site-footer {
+  margin-top: 1rem;
+  border-top: 1px solid #eee5e0;
+  border-radius: 0;
+  background: transparent;
+  color: #302044;
+}
+
+.footer-inner {
+  padding-bottom: 2rem;
+}
+
+.footer-brand .brand-lockup-copy strong,
+.footer-links h2 {
+  color: #42166d;
+}
+
+.footer-brand .brand-lockup-copy small {
+  color: #81768b;
+}
+
+.footer-brand .brand-logo {
+  padding: 0;
+  background: transparent;
+}
+
+.footer-brand > p,
+.footer-links span,
+.footer-bottom {
+  color: #706779;
+}
+
+.footer-links a {
+  color: #51445f;
+}
+
+.footer-links a:hover {
+  color: #c96b35;
+}
+
+.footer-links .footer-whatsapp {
+  color: #42166d;
+  font-weight: 800;
+}
+
+.footer-links .footer-whatsapp svg {
+  color: #c96b35;
+}
+
+.footer-bottom {
+  border-top: 1px solid #eee5e0;
+}
+
+.footer-bottom a {
+  color: #c96b35;
+}
+
+/* A small way back to the top once the page has been scrolled a while */
+.to-top {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes to-top-in {
+      from {
+        opacity: 0;
+        pointer-events: none;
+      }
+      to {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    .to-top {
+      position: fixed;
+      z-index: 40;
+      right: max(1rem, env(safe-area-inset-right, 0px));
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border: 1px solid #eee5e0;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 10px 24px -14px rgba(48, 32, 68, 0.4);
+      color: #42166d;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        background-color 180ms ease,
+        color 180ms ease;
+      animation: to-top-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 500px 800px;
+    }
+
+    .to-top:hover {
+      background: #42166d;
+      color: #ffffff;
+    }
+
+    .to-top svg {
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+  }
+}
