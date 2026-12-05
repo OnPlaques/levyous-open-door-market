@@ -3172,3 +3172,13 @@ body { background: #fffdfb; color: #302044; }
     grid-row: 1;
   }
 }
+
+/* Utensils and household items: a plain list of names and prices, no ordering */
+.wp-item--browse {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.wp-notice-text {
+  margin-top: 0.35rem !important;
+  font-weight: 600;
+}

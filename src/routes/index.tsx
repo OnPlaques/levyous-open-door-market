@@ -28,6 +28,7 @@ import {
   AREAS,
   EVENTS,
   FAQS,
+  HOUSEHOLD_PAGE,
   PAGE_COPY,
   RETAIL,
   STORE,
@@ -35,6 +36,7 @@ import {
   WHOLESALE_PAGE,
 } from "@/config/store";
 import { AreaPins } from "@/components/store/AreaPins";
+import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
@@ -120,6 +122,7 @@ function Index() {
   const shopPanel = shoppingMode === "retail" ? RETAIL : WHOLESALE;
   const [schoolOpen, setSchoolOpen] = useState(false);
   const [wholesaleOpen, setWholesaleOpen] = useState(false);
+  const [householdOpen, setHouseholdOpen] = useState(false);
   const openedInApp = useRef(false);
 
   // The School and Events banners open as their own full page. The address
@@ -130,13 +133,14 @@ function Index() {
       setSchoolOpen(hash === "#school");
       setEventsOpen(hash === "#events");
       setWholesaleOpen(hash === "#wholesale");
+      setHouseholdOpen(hash === "#household");
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const openPage = useCallback((name: "school" | "events" | "wholesale") => {
+  const openPage = useCallback((name: "school" | "events" | "wholesale" | "household") => {
     openedInApp.current = true;
     window.location.hash = name;
   }, []);
@@ -150,10 +154,11 @@ function Index() {
       setSchoolOpen(false);
       setEventsOpen(false);
       setWholesaleOpen(false);
+      setHouseholdOpen(false);
     }
   }, []);
 
-  const pageOpen = schoolOpen || eventsOpen || wholesaleOpen;
+  const pageOpen = schoolOpen || eventsOpen || wholesaleOpen || householdOpen;
 
   useEffect(() => {
     document.documentElement.style.overflow = pageOpen ? "hidden" : "";
@@ -364,6 +369,15 @@ function Index() {
                   </li>
                 ))}
               </ul>
+              {shoppingMode === "retail" && (
+                <button
+                  type="button"
+                  className="button button--primary wholesale-link"
+                  onClick={() => openPage("household")}
+                >
+                  {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              )}
               {shoppingMode === "wholesale" && (
                 <button
                   type="button"
@@ -387,6 +401,7 @@ function Index() {
         </section>
 
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
+        <HouseholdPage open={householdOpen} onClose={closePage} />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">

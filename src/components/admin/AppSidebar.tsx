@@ -10,6 +10,7 @@ import {
   Settings,
   Store,
   Users,
+  Utensils,
 } from "lucide-react";
 
 import {
@@ -31,6 +32,7 @@ const ADMIN_TABS = [
   { title: "Shops", to: "/app/shops", icon: Store },
   { title: "Workers", to: "/app/workers", icon: Users },
   { title: "Wholesale", to: "/app/wholesale", icon: Package },
+  { title: "Household items", to: "/app/household", icon: Utensils },
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;

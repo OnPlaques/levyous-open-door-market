@@ -111,24 +111,43 @@ export const EVENTS = {
 
 export const FAQS = [
   {
-    question: "Do you sell wholesale?",
+    question: "What do you sell?",
     answer:
-      "Yes. Small retailers, kiosks and dukas can send a product list on WhatsApp to ask for bulk prices and availability.",
+      "Everyday groceries and fresh produce, utensils and household items, drinks and snacks, and school supplies. We also sell wholesale to small shops. If you cannot see something, ask us. We sell almost everything.",
   },
   {
-    question: "Do you deliver?",
+    question: "How do I order?",
     answer:
-      "Ask us about delivery to your area when you send your order. We will confirm whether delivery is available and any fee before you decide.",
+      "Send your list on WhatsApp to 0725 520 386, call the same number, or walk in. On the wholesale and school lists you can add what you need, and your list and total are written for you when you send it on WhatsApp.",
+  },
+  {
+    question: "Do you sell wholesale to small shops?",
+    answer:
+      "Yes. Choose Wholesale, then open the wholesale products. You will see what we supply, with prices. Add what you need, set how many, and send your list. We add up the total for you.",
+  },
+  {
+    question: "What if a product I want is not available?",
+    answer:
+      "The list tells you when a product is not available for now, and shows other brands of the same type that we do have. You can also message us and ask for something similar.",
+  },
+  {
+    question: "Are the prices on the website final?",
+    answer:
+      "They are our current prices, and they can change with the market. We confirm your list and total with you before you pay.",
+  },
+  {
+    question: "Where do you serve, and do you deliver?",
+    answer:
+      "We are in Murram, Solai, past Kamukunji trading centre. We serve Murram, Chamasis, Sigito, Majitamu, KFA, Kamukunji and the areas around them. Ask us about delivery to your area when you send your order, and we will tell you if we can deliver and any fee before you decide.",
+  },
+  {
+    question: "When are you open?",
+    answer: "Every day, from 6:30am to 10:00pm.",
   },
   {
     question: "How can I pay?",
     answer:
       "Contact the shop to confirm the payment options available for your order before you visit or arrange delivery.",
-  },
-  {
-    question: "Can I check if an item is in stock?",
-    answer:
-      "Yes. Send the item name on WhatsApp or call the shop. For several items, send one list so we can check everything together.",
   },
 ] as const;
 
@@ -453,7 +472,8 @@ export const WHOLESALE_PAGE = {
   liveDescription:
     "Pick the products you need, set how many, and send your list. We add up the total for you.",
   searchLabel: "Search a product or brand",
-  listIntro: "Hello Levyous Food Store, I run a shop. Here is my wholesale list:",
+  listIntro: "Hello Levyous Food Store, I would like to order these wholesale items:",
+  listOutro: "Please confirm what is available and how I can collect or get delivery.",
   message: "Hello Levyous Food Store, I run a shop and would like wholesale prices for:",
 } as const;
 
@@ -522,3 +542,20 @@ export const WHOLESALE_CATALOG = [
     ],
   },
 ] as const;
+
+// ============================================================================
+// UTENSILS AND HOUSEHOLD ITEMS (opens as a full page from the Retail panel)
+// The products and prices are added by the owner in the admin area.
+// ============================================================================
+export const HOUSEHOLD_PAGE = {
+  bannerTitle: "Utensils and household items",
+  linkLabel: "See utensils and household items",
+  eyebrow: "For homes and families",
+  title: "Utensils and things for the house.",
+  description:
+    "What we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
+  searchLabel: "Search for an item",
+  emptyTitle: "Our utensils and household list is being added.",
+  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  note: "Can\u2019t see what you need? Ask us. We sell almost everything.",
+} as const;

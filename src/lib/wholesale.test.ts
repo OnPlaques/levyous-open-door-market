@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublishedItem } from "./catalogue";
-import { alternativesFor, groupWholesale, searchWholesale } from "./wholesale";
+import { alternativesFor, buildWholesaleMessage, groupWholesale, searchWholesale } from "./wholesale";
 
 const item = (
   id: string,
@@ -39,5 +39,32 @@ describe("wholesale search", () => {
 
   it("keeps the list in order", () => {
     expect(groupWholesale(items).map((g) => g.name)).toEqual(["Rice", "Salt"]);
+  });
+});
+
+describe("wholesale WhatsApp message", () => {
+  it("lists each line with its price and then the total", () => {
+    const message = buildWholesaleMessage(
+      "Hello, I would like to order these wholesale items:",
+      [
+        { name: "Sugar", detail: "50 kg sack", unitPrice: 5000, quantity: 2 },
+        { name: "Kensalt", detail: "500 g bale", unitPrice: 30, quantity: 10 },
+      ],
+      "Please confirm.",
+    );
+    expect(message).toContain("1. Sugar (50 kg sack) x 2 @ KSh 5,000 = KSh 10,000");
+    expect(message).toContain("2. Kensalt (500 g bale) x 10 @ KSh 30 = KSh 300");
+    expect(message).toContain("Total: KSh 10,300");
+    expect(message.endsWith("Please confirm.")).toBe(true);
+  });
+
+  it("says when a price is still to be confirmed", () => {
+    const message = buildWholesaleMessage(
+      "Hi",
+      [{ name: "Rice", detail: "", unitPrice: null, quantity: 1 }],
+      "Thanks",
+    );
+    expect(message).toContain("price to confirm");
+    expect(message).toContain("Please confirm the prices and my total.");
   });
 });

@@ -7,13 +7,14 @@ import { WHOLESALE_CATALOG, WHOLESALE_PAGE } from "@/config/store";
 import { publishedCatalogueQueryOptions } from "@/data/published-catalogue";
 import type { PublishedItem } from "@/lib/catalogue";
 import { getWhatsAppUrl } from "@/lib/contact";
+import { formatKsh, getSchoolOrderSummary, type SchoolOrderLine } from "@/lib/school-order";
 import {
-  buildSchoolOrderMessage,
-  formatKsh,
-  getSchoolOrderSummary,
-  type SchoolOrderLine,
-} from "@/lib/school-order";
-import { alternativesFor, groupWholesale, isAvailable, searchWholesale } from "@/lib/wholesale";
+  alternativesFor,
+  buildWholesaleMessage,
+  groupWholesale,
+  isAvailable,
+  searchWholesale,
+} from "@/lib/wholesale";
 
 type WholesalePageProps = {
   open: boolean;
@@ -296,7 +297,9 @@ function LiveList({ items }: { items: readonly PublishedItem[] }) {
           {lines.length > 0 ? (
             <a
               className="button button--accent"
-              href={getWhatsAppUrl(buildSchoolOrderMessage(WHOLESALE_PAGE.listIntro, lines))}
+              href={getWhatsAppUrl(
+                buildWholesaleMessage(WHOLESALE_PAGE.listIntro, lines, WHOLESALE_PAGE.listOutro),
+              )}
               target="_blank"
               rel="noopener"
             >

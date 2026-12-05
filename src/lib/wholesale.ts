@@ -101,3 +101,39 @@ export function searchWholesale(query: string, items: readonly PublishedItem[]):
     },
   };
 }
+
+export type WholesaleOrderLine = {
+  name: string;
+  detail: string;
+  unitPrice: number | null;
+  quantity: number;
+};
+
+const money = (amount: number) => `KSh ${amount.toLocaleString("en-KE")}`;
+
+/** The WhatsApp message for a wholesale list: each line with its price, then the total. */
+export function buildWholesaleMessage(
+  intro: string,
+  lines: readonly WholesaleOrderLine[],
+  outro: string,
+): string {
+  let total = 0;
+  let unpriced = 0;
+  const rows = lines.map((line, index) => {
+    const label = line.detail ? `${line.name} (${line.detail})` : line.name;
+    if (line.unitPrice === null) {
+      unpriced += 1;
+      return `${index + 1}. ${label} x ${line.quantity}, price to confirm`;
+    }
+    const sum = line.unitPrice * line.quantity;
+    total += sum;
+    return `${index + 1}. ${label} x ${line.quantity} @ ${money(line.unitPrice)} = ${money(sum)}`;
+  });
+  const closing =
+    unpriced === 0
+      ? `Total: ${money(total)}`
+      : total > 0
+        ? `Total so far: ${money(total)}. Please confirm the price of the other items.`
+        : "Please confirm the prices and my total.";
+  return [intro, "", ...rows, "", closing, outro].join("\n");
+}

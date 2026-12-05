@@ -7,7 +7,11 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PublishedItem } from "@/lib/catalogue";
 
 export type PublishedSection = { visible: boolean; items: PublishedItem[] };
-export type PublishedCatalogue = { school: PublishedSection; wholesale: PublishedSection };
+export type PublishedCatalogue = {
+  school: PublishedSection;
+  wholesale: PublishedSection;
+  household: PublishedSection;
+};
 
 const EMPTY: PublishedSection = { visible: false, items: [] };
 
@@ -39,7 +43,7 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublishedCatalogue> => {
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-    if (!url || !key) return { school: EMPTY, wholesale: EMPTY };
+    if (!url || !key) return { school: EMPTY, wholesale: EMPTY, household: EMPTY };
     const client = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
@@ -59,7 +63,7 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
       .limit(10);
     if (error || !data) {
       console.error("Could not read the published catalogue", error?.message);
-      return { school: EMPTY, wholesale: EMPTY };
+      return { school: EMPTY, wholesale: EMPTY, household: EMPTY };
     }
     const section = (name: string): PublishedSection => {
       const row = data.find((r) => r.section === name);
@@ -67,6 +71,10 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
         ? { visible: row.published_visible, items: readItems(row.published_items) }
         : EMPTY;
     };
-    return { school: section("school"), wholesale: section("wholesale") };
+    return {
+      school: section("school"),
+      wholesale: section("wholesale"),
+      household: section("household"),
+    };
   },
 );
