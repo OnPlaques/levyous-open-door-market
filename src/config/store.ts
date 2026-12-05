@@ -435,3 +435,86 @@ export const SCHOOL: {
     },
   ],
 };
+
+// ============================================================================
+// WHOLESALE PRODUCT LIST (shown on the full "Wholesale products" page)
+// Edit the products and pack sizes here. No prices are shown on purpose:
+// they change with the market, so customers are asked to request today's price.
+// ============================================================================
+export const WHOLESALE_PAGE = {
+  bannerTitle: "Wholesale products",
+  linkLabel: "See wholesale products",
+  eyebrow: "For kiosks, dukas and small shops",
+  title: "What we supply in bulk.",
+  description:
+    "Common wholesale lines and pack sizes for small shops. Prices change with the market, so ask for today\u2019s price before you order.",
+  note: "Can\u2019t see what you need? Ask us. We sell almost everything.",
+  sendLabel: "Send your wholesale list",
+  message: "Hello Levyous Food Store, I run a shop and would like wholesale prices for:",
+} as const;
+
+export const WHOLESALE_CATALOG = [
+  {
+    title: "Flour and grains",
+    items: [
+      { name: "Unga ngano (wheat flour)", packs: ["2 kg bale", "1 kg bale"] },
+      { name: "Unga wa mahindi (maize flour)", packs: ["2 kg bale", "1 kg bale"] },
+      { name: "Rice", packs: ["50 kg sack", "25 kg sack", "1 kg bale"] },
+      { name: "Beans (maharagwe)", packs: ["50 kg sack", "25 kg sack"] },
+      { name: "Green grams (ndengu)", packs: ["50 kg sack", "25 kg sack"] },
+    ],
+  },
+  {
+    title: "Sugar, salt and tea",
+    items: [
+      { name: "Sugar", packs: ["50 kg sack", "25 kg sack", "2 kg bale", "1 kg bale"] },
+      { name: "Salt", packs: ["500 g bale", "200 g bale"] },
+      { name: "Tea leaves (majani)", packs: ["250 g", "100 g", "50 g"] },
+    ],
+  },
+  {
+    title: "Cooking essentials",
+    items: [
+      { name: "Cooking oil", packs: ["20 L jerrycan", "5 L", "3 L", "1 L"] },
+      { name: "Cooking fat", packs: ["1 kg", "500 g", "250 g"] },
+      { name: "Seasoning cubes", packs: ["Box"] },
+      { name: "Eggs", packs: ["Tray of 30"] },
+    ],
+  },
+  {
+    title: "Milk and drinks",
+    items: [
+      { name: "Long-life milk", packs: ["1 L", "500 ml"] },
+      { name: "Soda", packs: ["Crate (300 ml)", "Crate (500 ml)"] },
+      { name: "Bottled water", packs: ["1 L bale", "500 ml bale"] },
+      { name: "Juice", packs: ["Carton"] },
+    ],
+  },
+  {
+    title: "Household and cleaning",
+    items: [
+      { name: "Bar soap (laundry)", packs: ["Carton"] },
+      { name: "Washing powder", packs: ["1 kg", "500 g", "200 g"] },
+      { name: "Bleach", packs: ["1 L", "500 ml"] },
+      { name: "Toilet paper", packs: ["Bale"] },
+      { name: "Matches (viberiti)", packs: ["Box"] },
+      { name: "Candles (mishumaa)", packs: ["Packet"] },
+    ],
+  },
+  {
+    title: "Personal care",
+    items: [
+      { name: "Body soap", packs: ["Carton"] },
+      { name: "Toothpaste", packs: ["Carton"] },
+      { name: "Petroleum jelly", packs: ["Carton"] },
+      { name: "Sanitary pads", packs: ["Bale"] },
+    ],
+  },
+  {
+    title: "Snacks",
+    items: [
+      { name: "Biscuits", packs: ["Carton"] },
+      { name: "Sweets", packs: ["Jar", "Packet"] },
+    ],
+  },
+] as const;

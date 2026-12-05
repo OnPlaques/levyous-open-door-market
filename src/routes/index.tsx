@@ -23,8 +23,19 @@ import {
 
 import { SchoolShop } from "@/components/store/SchoolShop";
 import { CallLink, WhatsAppLink } from "@/components/store/StoreActions";
-import { AREA_REGION, AREAS, EVENTS, FAQS, PAGE_COPY, RETAIL, STORE, WHOLESALE } from "@/config/store";
+import {
+  AREA_REGION,
+  AREAS,
+  EVENTS,
+  FAQS,
+  PAGE_COPY,
+  RETAIL,
+  STORE,
+  WHOLESALE,
+  WHOLESALE_PAGE,
+} from "@/config/store";
 import { AreaPins } from "@/components/store/AreaPins";
+import { WholesalePage } from "@/components/store/WholesalePage";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
 
@@ -108,6 +119,7 @@ function Index() {
   const [eventsOpen, setEventsOpen] = useState(false);
   const shopPanel = shoppingMode === "retail" ? RETAIL : WHOLESALE;
   const [schoolOpen, setSchoolOpen] = useState(false);
+  const [wholesaleOpen, setWholesaleOpen] = useState(false);
   const openedInApp = useRef(false);
 
   // The School and Events banners open as their own full page. The address
@@ -117,13 +129,14 @@ function Index() {
       const hash = window.location.hash;
       setSchoolOpen(hash === "#school");
       setEventsOpen(hash === "#events");
+      setWholesaleOpen(hash === "#wholesale");
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const openPage = useCallback((name: "school" | "events") => {
+  const openPage = useCallback((name: "school" | "events" | "wholesale") => {
     openedInApp.current = true;
     window.location.hash = name;
   }, []);
@@ -136,10 +149,11 @@ function Index() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
       setSchoolOpen(false);
       setEventsOpen(false);
+      setWholesaleOpen(false);
     }
   }, []);
 
-  const pageOpen = schoolOpen || eventsOpen;
+  const pageOpen = schoolOpen || eventsOpen || wholesaleOpen;
 
   useEffect(() => {
     document.documentElement.style.overflow = pageOpen ? "hidden" : "";
@@ -350,6 +364,15 @@ function Index() {
                   </li>
                 ))}
               </ul>
+              {shoppingMode === "wholesale" && (
+                <button
+                  type="button"
+                  className="button button--primary wholesale-link"
+                  onClick={() => openPage("wholesale")}
+                >
+                  {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              )}
             </div>
             <div className="wholesale-steps">
               {shopPanel.steps.map((step) => (
@@ -362,6 +385,8 @@ function Index() {
             </div>
           </div>
         </section>
+
+        <WholesalePage open={wholesaleOpen} onClose={closePage} />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">

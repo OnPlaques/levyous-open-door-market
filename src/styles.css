@@ -2663,3 +2663,167 @@ body { background: #fffdfb; color: #302044; }
     }
   }
 }
+
+/* --------------------------------------------------------------------------
+   Retail and Wholesale: two separate buttons, one at each end of the row
+   -------------------------------------------------------------------------- */
+.shopping-header {
+  align-items: stretch;
+}
+
+.mode-switch {
+  display: flex;
+  width: min(100%, 34rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.6rem;
+  border: 1.5px solid #e4d9d2;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #42166d;
+  font-weight: 800;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.mode-switch button svg {
+  margin: 0;
+}
+
+.mode-switch button:hover {
+  border-color: #c96b35;
+}
+
+.mode-switch button[aria-selected="true"] {
+  border-color: #42166d;
+  background: #42166d;
+  box-shadow: 0 10px 20px -12px rgba(66, 22, 109, 0.55);
+  color: #ffffff;
+}
+
+.wholesale-link {
+  margin-top: 1.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Wholesale products: opens as its own full page, like School and Events
+   -------------------------------------------------------------------------- */
+.wp-body {
+  width: min(100% - 2.5rem, 52rem);
+  margin-inline: auto;
+  padding: 1.75rem 0 1rem;
+}
+
+.wp-head {
+  text-align: center;
+}
+
+.wp-head .eyebrow {
+  color: #c96b35;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wp-head h2 {
+  margin: 0.6rem 0 0;
+  color: #42166d;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.wp-head > p:last-child {
+  max-width: 36rem;
+  margin: 0.9rem auto 0;
+  color: #706779;
+  line-height: 1.7;
+}
+
+.wp-group {
+  margin-top: 2rem;
+}
+
+.wp-group h3 {
+  margin: 0;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #eee5e0;
+  color: #c96b35;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wp-list li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid #eee5e0;
+}
+
+.wp-name {
+  color: #42166d;
+  font-weight: 750;
+}
+
+.wp-packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.wp-pack {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #f8e9df;
+  color: #8f421f;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.wp-note {
+  margin: 2.25rem 0 1rem;
+  color: #706779;
+  text-align: center;
+}
+
+.wp-send {
+  display: flex;
+  justify-content: center;
+}
+
+@media (min-width: 40rem) {
+  .wp-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .wp-packs {
+    justify-content: flex-end;
+  }
+}
