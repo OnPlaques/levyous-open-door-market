@@ -33,7 +33,7 @@ describe("school shopping order", () => {
     expect(message).toContain("1. Exercise book – A5 (96 pages, Ruled) x 2");
     expect(message).toContain("2. School shoes (Size 4 – 6, Black) x 1");
     const url = getWhatsAppUrl(message);
-    expect(url.startsWith("https://wa.me/254792910360?text=")).toBe(true);
+    expect(url.startsWith("https://wa.me/254725520386?text=")).toBe(true);
     expect(decodeURIComponent(url)).toContain("School shoes (Size 4 – 6, Black) x 1");
   });
 

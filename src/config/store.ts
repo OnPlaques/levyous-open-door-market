@@ -14,7 +14,7 @@ export const STORE = {
   // Use digits only for WhatsApp, including country code: e.g. 2547XXXXXXXX.
   phoneDisplay: "0725 520 386",
   phoneHref: "+254725520386",
-  whatsappNumber: "254792910360",
+  whatsappNumber: "254725520386",
   googleMapsConfirmed: false,
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Murram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya",

@@ -10,7 +10,7 @@ describe("WhatsApp ordering links", () => {
 
   it("keeps a retail order as a pre-filled WhatsApp message", () => {
     const url = getWhatsAppUrl(RETAIL.message);
-    expect(url).toContain("https://wa.me/254792910360?text=");
+    expect(url).toContain("https://wa.me/254725520386?text=");
     expect(decodeURIComponent(url)).toContain("Hello Levyous Food Store");
     expect(decodeURIComponent(url)).toContain("place an order");
   });
