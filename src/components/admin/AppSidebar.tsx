@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Home, KeyRound, LogOut, Settings, Store, Users } from "lucide-react";
+import { Home, KeyRound, LogOut, Package, Settings, Store, Users } from "lucide-react";
 
 import {
   Sidebar,
@@ -20,6 +20,7 @@ const ADMIN_TABS = [
   { title: "Home", to: "/app", icon: Home },
   { title: "Shops", to: "/app/shops", icon: Store },
   { title: "Workers", to: "/app/workers", icon: Users },
+  { title: "Wholesale", to: "/app/wholesale", icon: Package },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;
 

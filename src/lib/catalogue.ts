@@ -9,6 +9,8 @@ export type PublishedItem = {
   price: number | null;
   description: string;
   choices: string;
+  /** Only the wholesale list sends this; missing means available. */
+  available?: boolean;
 };
 
 export type SchoolVariant = { label: string; price: number | null };

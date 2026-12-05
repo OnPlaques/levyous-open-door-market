@@ -450,6 +450,10 @@ export const WHOLESALE_PAGE = {
     "Common wholesale lines and pack sizes for small shops. Prices change with the market, so ask for today\u2019s price before you order.",
   note: "Can\u2019t see what you need? Ask us. We sell almost everything.",
   sendLabel: "Send your wholesale list",
+  liveDescription:
+    "Pick the products you need, set how many, and send your list. We add up the total for you.",
+  searchLabel: "Search a product or brand",
+  listIntro: "Hello Levyous Food Store, I run a shop. Here is my wholesale list:",
   message: "Hello Levyous Food Store, I run a shop and would like wholesale prices for:",
 } as const;
 

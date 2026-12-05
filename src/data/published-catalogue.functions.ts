@@ -29,6 +29,7 @@ function readItems(value: unknown): PublishedItem[] {
       price: typeof price === "number" && price >= 0 ? price : null,
       description: text("description"),
       choices: text("choices"),
+      available: row["available"] !== false,
     });
   }
   return items;
