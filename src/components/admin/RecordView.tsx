@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { Paperclip, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Confirm, SELECT_CLASS } from "@/components/admin/Confirm";
@@ -18,12 +18,15 @@ import { Label } from "@/components/ui/label";
 import {
   addPurchase,
   addTransfer,
+  attachReceipt,
   deletePurchase,
   deleteTransfer,
+  getReceiptUrl,
   saveClosing,
   submitRecord,
   unlockRecord,
   type DailyRecord,
+  type Purchase,
 } from "@/data/records";
 import {
   ACCOUNTS,
@@ -35,6 +38,7 @@ import {
 } from "@/lib/daily-record";
 import { formatDateTime, formatDay } from "@/lib/dates";
 import { formatKsh, parseMoney } from "@/lib/money";
+import { RECEIPT_ACCEPT, receiptProblem } from "@/lib/receipt";
 
 function BalanceRow({ balances }: { balances: Balances }) {
   return (
@@ -96,11 +100,18 @@ function AccountSelect({
   );
 }
 
-function PurchaseDialog({ recordId, onDone }: { recordId: string; onDone: (saved: boolean) => void }) {
+function PurchaseDialog({
+  record,
+  onDone,
+}: {
+  record: DailyRecord;
+  onDone: (saved: boolean, warning?: string | null) => void;
+}) {
   const [supplier, setSupplier] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [paidFrom, setPaidFrom] = useState<Account>("cash");
+  const [receipt, setReceipt] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -110,17 +121,25 @@ function PurchaseDialog({ recordId, onDone }: { recordId: string; onDone: (saved
     if (!supplier.trim()) return setError("Enter the supplier.");
     if (!description.trim()) return setError("Enter what was bought.");
     if (value === null || value <= 0) return setError("Enter the amount as a number above 0.");
+    if (receipt) {
+      const invalid = receiptProblem(receipt);
+      if (invalid) return setError(invalid);
+    }
     setError(null);
     setSaving(true);
-    const failed = await addPurchase(recordId, {
-      supplier: supplier.trim(),
-      description: description.trim(),
-      amount: value,
-      paidFrom,
-    });
+    const result = await addPurchase(
+      record,
+      {
+        supplier: supplier.trim(),
+        description: description.trim(),
+        amount: value,
+        paidFrom,
+      },
+      receipt,
+    );
     setSaving(false);
-    if (failed) return setError(failed);
-    onDone(true);
+    if (result.error) return setError(result.error);
+    onDone(true, result.warning);
   }
 
   return (
@@ -168,6 +187,19 @@ function PurchaseDialog({ recordId, onDone }: { recordId: string; onDone: (saved
               <Label htmlFor="purchase-from">Paid from</Label>
               <AccountSelect id="purchase-from" value={paidFrom} onChange={setPaidFrom} />
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="purchase-receipt">Receipt (optional)</Label>
+            <Input
+              id="purchase-receipt"
+              type="file"
+              accept={RECEIPT_ACCEPT}
+              className="h-12 pt-2.5"
+              onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
+            />
+            <p className="text-sm text-muted-foreground">
+              Take a photo of the receipt or choose a file. You can also add it later from the list.
+            </p>
           </div>
           <ErrorText>{error}</ErrorText>
           <DialogFooter className="gap-2">
@@ -246,6 +278,111 @@ function TransferDialog({ recordId, onDone }: { recordId: string; onDone: (saved
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ReceiptDialog({ purchase, onClose }: { purchase: Purchase; onClose: () => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const isPdf = purchase.receiptPath?.toLowerCase().endsWith(".pdf") ?? false;
+
+  useEffect(() => {
+    let active = true;
+    void getReceiptUrl(purchase.receiptPath ?? "").then((link) => {
+      if (!active) return;
+      if (link) setUrl(link);
+      else setFailed(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [purchase.receiptPath]);
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Receipt from {purchase.supplier}</DialogTitle>
+          <DialogDescription>
+            {purchase.description} · {formatKsh(purchase.amount)}
+          </DialogDescription>
+        </DialogHeader>
+        {failed ? (
+          <p role="alert" className="text-sm font-medium text-destructive">
+            We could not open this receipt. Please try again.
+          </p>
+        ) : !url ? (
+          <p className="text-muted-foreground">Opening…</p>
+        ) : isPdf ? (
+          <a className="font-medium text-primary underline" href={url} target="_blank" rel="noopener">
+            Open the PDF receipt
+          </a>
+        ) : (
+          <img src={url} alt={`Receipt from ${purchase.supplier}`} className="w-full rounded-lg border" />
+        )}
+        <DialogFooter>
+          <Button type="button" variant="outline" className="h-11" onClick={onClose}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function ReceiptControl({
+  record,
+  purchase,
+  editing,
+  onChanged,
+}: {
+  record: DailyRecord;
+  purchase: Purchase;
+  editing: boolean;
+  onChanged: () => void;
+}) {
+  const [viewing, setViewing] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  async function onPick(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    const failed = await attachReceipt(record, purchase.id, file);
+    setUploading(false);
+    if (failed) return void toast.error(failed);
+    toast.success("Receipt added.");
+    onChanged();
+  }
+
+  if (purchase.receiptPath) {
+    return (
+      <>
+        <button
+          type="button"
+          className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary underline"
+          onClick={() => setViewing(true)}
+        >
+          <Paperclip className="size-4" /> View receipt
+        </button>
+        {viewing ? <ReceiptDialog purchase={purchase} onClose={() => setViewing(false)} /> : null}
+      </>
+    );
+  }
+  if (!editing) return <span className="text-sm text-muted-foreground">No receipt</span>;
+  return (
+    <label className="inline-flex min-h-8 cursor-pointer items-center gap-1 text-sm font-medium text-primary underline">
+      <Paperclip className="size-4" /> {uploading ? "Uploading…" : "Add receipt"}
+      <input
+        type="file"
+        accept={RECEIPT_ACCEPT}
+        className="sr-only"
+        disabled={uploading}
+        onChange={(e) => {
+          void onPick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+    </label>
   );
 }
 
@@ -401,6 +538,12 @@ export function RecordView({
                   <p className="text-sm text-muted-foreground">
                     {p.description} · paid from {ACCOUNT_LABEL[p.paidFrom]}
                   </p>
+                  <ReceiptControl
+                    record={record}
+                    purchase={p}
+                    editing={editing}
+                    onChanged={() => void refresh()}
+                  />
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   <span className="font-medium tabular-nums">{formatKsh(p.amount)}</span>
@@ -580,11 +723,12 @@ export function RecordView({
 
       {dialog === "purchase" ? (
         <PurchaseDialog
-          recordId={record.id}
-          onDone={(saved) => {
+          record={record}
+          onDone={(saved, warning) => {
             setDialog(null);
             if (saved) {
-              toast.success("Purchase added.");
+              if (warning) toast.warning(warning);
+              else toast.success("Purchase added.");
               void refresh();
             }
           }}

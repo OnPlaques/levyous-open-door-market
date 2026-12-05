@@ -4,6 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Account, Balances } from "@/lib/daily-record";
 import { nairobiToday } from "@/lib/dates";
+import { prepareReceipt, receiptProblem } from "@/lib/receipt";
 
 export type Purchase = {
   id: string;
@@ -11,6 +12,8 @@ export type Purchase = {
   description: string;
   amount: number;
   paidFrom: Account;
+  /** Optional photo or PDF of the receipt, kept privately in storage. */
+  receiptPath: string | null;
 };
 
 export type Transfer = { id: string; from: Account; to: Account; amount: number };
@@ -30,7 +33,7 @@ export type DailyRecord = {
 };
 
 const SELECT =
-  "id, shop_id, record_date, status, opening_cash, opening_float, opening_till, closing_cash, closing_float, closing_till, submitted_at, unlocked_at, stock_purchases(id, supplier, description, amount, paid_from, created_at), transfers(id, from_account, to_account, amount, created_at)";
+  "id, shop_id, record_date, status, opening_cash, opening_float, opening_till, closing_cash, closing_float, closing_till, submitted_at, unlocked_at, stock_purchases(id, supplier, description, amount, paid_from, receipt_path, created_at), transfers(id, from_account, to_account, amount, created_at)";
 
 const account = (value: string): Account =>
   value === "float" ? "float" : value === "till" ? "till" : "cash";
@@ -54,6 +57,7 @@ type Row = {
     description: string;
     amount: number;
     paid_from: string;
+    receipt_path: string | null;
     created_at: string;
   }[];
   transfers: {
@@ -94,6 +98,7 @@ function toRecord(r: Row): DailyRecord {
       description: p.description,
       amount: Number(p.amount),
       paidFrom: account(p.paid_from),
+      receiptPath: p.receipt_path ?? null,
     })),
     transfers: [...r.transfers].sort(byTime).map((t) => ({
       id: t.id,
@@ -211,20 +216,64 @@ export async function startRecord(shopId: string, date?: string): Promise<Result
 const SAVE_PROBLEM = "We could not save that. The day may already be submitted.";
 
 /** Each of these returns a plain-English problem, or null when it worked. */
+export type AddPurchaseResult = { error: string | null; warning: string | null };
+
+/** Saves the purchase, then (if given) its receipt. A failed upload never loses the purchase. */
 export async function addPurchase(
-  recordId: string,
-  input: Omit<Purchase, "id">,
-): Promise<string | null> {
+  record: Pick<DailyRecord, "id" | "shopId" | "date">,
+  input: Omit<Purchase, "id" | "receiptPath">,
+  receipt: File | null = null,
+): Promise<AddPurchaseResult> {
   const { data: auth } = await supabase.auth.getUser();
-  const { error } = await supabase.from("stock_purchases").insert({
-    daily_record_id: recordId,
-    supplier: input.supplier,
-    description: input.description,
-    amount: input.amount,
-    paid_from: input.paidFrom,
-    created_by: auth.user?.id ?? null,
-  });
-  return error ? SAVE_PROBLEM : null;
+  const { data, error } = await supabase
+    .from("stock_purchases")
+    .insert({
+      daily_record_id: record.id,
+      supplier: input.supplier,
+      description: input.description,
+      amount: input.amount,
+      paid_from: input.paidFrom,
+      created_by: auth.user?.id ?? null,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { error: SAVE_PROBLEM, warning: null };
+  if (!receipt) return { error: null, warning: null };
+  const failed = await attachReceipt(record, data.id, receipt);
+  return {
+    error: null,
+    warning: failed
+      ? `The purchase was saved, but the receipt was not. ${failed} You can add it from the list.`
+      : null,
+  };
+}
+
+/** Uploads a receipt and links it to a purchase. Returns a plain-English problem, or null. */
+export async function attachReceipt(
+  record: Pick<DailyRecord, "shopId" | "date">,
+  purchaseId: string,
+  file: File,
+): Promise<string | null> {
+  const invalid = receiptProblem(file);
+  if (invalid) return invalid;
+  const prepared = await prepareReceipt(file);
+  const path = `${record.shopId}/${record.date}/${purchaseId}-${Date.now()}.${prepared.extension}`;
+  const upload = await supabase.storage
+    .from("receipts")
+    .upload(path, prepared.body, { contentType: prepared.contentType, upsert: false });
+  if (upload.error) return "The receipt could not be uploaded. Check your connection and try again.";
+  const { data, error } = await supabase
+    .from("stock_purchases")
+    .update({ receipt_path: path })
+    .eq("id", purchaseId)
+    .select("id");
+  return error || !data?.length ? SAVE_PROBLEM : null;
+}
+
+/** A link that works for ten minutes. Receipts are private. */
+export async function getReceiptUrl(path: string): Promise<string | null> {
+  const { data, error } = await supabase.storage.from("receipts").createSignedUrl(path, 600);
+  return error ? null : data.signedUrl;
 }
 
 export async function deletePurchase(id: string): Promise<string | null> {

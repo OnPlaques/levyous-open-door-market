@@ -74,10 +74,12 @@ function WorkerStart({ shopName }: { shopName: string | null }) {
     <section className="max-w-md rounded-xl border bg-card p-5">
       <p className="text-sm text-muted-foreground">Your shop</p>
       <p className="font-medium">{shopName ?? "Not assigned yet"}</p>
-      <Button className="mt-4 h-12 w-full text-base" disabled>
-        Start today's record
+      <Button asChild className="mt-4 h-12 w-full text-base" disabled={!shopName}>
+        <Link to="/app/record">Open today's record</Link>
       </Button>
-      <p className="mt-2 text-sm text-muted-foreground">Daily records will open here soon.</p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Write down what you bought and your closing Cash, Float and Till.
+      </p>
     </section>
   );
 }
