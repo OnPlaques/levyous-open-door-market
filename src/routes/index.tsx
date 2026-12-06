@@ -220,7 +220,6 @@ function Index() {
             <a href="#visit">Visit</a>
             <a href="#faq">FAQs</a>
           </nav>
-          <CallLink className="button button--primary button--small">Call us</CallLink>
         </div>
       </header>
 
@@ -497,9 +496,9 @@ function Index() {
           <div className="footer-links" id="contact-details">
             <h2>Talk to us</h2>
             {STORE.phoneDisplay ? (
-              <span>
-                <Phone aria-hidden="true" /> {STORE.phoneDisplay}
-              </span>
+              <CallLink className="footer-contact-link">
+                <Phone aria-hidden="true" /> Call {STORE.phoneDisplay}
+              </CallLink>
             ) : (
               <span>
                 <Phone aria-hidden="true" /> Phone number being added

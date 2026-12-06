@@ -3182,3 +3182,335 @@ body { background: #fffdfb; color: #302044; }
   margin-top: 0.35rem !important;
   font-weight: 600;
 }
+
+/* --------------------------------------------------------------------------
+   LEVYOUS SPACING & MOTION REFINEMENT
+   Preserve the existing active brand palette, gradients and textures.
+   -------------------------------------------------------------------------- */
+:root {
+  --page-width: 78rem;
+  --page-gutter: clamp(1.15rem, 4vw, 2.5rem);
+  --section-space: clamp(4.25rem, 8vw, 7.25rem);
+  --section-space-compact: clamp(3rem, 5.5vw, 4.75rem);
+  --shadow-soft: 0 22px 60px -42px rgba(48, 32, 68, .3);
+}
+
+html {
+  scroll-padding-top: 6.25rem;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.header-inner,
+.footer-inner {
+  width: min(calc(100% - (var(--page-gutter) * 2)), var(--page-width));
+}
+
+.site-header {
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.header-inner {
+  min-height: clamp(4.4rem, 6vw, 5.25rem);
+  gap: clamp(.75rem, 2vw, 1.75rem);
+}
+
+.brand-logo {
+  width: clamp(2.8rem, 4vw, 3.5rem);
+  height: clamp(2.8rem, 4vw, 3.5rem);
+}
+
+.desktop-nav {
+  gap: clamp(.85rem, 2vw, 1.9rem);
+}
+
+.desktop-nav a {
+  position: relative;
+  padding-block: .55rem;
+}
+
+.desktop-nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: .12rem;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tomato);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.desktop-nav a:hover::after,
+.desktop-nav a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.hero {
+  min-height: clamp(33rem, 72vh, 48rem);
+  padding-block: clamp(5rem, 10vw, 8.5rem);
+  padding-inline: max(var(--page-gutter), calc((100vw - var(--page-width)) / 2));
+}
+
+.hero-copy {
+  max-width: 60rem;
+}
+
+.hero h1 {
+  max-width: 12ch;
+  margin-block: clamp(1rem, 2vw, 1.5rem);
+  font-size: clamp(3.2rem, 7.4vw, 6.65rem);
+  line-height: .98;
+}
+
+.hero-description {
+  max-width: 37rem;
+  line-height: 1.72;
+}
+
+.section {
+  width: min(calc(100% - (var(--page-gutter) * 2)), var(--page-width));
+  padding-block: var(--section-space);
+}
+
+.areas-section {
+  padding: var(--section-space-compact) var(--page-gutter);
+}
+
+.areas-inner {
+  width: min(100%, var(--page-width));
+  gap: clamp(2.5rem, 7vw, 6rem);
+}
+
+.shopping-header {
+  align-items: end;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.section-heading h2,
+.areas-copy h2,
+.visit-copy h2,
+.faq-section h2 {
+  max-width: 15ch;
+  margin-block: .65rem 1rem;
+  font-size: clamp(2.15rem, 4.5vw, 3.65rem);
+  line-height: 1.06;
+}
+
+.section-heading > p:not(.eyebrow),
+.areas-copy > p:not(.eyebrow),
+.visit-copy > p:not(.eyebrow) {
+  max-width: 42rem;
+  line-height: 1.8;
+}
+
+.wholesale-panel {
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+}
+
+.wholesale-intro h3 {
+  margin-block: .5rem 1rem;
+  font-size: clamp(1.85rem, 3.3vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.wholesale-steps {
+  padding-block: .25rem;
+}
+
+.wholesale-step {
+  padding-block: clamp(1.25rem, 2.3vw, 1.8rem);
+}
+
+.school,
+.events {
+  scroll-margin-top: 6rem;
+}
+
+.events-tab {
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.events-panel-inner {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.events-body {
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.visit-grid {
+  align-items: start;
+  gap: clamp(2.5rem, 7vw, 6rem);
+}
+
+.info-card {
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.faq-section .section-heading {
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.faq-item summary {
+  padding-block: clamp(1.15rem, 2.2vw, 1.55rem);
+  line-height: 1.45;
+}
+
+.site-footer {
+  margin-top: clamp(1rem, 3vw, 2.5rem);
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, .9fr);
+  gap: clamp(2rem, 4vw, 3.75rem);
+  padding-bottom: 1.75rem;
+}
+
+.footer-brand > p {
+  max-width: 22rem;
+  line-height: 1.75;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .9rem;
+}
+
+.footer-links h2 {
+  margin-bottom: .25rem;
+  font-size: 1rem;
+}
+
+.footer-links span,
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: .9rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.footer-contact-link {
+  color: #51445f;
+  transition: color 180ms ease;
+}
+
+.footer-contact-link:hover {
+  color: #c96b35;
+}
+
+.footer-contact-link svg {
+  width: 1rem;
+  height: 1rem;
+  color: #c96b35;
+}
+
+.footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .85rem 1.5rem;
+  padding-top: 1.25rem;
+  margin-top: .5rem;
+}
+
+/* Gentle reveal: content is visible by default and only animates in browsers
+   with native view timelines. This avoids hidden-content flashes on load. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes levyous-reveal {
+      from { opacity: .45; transform: translate3d(0, 22px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .areas-inner,
+    .shopping-header,
+    .wholesale-panel,
+    .events-tab,
+    .visit-grid,
+    .faq-section .section-heading,
+    .faq-item,
+    .footer-brand,
+    .footer-links {
+      animation: levyous-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+
+@media (min-width: 60rem) {
+  .shopping-header {
+    align-items: end;
+  }
+  .mode-switch {
+    width: min(100%, 28rem);
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root { --page-gutter: 1rem; }
+  .hero {
+    min-height: 34rem;
+    padding-block: 4.25rem 5rem;
+  }
+  .hero h1 {
+    max-width: 11ch;
+    font-size: clamp(2.85rem, 13.5vw, 4.2rem);
+  }
+  .section {
+    padding-block: clamp(3.5rem, 13vw, 4.5rem);
+  }
+  .shopping-header {
+    align-items: stretch;
+    margin-bottom: 2rem;
+  }
+  .mode-switch {
+    width: 100%;
+    gap: .65rem;
+  }
+  .mode-switch button {
+    flex: 1;
+    padding-inline: .9rem;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .footer-brand,
+  .footer-bottom {
+    grid-column: auto;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-nav a::after { transition: none; }
+}
