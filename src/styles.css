@@ -3514,3 +3514,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .desktop-nav a::after { transition: none; }
 }
+
+/* A closed page keeps no space. The padding added to the sliding panel left a blank
+   strip for every hidden page (School, Events, Wholesale, Utensils). */
+.events[data-open="false"] .events-panel-inner {
+  padding-block: 0;
+}
