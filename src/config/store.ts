@@ -41,7 +41,7 @@ export const RETAIL = {
   title: "Everything for the house, in one stop.",
   description:
     "Send us your shopping list on WhatsApp, or walk in and pick what you need for the week.",
-  benefits: ["Groceries & fresh produce", "Household items & toiletries", "Drinks & snacks"],
+  benefits: ["Utensils & kitchenware", "Household items & toiletries", "Drinks & snacks"],
   steps: [
     {
       number: "01",
@@ -113,7 +113,7 @@ export const FAQS = [
   {
     question: "What do you sell?",
     answer:
-      "Everyday groceries and fresh produce, utensils and household items, drinks and snacks, and school supplies. We also sell wholesale to small shops. If you cannot see something, ask us. We sell almost everything.",
+      "Utensils and household items, drinks and snacks, and school supplies. We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
   },
   {
     question: "How do I order?",
@@ -152,12 +152,12 @@ export const FAQS = [
 ] as const;
 
 export const PAGE_COPY = {
-  heroEyebrow: "Your neighbourhood food & household store",
+  heroEyebrow: "Retail and wholesale in Murram, Solai",
   heroTitleLead: "Good food.",
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Shop everyday essentials for your family, or buy in bulk for your business, all in Murram, Solai.",
+    "Utensils, household items, drinks, snacks and school supplies for your family, or buy in bulk for your shop, all in Murram, Solai.",
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   areasTitle: "Serving all of Solai.",
@@ -467,7 +467,7 @@ export const WHOLESALE_PAGE = {
   title: "What we supply in bulk.",
   description:
     "Common wholesale lines and pack sizes for small shops. Prices change with the market, so ask for today\u2019s price before you order.",
-  note: "Can\u2019t see what you need? Ask us. We sell almost everything.",
+  note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
   sendLabel: "Send your wholesale list",
   liveDescription:
     "Pick the products you need, set how many, and send your list. We add up the total for you.",
@@ -557,5 +557,5 @@ export const HOUSEHOLD_PAGE = {
   searchLabel: "Search for an item",
   emptyTitle: "Our utensils and household list is being added.",
   emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
-  note: "Can\u2019t see what you need? Ask us. We sell almost everything.",
+  note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
 } as const;

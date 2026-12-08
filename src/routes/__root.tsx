@@ -89,13 +89,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Groceries, fresh produce and household essentials for local families and small shops in Murram, Solai.",
+          "Utensils, household items, drinks, snacks and school supplies for local families, plus wholesale for small shops in Murram, Solai.",
       },
       { name: "author", content: "Levyous Food Store" },
       { property: "og:title", content: "Levyous Food Store | Murram, Solai" },
       {
         property: "og:description",
-        content: "Your local retail and wholesale food and household store in Murram, Solai.",
+        content: "Your local retail and wholesale store in Murram, Solai.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

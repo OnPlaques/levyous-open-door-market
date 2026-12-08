@@ -35,6 +35,14 @@ import {
   WHOLESALE,
   WHOLESALE_PAGE,
 } from "@/config/store";
+import avif480 from "@/assets/hero/shop-480.avif";
+import avif800 from "@/assets/hero/shop-800.avif";
+import avif1200 from "@/assets/hero/shop-1200.avif";
+import avif1672 from "@/assets/hero/shop-1672.avif";
+import webp480 from "@/assets/hero/shop-480.webp";
+import webp800 from "@/assets/hero/shop-800.webp";
+import webp1200 from "@/assets/hero/shop-1200.webp";
+import webp1672 from "@/assets/hero/shop-1672.webp";
 import { AreaPins } from "@/components/store/AreaPins";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
@@ -54,7 +62,7 @@ const hoursSummary = getHoursSummary(STORE.hours);
 
 const title = "Levyous Food Store – Retail and wholesale in Murram, Solai";
 const description =
-  "Shop groceries, school items, drinks and household essentials in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
+  "Shop utensils, household items, drinks, snacks and school supplies in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,7 +79,7 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "GroceryStore",
+          "@type": "Store",
           name: STORE.name,
           description,
           address: {
@@ -220,11 +228,32 @@ function Index() {
             <a href="#visit">Visit</a>
             <a href="#faq">FAQs</a>
           </nav>
+          <CallLink className="button button--primary button--small">Call us</CallLink>
         </div>
       </header>
 
       <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
+        <section className="shopfront" aria-labelledby="hero-title">
+          <picture className="shopfront-photo">
+            <source
+              type="image/avif"
+              srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
+              sizes="(min-width: 960px) 58vw, 100vw"
+            />
+            <source
+              type="image/webp"
+              srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
+              sizes="(min-width: 960px) 58vw, 100vw"
+            />
+            <img
+              src={webp1200}
+              alt="The Levyous shopfront in Murram, Solai, painted purple and orange with blue doors"
+              width={1672}
+              height={941}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
           <div className="hero-copy">
             <p className="eyebrow">{PAGE_COPY.heroEyebrow}</p>
             <h1 id="hero-title">
@@ -236,6 +265,9 @@ function Index() {
               <strong>{STORE.name}</strong> — {PAGE_COPY.heroDescription}
             </p>
             <OpenStatus />
+            <a className="button button--outline shopfront-link" href="#shop">
+              See what we sell <ArrowRight aria-hidden="true" />
+            </a>
             {!STORE.hoursConfirmed && (
               <p className="hero-footnote">
                 Opening hours shown are samples awaiting confirmation.
