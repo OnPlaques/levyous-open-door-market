@@ -44,7 +44,7 @@ function OwnerOverview() {
           {shops.isPending
             ? [0, 1, 2].map((i) => (
                 <li key={i}>
-                  <Skeleton className="h-24 w-full rounded-xl" />
+                  <Skeleton className="h-28 w-full rounded-2xl" />
                 </li>
               ))
             : shops.data.map((shop) => {
@@ -52,8 +52,10 @@ function OwnerOverview() {
                   (w) => w.shopId === shop.id && w.active,
                 ).length;
                 return (
-                  <li key={shop.id} className="h-24 rounded-xl border bg-card p-4">
-                    <p className="truncate font-medium">{shop.name}</p>
+                  <li key={shop.id} className="rounded-2xl border bg-card p-5 shadow-sm">
+                    <p className="truncate font-display text-lg font-semibold text-primary">
+                      {shop.name}
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {shop.kind === "main" ? "Main shop" : "Branch shop"}
                     </p>
@@ -71,10 +73,10 @@ function OwnerOverview() {
 
 function WorkerStart({ shopName }: { shopName: string | null }) {
   return (
-    <section className="max-w-md rounded-xl border bg-card p-5">
+    <section className="max-w-md rounded-2xl border bg-card p-6 shadow-sm">
       <p className="text-sm text-muted-foreground">Your shop</p>
       <p className="font-medium">{shopName ?? "Not assigned yet"}</p>
-      <Button asChild className="mt-4 h-12 w-full text-base" disabled={!shopName}>
+      <Button asChild className="mt-4 h-12 w-full rounded-full text-base" disabled={!shopName}>
         <Link to="/app/record">Open today's record</Link>
       </Button>
       <p className="mt-2 text-sm text-muted-foreground">

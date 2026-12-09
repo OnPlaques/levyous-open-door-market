@@ -68,7 +68,11 @@ export const WHOLESALE = {
   title: "Stock your shop without the runaround.",
   description:
     "Send us your shopping list and ask for bulk prices on the everyday products your customers need.",
-  benefits: ["Bulk prices on request", "A wide range in one place", "Pickup or delivery, just ask us"],
+  benefits: [
+    "Bulk prices on request",
+    "A wide range in one place",
+    "Pickup or delivery, just ask us",
+  ],
   steps: [
     {
       number: "01",
@@ -161,10 +165,18 @@ export const PAGE_COPY = {
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   areasTitle: "Serving all of Solai.",
-  areasDescription:
-    "Ask us about retail shopping, bulk orders and delivery in your area.",
+  areasDescription: "Ask us about retail shopping, bulk orders and delivery in your area.",
   visitTitle: "Come by. Say hello. Stock up.",
   reviewTitle: "Shopped with us? Tell your neighbours.",
+  heroHighlights: [
+    { icon: "bag", title: "Retail and wholesale", text: "For homes, kiosks and dukas" },
+    { icon: "school", title: "School supplies", text: "Pick your list, send it to us" },
+    { icon: "truck", title: "Pickup or delivery", text: "Ask about your area in Solai" },
+  ],
+  ctaTitle: "Ready to order?",
+  ctaText: "Send your list on WhatsApp and we will confirm what is in stock and your total.",
+  faqIntro:
+    "The quick answers to what people ask us most. Anything else, message us and we will help.",
 } as const;
 
 // ----------------------------------------------------------------------------
