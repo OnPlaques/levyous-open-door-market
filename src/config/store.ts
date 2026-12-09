@@ -10,6 +10,8 @@ export const STORE = {
   location: "Murram, Solai",
   address: "Murram area, Solai, Nakuru County, past Kamukunji trading centre",
   county: "Nakuru County",
+  // Where the site lives. Change this when the shop gets its own domain; it is used for the link preview image.
+  siteUrl: "https://levyous-open-door-market.melvinsingi122.workers.dev",
   country: "Kenya",
   // Use digits only for WhatsApp, including country code: e.g. 2547XXXXXXXX.
   phoneDisplay: "0725 520 386",
