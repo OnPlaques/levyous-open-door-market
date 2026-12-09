@@ -59,7 +59,7 @@ function AuthPage() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_26rem_at_90%_0%,rgba(74,169,223,.22),transparent_60%),radial-gradient(34rem_24rem_at_0%_100%,rgba(201,107,53,.3),transparent_60%)]"
         />
         <Link to="/" className="relative flex items-center gap-3">
-          <img src="/levyous-logo.png" alt="" className="size-12 rounded-xl bg-white/95 p-1" />
+          <img src="/levyous-mark.png" alt="" className="size-12 rounded-xl bg-white/95 p-1" />
           <span className="font-display text-xl font-semibold">Levyous Food Store</span>
         </Link>
         <div className="relative max-w-md">
@@ -77,7 +77,7 @@ function AuthPage() {
       <div className="flex items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-sm">
           <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
-            <img src="/levyous-logo.png" alt="" className="size-11" />
+            <img src="/levyous-mark.png" alt="" className="size-11" />
             <span className="font-display text-lg font-semibold text-primary">
               Levyous Food Store
             </span>

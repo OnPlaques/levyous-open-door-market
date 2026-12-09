@@ -84,6 +84,8 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: `${STORE.siteUrl}/og-image.png` },
+      { name: "twitter:image", content: `${STORE.siteUrl}/og-image.png` },
     ],
     scripts: [
       {
@@ -92,6 +94,8 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "Store",
           name: STORE.name,
+          logo: `${STORE.siteUrl}/levyous-logo.png`,
+          image: `${STORE.siteUrl}/og-image.png`,
           description,
           address: {
             "@type": "PostalAddress",
@@ -222,7 +226,7 @@ function Index() {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand-lockup" href="#top" aria-label="Levyous Food Store, back to top">
-            <img className="brand-logo" src="/levyous-logo.png" alt="Levyous Food Store" />
+            <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
             <span className="brand-lockup-copy">
               <strong>Levyous</strong>
               <small>Food Store · Solai</small>
@@ -288,6 +292,7 @@ function Index() {
               )}
             </div>
             <div className="hero-media">
+              <img className="hero-seal" src="/levyous-mark.png" alt="" width={72} height={63} />
               <picture className="hero-photo">
                 <source
                   type="image/avif"
@@ -612,7 +617,7 @@ function Index() {
         <div className="footer-inner">
           <div className="footer-brand">
             <a className="brand-lockup" href="#top">
-              <img className="brand-logo" src="/levyous-logo.png" alt="Levyous Food Store" />
+              <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
               <span className="brand-lockup-copy">
                 <strong>{STORE.name}</strong>
                 <small>Retail + wholesale</small>

@@ -62,7 +62,7 @@ export function AppSidebar({ me }: { me: Me }) {
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="px-4 py-5">
         <div className="flex items-center gap-3">
-          <img src="/levyous-logo.png" alt="" className="size-11 rounded-xl bg-white/95 p-1" />
+          <img src="/levyous-mark.png" alt="" className="size-11 rounded-xl bg-white/95 p-1" />
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold leading-tight">Levyous</p>
             <p className="truncate text-xs uppercase tracking-wider text-sidebar-foreground/70">
