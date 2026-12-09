@@ -61,10 +61,15 @@ export function AppSidebar({ me }: { me: Me }) {
   return (
     <Sidebar collapsible="offcanvas">
       <SidebarHeader className="px-4 py-5">
-        <p className="font-display text-lg font-semibold leading-tight">Levyous Food Store</p>
-        <p className="text-sm text-muted-foreground">
-          {me.role === "admin" ? "Owner" : (me.shopName ?? "Worker")}
-        </p>
+        <div className="flex items-center gap-3">
+          <img src="/levyous-logo.png" alt="" className="size-11 rounded-xl bg-white/95 p-1" />
+          <div className="min-w-0">
+            <p className="truncate font-display text-lg font-semibold leading-tight">Levyous</p>
+            <p className="truncate text-xs uppercase tracking-wider text-sidebar-foreground/70">
+              {me.role === "admin" ? "Owner" : (me.shopName ?? "Worker")}
+            </p>
+          </div>
+        </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -75,7 +80,7 @@ export function AppSidebar({ me }: { me: Me }) {
                   <SidebarMenuButton
                     asChild
                     isActive={pathname.replace(/\/$/, "") === tab.to}
-                    className="h-11 text-base"
+                    className="h-11 rounded-xl text-base data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground"
                   >
                     <Link to={tab.to} onClick={() => setOpenMobile(false)}>
                       <tab.icon className="size-5" />

@@ -52,52 +52,88 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">
-        <p className="font-display text-xl font-semibold">Levyous Food Store</p>
-        <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">Staff sign in</h1>
-        <p className="mt-1 text-muted-foreground">For the owner and shop workers.</p>
-
-        <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              inputMode="email"
-              autoComplete="username"
-              className="h-12"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              className="h-12"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          {error ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
-          ) : null}
-          <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
-          </Button>
-        </form>
-
-        <p className="mt-6 text-sm text-muted-foreground">
-          Forgot your password? Ask the owner to reset it.
-        </p>
-        <Link to="/" className="mt-2 inline-block text-sm font-medium text-primary underline">
-          Back to the shop website
+    <main className="grid min-h-svh bg-background lg:grid-cols-[1.05fr_1fr]">
+      <aside className="relative hidden overflow-hidden bg-primary p-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_26rem_at_90%_0%,rgba(74,169,223,.22),transparent_60%),radial-gradient(34rem_24rem_at_0%_100%,rgba(201,107,53,.3),transparent_60%)]"
+        />
+        <Link to="/" className="relative flex items-center gap-3">
+          <img src="/levyous-logo.png" alt="" className="size-12 rounded-xl bg-white/95 p-1" />
+          <span className="font-display text-xl font-semibold">Levyous Food Store</span>
         </Link>
+        <div className="relative max-w-md">
+          <h2 className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight">
+            Run the shop, <span className="italic text-secondary">simply.</span>
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-primary-foreground/80">
+            Daily records, workers and the catalogue, all in one small app for the owner and the
+            team.
+          </p>
+        </div>
+        <p className="relative text-sm text-primary-foreground/60">Murram, Solai</p>
+      </aside>
+
+      <div className="flex items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-sm">
+          <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
+            <img src="/levyous-logo.png" alt="" className="size-11" />
+            <span className="font-display text-lg font-semibold text-primary">
+              Levyous Food Store
+            </span>
+          </Link>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-primary">
+            Staff sign in
+          </h1>
+          <p className="mt-2 text-muted-foreground">For the owner and shop workers.</p>
+
+          <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                inputMode="email"
+                autoComplete="username"
+                className="h-12"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                className="h-12"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            {error ? (
+              <p
+                role="alert"
+                className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
+              >
+                {error}
+              </p>
+            ) : null}
+            <Button type="submit" className="h-12 w-full rounded-full text-base" disabled={busy}>
+              {busy ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+
+          <p className="mt-8 text-sm text-muted-foreground">
+            Forgot your password? Ask the owner to reset it.
+          </p>
+          <Link
+            to="/"
+            className="mt-2 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Back to the shop website
+          </Link>
+        </div>
       </div>
     </main>
   );

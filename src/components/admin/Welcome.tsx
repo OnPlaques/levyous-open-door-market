@@ -5,10 +5,10 @@ export function Welcome({ fullName }: { fullName: string }) {
 
   return (
     <section aria-label="Welcome">
-      <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
         {greeting}, {firstNameOf(fullName)}
       </h1>
-      <figure className="mt-4 max-w-xl border-l-2 border-primary/40 pl-4">
+      <figure className="mt-5 max-w-xl rounded-2xl border-l-4 border-accent bg-secondary/60 px-5 py-4">
         <blockquote className="text-base text-foreground/90 sm:text-lg">
           “{WELCOME_QUOTE.text}”
         </blockquote>

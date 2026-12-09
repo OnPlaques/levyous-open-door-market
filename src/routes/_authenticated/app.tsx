@@ -39,7 +39,9 @@ function useSignOut() {
 function CenteredCard({ children }: { children: React.ReactNode }) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-background px-4 py-10">
-      <div className="w-full max-w-sm">{children}</div>
+      <div className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+        {children}
+      </div>
     </main>
   );
 }
@@ -89,8 +91,8 @@ function AppLayout() {
   if (me.mustChangePassword) {
     return (
       <CenteredCard>
-        <p className="font-display text-xl font-semibold">Levyous Food Store</p>
-        <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">
+        <p className="font-display text-lg font-semibold text-primary">Levyous Food Store</p>
+        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight">
           Set your own password
         </h1>
         <p className="mb-6 mt-1 text-muted-foreground">
@@ -113,11 +115,24 @@ function AppLayout() {
       <div className="flex min-h-svh w-full bg-background">
         <AppSidebar me={me} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b bg-background px-3">
+          <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-background/90 px-3 backdrop-blur sm:px-5">
             <SidebarTrigger className="size-10" aria-label="Open or close the menu" />
-            <span className="truncate text-sm text-muted-foreground">{me.fullName}</span>
+            <div className="ml-auto flex min-w-0 items-center gap-3">
+              <div className="min-w-0 text-right leading-tight">
+                <p className="truncate text-sm font-semibold">{me.fullName}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {me.role === "admin" ? "Owner" : (me.shopName ?? "Worker")}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-display text-sm font-bold text-primary-foreground"
+              >
+                {me.fullName.trim().charAt(0).toUpperCase()}
+              </span>
+            </div>
           </header>
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
             <Outlet />
           </main>
         </div>
