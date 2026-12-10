@@ -8,7 +8,7 @@ export const STORE = {
   name: "Levyous Food Store",
   shortName: "Levyous",
   location: "Murram, Solai",
-  address: "Murram area, Solai, Nakuru County, past Kamukunji trading centre",
+  address: "Murram, past Kamukunji trading centre",
   county: "Nakuru County",
   // Where the site lives. Change this when the shop gets its own domain; it is used for the link preview image.
   siteUrl: "https://levyous-open-door-market.melvinsingi122.workers.dev",
@@ -163,22 +163,12 @@ export const PAGE_COPY = {
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Utensils, household items, drinks, snacks and school supplies for your family, or buy in bulk for your shop, all in Murram, Solai.",
+    "Utensils, household items, drinks, snacks and school supplies for your family, or buy in bulk for your shop.",
   retailTitle: "One store. Two ways to buy.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
-  areasTitle: "Serving all of Solai.",
-  areasDescription: "Ask us about retail shopping, bulk orders and delivery in your area.",
-  visitTitle: "Come by. Say hello. Stock up.",
+  visitTitle: "Looking for us in Murram?",
+  servingLabel: "We also serve",
   reviewTitle: "Shopped with us? Tell your neighbours.",
-  heroHighlights: [
-    { icon: "bag", title: "Retail and wholesale", text: "For homes, kiosks and dukas" },
-    { icon: "school", title: "School supplies", text: "Pick your list, send it to us" },
-    { icon: "truck", title: "Pickup or delivery", text: "Ask about your area in Solai" },
-  ],
-  ctaTitle: "Ready to order?",
-  ctaText: "Send your list on WhatsApp and we will confirm what is in stock and your total.",
-  faqIntro:
-    "The quick answers to what people ask us most. Anything else, message us and we will help.",
 } as const;
 
 // ----------------------------------------------------------------------------
