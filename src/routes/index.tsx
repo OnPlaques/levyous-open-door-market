@@ -31,6 +31,7 @@ import {
   EVENTS,
   FAQS,
   HOUSEHOLD_PAGE,
+  SCHOOL,
   PAGE_COPY,
   RETAIL,
   STORE,
@@ -139,9 +140,7 @@ function OpenStatus() {
 }
 
 function Index() {
-  const [shoppingMode, setShoppingMode] = useState<"retail" | "wholesale">("retail");
   const [eventsOpen, setEventsOpen] = useState(false);
-  const shopPanel = shoppingMode === "retail" ? RETAIL : WHOLESALE;
   const [schoolOpen, setSchoolOpen] = useState(false);
   const [wholesaleOpen, setWholesaleOpen] = useState(false);
   const [householdOpen, setHouseholdOpen] = useState(false);
@@ -252,11 +251,31 @@ function Index() {
 
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
+          <picture className="hero-photo">
+            <source
+              type="image/avif"
+              srcSet={`${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
+              sizes="100vw"
+            />
+            <source
+              type="image/webp"
+              srcSet={`${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
+              sizes="100vw"
+            />
+            <img
+              src={webp1672}
+              alt="The Levyous shopfront in Murram, painted purple and orange with blue doors"
+              width={1672}
+              height={941}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
           <div className="hero-inner">
             <p className="eyebrow eyebrow--pill">{PAGE_COPY.heroEyebrow}</p>
             <h1 id="hero-title">
-              <span className="hero-title-line">{PAGE_COPY.heroTitleLead}</span>{" "}
-              <span className="hero-title-line hero-title-accent">{PAGE_COPY.heroTitleAccent}</span>{" "}
+              <span className="hero-title-line">{PAGE_COPY.heroTitleLead}</span>
+              <span className="hero-title-line hero-title-accent">{PAGE_COPY.heroTitleAccent}</span>
               <span className="hero-title-line">{PAGE_COPY.heroTitleEnd}</span>
             </h1>
             <p className="hero-description">{PAGE_COPY.heroDescription}</p>
@@ -268,14 +287,28 @@ function Index() {
                 <MessageCircle aria-hidden="true" /> Order on WhatsApp
               </WhatsAppLink>
               <a className="button button--light button--large" href="#shop">
-                See what we sell <ArrowRight aria-hidden="true" />
+                See what we sell
               </a>
             </div>
+            <ul className="hero-chips" aria-label="What we sell">
+              <li>
+                <a href="#household">Household and utensils</a>
+              </li>
+              <li>
+                <a href="#school">School supplies</a>
+              </li>
+              <li>
+                <a href="#wholesale">Wholesale for shops</a>
+              </li>
+            </ul>
+          </div>
+          <div className="hero-strip">
             <OpenStatus />
+            <p>
+              <MapPin aria-hidden="true" /> {STORE.address}
+            </p>
             {!STORE.hoursConfirmed && (
-              <p className="hero-footnote">
-                Opening hours shown are samples awaiting confirmation.
-              </p>
+              <small>Opening hours shown are samples awaiting confirmation.</small>
             )}
           </div>
         </section>
@@ -348,86 +381,65 @@ function Index() {
         </div>
 
         <section className="section" id="shop" aria-labelledby="shop-title">
-          <div className="section-head">
-            <div className="section-heading">
-              <p className="eyebrow">Your list, your way</p>
-              <h2 id="shop-title">{PAGE_COPY.retailTitle}</h2>
-              <p>{PAGE_COPY.retailDescription}</p>
-            </div>
-            <div className="mode-switch" role="tablist" aria-label="Choose how to buy">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={shoppingMode === "retail"}
-                aria-controls="retail-panel"
-                onClick={() => setShoppingMode("retail")}
-              >
-                <ShoppingBag aria-hidden="true" /> Retail
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={shoppingMode === "wholesale"}
-                aria-controls="wholesale-panel"
-                onClick={() => setShoppingMode("wholesale")}
-              >
-                <PackageCheck aria-hidden="true" /> Wholesale
-              </button>
-            </div>
+          <div className="section-heading section-heading--center">
+            <p className="eyebrow">Two ways to buy</p>
+            <h2 id="shop-title">{PAGE_COPY.retailTitle}</h2>
           </div>
-
-          <div
-            id={`${shoppingMode}-panel`}
-            key={shoppingMode}
-            role="tabpanel"
-            className="wholesale-panel"
-          >
-            <div className="wholesale-intro">
-              <p className="eyebrow">{shopPanel.eyebrow}</p>
-              <h3>{shopPanel.title}</h3>
-              <p>{shopPanel.description}</p>
+          <div className="buy-grid">
+            <article className="buy-card" id="retail" aria-labelledby="retail-title">
+              <span className="buy-icon">
+                <ShoppingBag aria-hidden="true" />
+              </span>
+              <p className="eyebrow">Retail</p>
+              <h3 id="retail-title">{RETAIL.title}</h3>
+              <p>{RETAIL.description}</p>
               <ul className="benefit-list">
-                {shopPanel.benefits.map((benefit) => (
+                {RETAIL.benefits.map((benefit) => (
                   <li key={benefit}>
                     <Check aria-hidden="true" /> {benefit}
                   </li>
                 ))}
               </ul>
-              {shoppingMode === "retail" && (
+              <div className="buy-actions">
                 <button
                   type="button"
-                  className="button button--primary wholesale-link"
+                  className="button button--primary"
                   onClick={() => openPage("household")}
                 >
                   {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
-              )}
-              {shoppingMode === "wholesale" && (
+              </div>
+            </article>
+            <article
+              className="buy-card buy-card--wholesale"
+              id="wholesale"
+              aria-labelledby="wholesale-title"
+            >
+              <span className="buy-icon">
+                <PackageCheck aria-hidden="true" />
+              </span>
+              <p className="eyebrow">Wholesale</p>
+              <h3 id="wholesale-title">{WHOLESALE.title}</h3>
+              <p>{WHOLESALE.description}</p>
+              <ul className="benefit-list">
+                {WHOLESALE.benefits.map((benefit) => (
+                  <li key={benefit}>
+                    <Check aria-hidden="true" /> {benefit}
+                  </li>
+                ))}
+              </ul>
+              <div className="buy-actions">
                 <button
                   type="button"
-                  className="button button--primary wholesale-link"
+                  className="button button--accent"
                   onClick={() => openPage("wholesale")}
                 >
                   {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
-              )}
-            </div>
-            <ol className="wholesale-steps">
-              {shopPanel.steps.map((step) => (
-                <li className="wholesale-step" key={step.number}>
-                  <span>{step.number}</span>
-                  <div>
-                    <h4>{step.title}</h4>
-                    <p>{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+              </div>
+            </article>
           </div>
         </section>
-
-        <WholesalePage open={wholesaleOpen} onClose={closePage} />
-        <HouseholdPage open={householdOpen} onClose={closePage} />
 
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
         <HouseholdPage open={householdOpen} onClose={closePage} />
@@ -448,26 +460,6 @@ function Index() {
 
         <section className="section find" id="visit" aria-labelledby="visit-title">
           <div className="find-grid">
-            <picture className="find-photo">
-              <source
-                type="image/avif"
-                srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
-                sizes="(min-width: 960px) 50vw, 100vw"
-              />
-              <source
-                type="image/webp"
-                srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
-                sizes="(min-width: 960px) 50vw, 100vw"
-              />
-              <img
-                src={webp1200}
-                alt="The Levyous shopfront in Murram, painted purple and orange with blue doors"
-                width={1672}
-                height={941}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
             <div className="find-copy">
               <h2 id="visit-title">{PAGE_COPY.visitTitle}</h2>
               <p className="find-address">

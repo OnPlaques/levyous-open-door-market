@@ -159,12 +159,12 @@ export const FAQS = [
 
 export const PAGE_COPY = {
   heroEyebrow: "Retail and wholesale in Murram, Solai",
-  heroTitleLead: "Good food.",
+  heroTitleLead: "Everything you need.",
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Utensils, household items, drinks, snacks and school supplies for your family, or buy in bulk for your shop.",
-  retailTitle: "One store. Two ways to buy.",
+    "Flour, sugar, cooking oil, drinks and snacks, plus utensils, household items and school supplies. Retail for your family, wholesale for your shop.",
+  retailTitle: "Retail for your home, wholesale for your shop.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   visitTitle: "Looking for us in Murram?",
   servingLabel: "We also serve",
