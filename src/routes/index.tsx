@@ -45,7 +45,6 @@ import webp480 from "@/assets/hero/shop-480.webp";
 import webp800 from "@/assets/hero/shop-800.webp";
 import webp1200 from "@/assets/hero/shop-1200.webp";
 import webp1672 from "@/assets/hero/shop-1672.webp";
-import { AreaPins } from "@/components/store/AreaPins";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
@@ -99,7 +98,7 @@ export const Route = createFileRoute("/")({
           description,
           address: {
             "@type": "PostalAddress",
-            streetAddress: "Murram area, past Kamukunji trading centre",
+            streetAddress: "Murram, past Kamukunji trading centre",
             addressLocality: "Solai",
             addressRegion: "Nakuru County",
             addressCountry: "KE",
@@ -219,6 +218,12 @@ function Index() {
     };
   }, []);
 
+  const otherAreas = AREAS.filter((area) => area !== "Murram");
+  const servingList =
+    otherAreas.length > 1
+      ? `${otherAreas.slice(0, -1).join(", ")} and ${otherAreas[otherAreas.length - 1]}`
+      : otherAreas.join("");
+
   return (
     <div className="site-shell">
       <div className="scroll-progress" aria-hidden="true" />
@@ -229,7 +234,7 @@ function Index() {
             <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
             <span className="brand-lockup-copy">
               <strong>Levyous</strong>
-              <small>Food Store · Solai</small>
+              <small>Food Store</small>
             </span>
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
@@ -240,106 +245,39 @@ function Index() {
             ))}
           </nav>
           <div className="header-actions">
-            <WhatsAppLink
-              message={RETAIL.message}
-              className="button button--outline button--small header-whatsapp"
-            >
-              <MessageCircle aria-hidden="true" /> WhatsApp
-            </WhatsAppLink>
             <CallLink className="button button--primary button--small">Call us</CallLink>
           </div>
         </div>
       </header>
 
-      <nav className="mobile-nav" aria-label="Jump to a section">
-        {NAV_LINKS.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
-        ))}
-      </nav>
-
       <main id="top">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-inner">
-            <div className="hero-copy">
-              <p className="eyebrow eyebrow--pill">{PAGE_COPY.heroEyebrow}</p>
-              <h1 id="hero-title">
-                <span className="hero-title-line">{PAGE_COPY.heroTitleLead}</span>
-                <span className="hero-title-line hero-title-accent">
-                  {PAGE_COPY.heroTitleAccent}
-                </span>
-                <span className="hero-title-line">{PAGE_COPY.heroTitleEnd}</span>
-              </h1>
-              <p className="hero-description">
-                <strong>{STORE.name}</strong> — {PAGE_COPY.heroDescription}
+            <p className="eyebrow eyebrow--pill">{PAGE_COPY.heroEyebrow}</p>
+            <h1 id="hero-title">
+              <span className="hero-title-line">{PAGE_COPY.heroTitleLead}</span>{" "}
+              <span className="hero-title-line hero-title-accent">{PAGE_COPY.heroTitleAccent}</span>{" "}
+              <span className="hero-title-line">{PAGE_COPY.heroTitleEnd}</span>
+            </h1>
+            <p className="hero-description">{PAGE_COPY.heroDescription}</p>
+            <div className="hero-actions">
+              <WhatsAppLink
+                message={RETAIL.message}
+                className="button button--accent button--large"
+              >
+                <MessageCircle aria-hidden="true" /> Order on WhatsApp
+              </WhatsAppLink>
+              <a className="button button--light button--large" href="#shop">
+                See what we sell <ArrowRight aria-hidden="true" />
+              </a>
+            </div>
+            <OpenStatus />
+            {!STORE.hoursConfirmed && (
+              <p className="hero-footnote">
+                Opening hours shown are samples awaiting confirmation.
               </p>
-              <div className="hero-actions">
-                <WhatsAppLink
-                  message={RETAIL.message}
-                  className="button button--accent button--large"
-                >
-                  <MessageCircle aria-hidden="true" /> Order on WhatsApp
-                </WhatsAppLink>
-                <a className="button button--light button--large" href="#shop">
-                  See what we sell <ArrowRight aria-hidden="true" />
-                </a>
-              </div>
-              {!STORE.hoursConfirmed && (
-                <p className="hero-footnote">
-                  Opening hours shown are samples awaiting confirmation.
-                </p>
-              )}
-            </div>
-            <div className="hero-media">
-              <img className="hero-seal" src="/levyous-mark.png" alt="" width={72} height={63} />
-              <picture className="hero-photo">
-                <source
-                  type="image/avif"
-                  srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
-                  sizes="(min-width: 960px) 50vw, 100vw"
-                />
-                <source
-                  type="image/webp"
-                  srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
-                  sizes="(min-width: 960px) 50vw, 100vw"
-                />
-                <img
-                  src={webp1200}
-                  alt="The Levyous shopfront in Murram, Solai, painted purple and orange with blue doors"
-                  width={1672}
-                  height={941}
-                  fetchPriority="high"
-                  decoding="async"
-                />
-              </picture>
-              <div className="hero-card">
-                <span className="hero-card-icon">
-                  <MapPin aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>{STORE.location}</strong>
-                  <OpenStatus />
-                </div>
-              </div>
-            </div>
+            )}
           </div>
-          <ul className="highlights">
-            {PAGE_COPY.heroHighlights.map((item) => {
-              const Icon = highlightIcons[item.icon];
-              return (
-                <li key={item.title}>
-                  <span className="highlight-icon">
-                    <Icon aria-hidden="true" />
-                  </span>
-                  <div>
-                    <strong>{item.title}</strong>
-                    <span>{item.text}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
         </section>
 
         <div className="banner-stack">
@@ -491,16 +429,8 @@ function Index() {
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
         <HouseholdPage open={householdOpen} onClose={closePage} />
 
-        <section className="areas-section" id="areas" aria-labelledby="areas-title">
-          <div className="areas-inner">
-            <div className="areas-copy">
-              <p className="eyebrow">Close to home</p>
-              <h2 id="areas-title">{PAGE_COPY.areasTitle}</h2>
-              <p>{PAGE_COPY.areasDescription}</p>
-            </div>
-            <AreaPins />
-          </div>
-        </section>
+        <WholesalePage open={wholesaleOpen} onClose={closePage} />
+        <HouseholdPage open={householdOpen} onClose={closePage} />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">
@@ -516,12 +446,52 @@ function Index() {
           </section>
         )}
 
-        <section className="section" id="visit" aria-labelledby="visit-title">
-          <div className="visit-grid">
-            <div className="visit-copy">
-              <p className="eyebrow">Visit the store</p>
+        <section className="section find" id="visit" aria-labelledby="visit-title">
+          <div className="find-grid">
+            <picture className="find-photo">
+              <source
+                type="image/avif"
+                srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
+                sizes="(min-width: 960px) 50vw, 100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
+                sizes="(min-width: 960px) 50vw, 100vw"
+              />
+              <img
+                src={webp1200}
+                alt="The Levyous shopfront in Murram, painted purple and orange with blue doors"
+                width={1672}
+                height={941}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <div className="find-copy">
               <h2 id="visit-title">{PAGE_COPY.visitTitle}</h2>
-              <div className="visit-actions">
+              <p className="find-address">
+                <MapPin aria-hidden="true" /> {STORE.address}
+              </p>
+              <div className="find-hours">
+                <Clock3 aria-hidden="true" />
+                <div>
+                  {hoursSummary.map((group) => (
+                    <p key={group.days}>
+                      {group.days} <span>{group.time}</span>
+                    </p>
+                  ))}
+                  {!STORE.hoursConfirmed && (
+                    <small>Sample hours. Please confirm before visiting.</small>
+                  )}
+                </div>
+              </div>
+              {servingList && (
+                <p className="find-serving">
+                  {PAGE_COPY.servingLabel} {servingList}.
+                </p>
+              )}
+              <div className="find-actions">
                 <CallLink className="button button--primary">Call the shop</CallLink>
                 {STORE.googleMapsConfirmed && (
                   <a
@@ -530,134 +500,53 @@ function Index() {
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <MapPin aria-hidden="true" /> Get directions
+                    Get directions
                   </a>
                 )}
-              </div>
-            </div>
-            <div className="info-card">
-              <div className="info-row">
-                <span className="info-icon">
-                  <MapPin aria-hidden="true" />
-                </span>
-                <div>
-                  <h3>Where we are</h3>
-                  <p className="info-note">{STORE.address}</p>
-                </div>
-              </div>
-              <div className="info-row">
-                <span className="info-icon">
-                  <Clock3 aria-hidden="true" />
-                </span>
-                <div>
-                  <h3>Opening hours</h3>
-                  {hoursSummary.map((group) => (
-                    <p className="info-main" key={group.days}>
-                      {group.days}
-                      <span>{group.time}</span>
-                    </p>
-                  ))}
-                  {!STORE.hoursConfirmed && (
-                    <p className="info-note">Sample hours. Please confirm before visiting.</p>
-                  )}
-                </div>
               </div>
             </div>
           </div>
         </section>
 
         <section className="section faq-section" id="faq" aria-labelledby="faq-title">
-          <div className="faq-grid">
-            <div className="faq-intro">
-              <p className="eyebrow">Good to know</p>
-              <h2 id="faq-title">Before you shop.</h2>
-              <p>{PAGE_COPY.faqIntro}</p>
-              <WhatsAppLink message={RETAIL.message} className="button button--outline">
-                <MessageCircle aria-hidden="true" /> Ask us on WhatsApp
-              </WhatsAppLink>
-            </div>
-            <div className="faq-list">
-              {FAQS.map((faq, index) => (
-                <details className="faq-item" key={faq.question} open={index === 0}>
-                  <summary>
-                    {faq.question}
-                    <Plus aria-hidden="true" />
-                  </summary>
-                  <div className="faq-answer">{faq.answer}</div>
-                </details>
-              ))}
-            </div>
+          <div className="section-heading section-heading--center">
+            <p className="eyebrow">Good to know</p>
+            <h2 id="faq-title">Before you shop.</h2>
           </div>
-        </section>
-
-        <section className="cta-band" aria-labelledby="cta-title">
-          <div className="cta-inner">
-            <div>
-              <h2 id="cta-title">{PAGE_COPY.ctaTitle}</h2>
-              <p>{PAGE_COPY.ctaText}</p>
-            </div>
-            <div className="cta-actions">
-              <WhatsAppLink
-                message={RETAIL.message}
-                className="button button--accent button--large"
-              >
-                <MessageCircle aria-hidden="true" /> Send your list
-              </WhatsAppLink>
-              {STORE.phoneDisplay && (
-                <CallLink className="button button--light button--large">
-                  Call {STORE.phoneDisplay}
-                </CallLink>
-              )}
-            </div>
+          <div className="faq-list">
+            {FAQS.map((faq, index) => (
+              <details className="faq-item" key={faq.question} open={index === 0}>
+                <summary>
+                  {faq.question}
+                  <Plus aria-hidden="true" />
+                </summary>
+                <div className="faq-answer">{faq.answer}</div>
+              </details>
+            ))}
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <div className="footer-brand">
-            <a className="brand-lockup" href="#top">
-              <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
-              <span className="brand-lockup-copy">
-                <strong>{STORE.name}</strong>
-                <small>Retail + wholesale</small>
-              </span>
-            </a>
-            <p>Everyday food and household essentials for local families and small businesses.</p>
-          </div>
-          <div className="footer-links">
-            <h2>Find us</h2>
-            <span>
-              <MapPin aria-hidden="true" /> Murram, Solai
+          <a className="brand-lockup" href="#top">
+            <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
+            <span className="brand-lockup-copy">
+              <strong>{STORE.name}</strong>
+              <small>Retail + wholesale</small>
             </span>
-            <span>
-              <Store aria-hidden="true" /> Past Kamukunji trading centre
-            </span>
-          </div>
-          <div className="footer-links" id="contact-details">
-            <h2>Talk to us</h2>
+          </a>
+          <div className="footer-contact">
             {STORE.phoneDisplay ? (
               <CallLink className="footer-contact-link">Call {STORE.phoneDisplay}</CallLink>
-            ) : (
-              <span>
-                <Phone aria-hidden="true" /> Phone number being added
-              </span>
-            )}
-            <WhatsAppLink
-              message="Hello Levyous Food Store, I would like to place an order. Here is my list:"
-              className="footer-whatsapp"
-            >
-              <MessageCircle aria-hidden="true" /> Chat on WhatsApp
+            ) : null}
+            <WhatsAppLink message={RETAIL.message} className="footer-whatsapp">
+              <MessageCircle aria-hidden="true" /> WhatsApp
             </WhatsAppLink>
           </div>
-          <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} {STORE.name}. Retail and wholesale.
-            </span>
-            <a href={STORE.googleMapsUrl} target="_blank" rel="noreferrer">
-              View on Google Maps
-            </a>
-          </div>
+          <p className="footer-bottom">
+            © {new Date().getFullYear()} {STORE.name}
+          </p>
         </div>
       </footer>
 
