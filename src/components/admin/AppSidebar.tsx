@@ -6,6 +6,7 @@ import {
   Home,
   KeyRound,
   LogOut,
+  GraduationCap,
   Package,
   Settings,
   Store,
@@ -33,6 +34,7 @@ const ADMIN_TABS = [
   { title: "Workers", to: "/app/workers", icon: Users },
   { title: "Wholesale", to: "/app/wholesale", icon: Package },
   { title: "Household items", to: "/app/household", icon: Utensils },
+  { title: "School items", to: "/app/school", icon: GraduationCap },
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;

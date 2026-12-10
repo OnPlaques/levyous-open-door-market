@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   BedDouble,
   ChevronDown,
@@ -17,7 +18,9 @@ import {
 } from "lucide-react";
 
 import { SCHOOL } from "@/config/store";
-import type { SchoolItem } from "@/config/store";
+import type { SchoolGroup, SchoolItem } from "@/config/store";
+import { publishedCatalogueQueryOptions } from "@/data/published-catalogue";
+import { toSchoolGroups } from "@/lib/catalogue";
 import { getWhatsAppUrl } from "@/lib/contact";
 import { buildSchoolOrderMessage, formatKsh, getSchoolOrderSummary } from "@/lib/school-order";
 import type { SchoolOrderLine } from "@/lib/school-order";
@@ -137,7 +140,23 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
 
   const lines = useMemo(() => Object.values(cart), [cart]);
   const summary = getSchoolOrderSummary(lines);
-  const group = SCHOOL.groups[groupIndex] ?? SCHOOL.groups[0];
+  // Prices and items come from the owner's published school list. Until one is
+  // published, the built-in list is shown with "Ask for price".
+  const published = useQuery(publishedCatalogueQueryOptions);
+  const live = published.data?.school;
+  const groups: SchoolGroup[] = useMemo(() => {
+    const items = live && live.visible ? live.items.filter((i) => i.available !== false) : [];
+    return items.length > 0
+      ? toSchoolGroups(items)
+      : SCHOOL.groups.map((g) => ({
+          ...g,
+          items: g.items.map((i) => ({
+            ...i,
+            variants: i.variants.map((v) => ({ ...v, price: null })),
+          })),
+        }));
+  }, [live]);
+  const group = groups[groupIndex] ?? groups[0];
 
   const setQuantity = (line: SchoolOrderLine, quantity: number) =>
     setCart((current) => {
@@ -195,7 +214,7 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
             <div className="school-shop">
               <div>
                 <div className="school-groups" role="tablist" aria-label="School item groups">
-                  {SCHOOL.groups.map((entry, index) => {
+                  {groups.map((entry, index) => {
                     const Icon = groupIcons[entry.icon];
                     return (
                       <button
