@@ -99,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Utensils, household items, drinks, snacks and school supplies for local families, plus wholesale for small shops in Murram, Solai.",
+          "Groceries, household items, school supplies, farm supplies and spare parts for local families, plus wholesale for small shops in Murram, Solai.",
       },
       { name: "author", content: "Levyous Food Store" },
       { property: "og:title", content: "Levyous Food Store | Murram, Solai" },

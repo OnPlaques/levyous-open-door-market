@@ -29,7 +29,10 @@ import {
   AREA_REGION,
   AREAS,
   EVENTS,
+  AGRI_PAGE,
+  FAQ_VISIBLE,
   FAQS,
+  SPARES_PAGE,
   HOUSEHOLD_PAGE,
   SCHOOL,
   PAGE_COPY,
@@ -47,6 +50,7 @@ import webp800 from "@/assets/hero/shop-800.webp";
 import webp1200 from "@/assets/hero/shop-1200.webp";
 import webp1672 from "@/assets/hero/shop-1672.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
+import { PriceListPage } from "@/components/store/PriceListPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
 import type { StoreStatus } from "@/lib/store-hours";
@@ -73,7 +77,7 @@ const NAV_LINKS = [
 
 const title = "Levyous Food Store – Retail and wholesale in Murram, Solai";
 const description =
-  "Shop utensils, household items, drinks, snacks and school supplies in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
+  "Shop groceries, household items, school supplies, farm supplies and spare parts in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -144,6 +148,9 @@ function Index() {
   const [schoolOpen, setSchoolOpen] = useState(false);
   const [wholesaleOpen, setWholesaleOpen] = useState(false);
   const [householdOpen, setHouseholdOpen] = useState(false);
+  const [agriOpen, setAgriOpen] = useState(false);
+  const [sparesOpen, setSparesOpen] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
   const openedInApp = useRef(false);
 
   // The School and Events banners open as their own full page. The address
@@ -155,16 +162,21 @@ function Index() {
       setEventsOpen(hash === "#events");
       setWholesaleOpen(hash === "#wholesale");
       setHouseholdOpen(hash === "#household");
+      setAgriOpen(hash === "#agri");
+      setSparesOpen(hash === "#spares");
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  const openPage = useCallback((name: "school" | "events" | "wholesale" | "household") => {
-    openedInApp.current = true;
-    window.location.hash = name;
-  }, []);
+  const openPage = useCallback(
+    (name: "school" | "events" | "wholesale" | "household" | "agri" | "spares") => {
+      openedInApp.current = true;
+      window.location.hash = name;
+    },
+    [],
+  );
 
   const closePage = useCallback(() => {
     if (openedInApp.current) {
@@ -176,10 +188,25 @@ function Index() {
       setEventsOpen(false);
       setWholesaleOpen(false);
       setHouseholdOpen(false);
+      setAgriOpen(false);
+      setSparesOpen(false);
     }
   }, []);
 
-  const pageOpen = schoolOpen || eventsOpen || wholesaleOpen || householdOpen;
+  // An open answer closes once it has scrolled out of view.
+  useEffect(() => {
+    const onScroll = () => {
+      document.querySelectorAll<HTMLDetailsElement>(".faq-item[open]").forEach((item) => {
+        const box = item.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) item.open = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const pageOpen =
+    schoolOpen || eventsOpen || wholesaleOpen || householdOpen || agriOpen || sparesOpen;
 
   useEffect(() => {
     document.documentElement.style.overflow = pageOpen ? "hidden" : "";
@@ -298,6 +325,12 @@ function Index() {
                 <a href="#school">School supplies</a>
               </li>
               <li>
+                <a href="#agri">Farm supplies</a>
+              </li>
+              <li>
+                <a href="#spares">Spare parts</a>
+              </li>
+              <li>
                 <a href="#wholesale">Wholesale for shops</a>
               </li>
             </ul>
@@ -382,67 +415,51 @@ function Index() {
 
         <section className="section" id="shop" aria-labelledby="shop-title">
           <div className="section-heading section-heading--center">
-            <p className="eyebrow">Two ways to buy</p>
+            <p className="eyebrow">What we sell</p>
             <h2 id="shop-title">{PAGE_COPY.retailTitle}</h2>
           </div>
           <div className="buy-grid">
-            <article className="buy-card" id="retail" aria-labelledby="retail-title">
-              <span className="buy-icon">
-                <ShoppingBag aria-hidden="true" />
-              </span>
+            <article className="buy-item" id="retail" aria-labelledby="retail-title">
               <p className="eyebrow">Retail</p>
               <h3 id="retail-title">{RETAIL.title}</h3>
               <p>{RETAIL.description}</p>
-              <ul className="benefit-list">
-                {RETAIL.benefits.map((benefit) => (
-                  <li key={benefit}>
-                    <Check aria-hidden="true" /> {benefit}
-                  </li>
-                ))}
-              </ul>
-              <div className="buy-actions">
-                <button
-                  type="button"
-                  className="button button--primary"
-                  onClick={() => openPage("household")}
-                >
-                  {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-                </button>
-              </div>
+              <p className="buy-list">{RETAIL.benefits.join(" · ")}</p>
+              <button type="button" className="text-link" onClick={() => openPage("household")}>
+                {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+              </button>
             </article>
-            <article
-              className="buy-card buy-card--wholesale"
-              id="wholesale"
-              aria-labelledby="wholesale-title"
-            >
-              <span className="buy-icon">
-                <PackageCheck aria-hidden="true" />
-              </span>
+            <article className="buy-item" id="wholesale" aria-labelledby="wholesale-title">
               <p className="eyebrow">Wholesale</p>
               <h3 id="wholesale-title">{WHOLESALE.title}</h3>
               <p>{WHOLESALE.description}</p>
-              <ul className="benefit-list">
-                {WHOLESALE.benefits.map((benefit) => (
-                  <li key={benefit}>
-                    <Check aria-hidden="true" /> {benefit}
-                  </li>
-                ))}
-              </ul>
-              <div className="buy-actions">
-                <button
-                  type="button"
-                  className="button button--accent"
-                  onClick={() => openPage("wholesale")}
-                >
-                  {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-                </button>
-              </div>
+              <p className="buy-list">{WHOLESALE.benefits.join(" · ")}</p>
+              <button type="button" className="text-link" onClick={() => openPage("wholesale")}>
+                {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+              </button>
+            </article>
+            <article className="buy-item" id="farm" aria-labelledby="farm-title">
+              <p className="eyebrow">For farmers</p>
+              <h3 id="farm-title">{AGRI_PAGE.bannerTitle}</h3>
+              <p>Animal salt, animal medicines, pesticides, seeds and more, with prices.</p>
+              <button type="button" className="text-link" onClick={() => openPage("agri")}>
+                {AGRI_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+              </button>
+            </article>
+            <article className="buy-item" id="parts" aria-labelledby="parts-title">
+              <p className="eyebrow">For machines and vehicles</p>
+              <h3 id="parts-title">{SPARES_PAGE.bannerTitle}</h3>
+              <p>Spare parts we keep in the shop, with prices.</p>
+              <button type="button" className="text-link" onClick={() => openPage("spares")}>
+                {SPARES_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+              </button>
             </article>
           </div>
         </section>
 
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
         <HouseholdPage open={householdOpen} onClose={closePage} />
+        <PriceListPage list="agri" copy={AGRI_PAGE} open={agriOpen} onClose={closePage} />
+        <PriceListPage list="spares" copy={SPARES_PAGE} open={sparesOpen} onClose={closePage} />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">
@@ -506,8 +523,8 @@ function Index() {
             <h2 id="faq-title">Before you shop.</h2>
           </div>
           <div className="faq-list">
-            {FAQS.map((faq, index) => (
-              <details className="faq-item" key={faq.question} open={index === 0}>
+            {(showAllFaqs ? FAQS : FAQS.slice(0, FAQ_VISIBLE)).map((faq) => (
+              <details className="faq-item" key={faq.question} {...{ name: "faq" }}>
                 <summary>
                   {faq.question}
                   <Plus aria-hidden="true" />
@@ -516,6 +533,16 @@ function Index() {
               </details>
             ))}
           </div>
+          {FAQS.length > FAQ_VISIBLE ? (
+            <button
+              type="button"
+              className="faq-more"
+              aria-expanded={showAllFaqs}
+              onClick={() => setShowAllFaqs((value) => !value)}
+            >
+              {showAllFaqs ? "Show fewer questions" : "See more questions"}
+            </button>
+          ) : null}
         </section>
       </main>
 
