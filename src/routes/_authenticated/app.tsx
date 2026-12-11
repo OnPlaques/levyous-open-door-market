@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AppSidebar } from "@/components/admin/AppSidebar";
@@ -7,6 +8,9 @@ import { PasswordForm } from "@/components/admin/PasswordForm";
 import { Button } from "@/components/ui/button";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
+import { catalogueQueryOptions } from "@/data/catalogue";
+import { shopsQueryOptions } from "@/data/shops";
+import { workersQueryOptions } from "@/data/workers";
 import { meQueryOptions, signOut } from "@/data/session";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -49,6 +53,21 @@ function CenteredCard({ children }: { children: React.ReactNode }) {
 function AppLayout() {
   const { data: me, isPending, isError, refetch } = useQuery(meQueryOptions);
   const handleSignOut = useSignOut();
+  const queryClient = useQueryClient();
+  const isOwner = me?.role === "admin" && !me.mustChangePassword;
+
+  // Once the owner is in, quietly load the other pages so each tab opens at once.
+  useEffect(() => {
+    if (!isOwner) return;
+    const timer = window.setTimeout(() => {
+      for (const section of ["wholesale", "household", "school"] as const) {
+        void queryClient.prefetchQuery(catalogueQueryOptions(section));
+      }
+      void queryClient.prefetchQuery(shopsQueryOptions);
+      void queryClient.prefetchQuery(workersQueryOptions);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [isOwner, queryClient]);
 
   if (isPending) {
     // Same outline as the real screen, so nothing jumps when the data arrives.

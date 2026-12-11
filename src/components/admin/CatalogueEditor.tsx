@@ -1,6 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Confirm } from "@/components/admin/Confirm";
@@ -26,10 +26,11 @@ import {
   setItemAvailable,
   setSectionVisible,
   updateItem,
+  type Catalogue,
   type CatalogueItem,
   type Section,
 } from "@/data/catalogue";
-import { formatKsh, parseMoney } from "@/lib/money";
+import { parseMoney } from "@/lib/money";
 
 export type EditorTexts = {
   title: string;
@@ -52,12 +53,28 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
   const queryClient = useQueryClient();
   const catalogue = useQuery(catalogueQueryOptions(section));
   const [editing, setEditing] = useState<CatalogueItem | "new" | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [search, setSearch] = useState("");
+  const [lastType, setLastType] = useState("");
+  const key = ["catalogue", section] as const;
+
+  /** Change the list on screen at once; the save runs behind it. */
+  function patch(change: (data: Catalogue) => Catalogue) {
+    queryClient.setQueryData<Catalogue>(key, (data) => (data ? change(data) : data));
+  }
+  const markChanged = (data: Catalogue, items: CatalogueItem[]): Catalogue => ({
+    ...data,
+    items,
+    hasChanges: true,
+  });
 
   const groups = useMemo(() => {
     const map = new Map<string, CatalogueItem[]>();
+    const needle = search.trim().toLowerCase();
     for (const item of catalogue.data?.items ?? []) {
+      if (needle && !`${item.name} ${item.unit} ${item.category}`.toLowerCase().includes(needle)) {
+        continue;
+      }
       const type = item.category.trim() || "Other";
       map.set(type, [...(map.get(type) ?? []), item]);
     }
@@ -67,27 +84,65 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
         type,
         items: [...items].sort((a, b) => compare(a.name, b.name) || compare(a.unit, b.unit)),
       }));
-  }, [catalogue.data]);
+  }, [catalogue.data, search]);
 
-  const types = useMemo(() => groups.map((group) => group.type), [groups]);
+  const types = useMemo(
+    () =>
+      [...new Set((catalogue.data?.items ?? []).map((i) => i.category.trim() || "Other"))].sort(
+        compare,
+      ),
+    [catalogue.data],
+  );
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["catalogue", section] });
 
   async function toggleAvailable(item: CatalogueItem, available: boolean) {
-    setBusyId(item.id);
+    patch((d) =>
+      markChanged(
+        d,
+        d.items.map((i) => (i.id === item.id ? { ...i, available, status: "draft" } : i)),
+      ),
+    );
     const problem = await setItemAvailable(item.id, available);
-    setBusyId(null);
-    if (problem) return toast.error(problem);
-    await refresh();
+    if (problem) {
+      toast.error(problem);
+      await refresh();
+    }
+  }
+
+  async function savePrice(item: CatalogueItem, price: number | null) {
+    patch((d) =>
+      markChanged(
+        d,
+        d.items.map((i) => (i.id === item.id ? { ...i, price, status: "draft" } : i)),
+      ),
+    );
+    const { id: _id, status: _status, ...rest } = item;
+    const problem = await updateItem(item.id, { ...rest, price });
+    if (problem) {
+      toast.error(problem);
+      await refresh();
+    } else {
+      toast.success(`${item.name} price saved.`, { duration: 1500 });
+    }
   }
 
   async function remove(item: CatalogueItem) {
+    patch((d) =>
+      markChanged(
+        d,
+        d.items.filter((i) => i.id !== item.id),
+      ),
+    );
     const problem = await deleteItem(item.id);
-    if (problem) return toast.error(problem);
+    if (problem) {
+      toast.error(problem);
+      return void refresh();
+    }
     toast.success("Product removed.");
-    await refresh();
   }
 
   async function toggleVisible(visible: boolean) {
+    patch((d) => ({ ...d, visible, hasChanges: true }));
     const problem = await setSectionVisible(section, visible);
     if (problem) return toast.error(problem);
     await refresh();
@@ -127,7 +182,9 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4">
             <div>
               <p className="font-medium">
-                {catalogue.data.hasChanges ? "You have changes that are not on the website yet." : "Everything here is live on the website."}
+                {catalogue.data.hasChanges
+                  ? "You have changes that are not on the website yet."
+                  : "Everything here is live on the website."}
               </p>
               <p className="text-sm text-muted-foreground">
                 {catalogue.data.publishedAt
@@ -135,7 +192,11 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
                   : texts.notPublishedHint}
               </p>
             </div>
-            <Button className="h-11" disabled={!catalogue.data.hasChanges || publishing} onClick={() => void publish()}>
+            <Button
+              className="h-11"
+              disabled={!catalogue.data.hasChanges || publishing}
+              onClick={() => void publish()}
+            >
               {publishing ? "Publishing…" : "Save and publish"}
             </Button>
           </div>
@@ -152,10 +213,29 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
             />
           </div>
 
+          {(catalogue.data.items.length ?? 0) > 6 ? (
+            <div className="relative mb-4">
+              <Search
+                aria-hidden="true"
+                className="absolute left-3 top-3.5 size-4 text-muted-foreground"
+              />
+              <Input
+                className="h-11 pl-9"
+                type="search"
+                placeholder="Search products"
+                aria-label="Search products"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          ) : null}
+
           {groups.length === 0 ? (
             <div className="rounded-xl border bg-card p-6 text-center">
-              <p className="font-medium">No products yet.</p>
-              <p className="mt-1 text-muted-foreground">{texts.emptyHint}</p>
+              <p className="font-medium">
+                {search ? "No product matches your search." : "No products yet."}
+              </p>
+              {search ? null : <p className="mt-1 text-muted-foreground">{texts.emptyHint}</p>}
             </div>
           ) : (
             <div className="space-y-6">
@@ -168,17 +248,18 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
                         <div className="min-w-0 flex-1 basis-48">
                           <p className="font-medium">
                             {item.name}
-                            {item.unit ? <span className="text-muted-foreground"> · {item.unit}</span> : null}
+                            {item.unit ? (
+                              <span className="text-muted-foreground"> · {item.unit}</span>
+                            ) : null}
                           </p>
-                          <p className="text-sm text-muted-foreground">
-                            {item.price === null ? "No price set" : formatKsh(item.price)}
-                            {item.status === "draft" ? " · not live yet" : ""}
-                          </p>
+                          {item.status === "draft" ? (
+                            <p className="text-xs text-muted-foreground">Not live yet</p>
+                          ) : null}
                         </div>
+                        <PriceCell item={item} onSave={(price) => void savePrice(item, price)} />
                         <label className="flex items-center gap-2 text-sm">
                           <Switch
                             checked={item.available}
-                            disabled={busyId === item.id}
                             aria-label={`${item.name} ${item.unit} is available`}
                             onCheckedChange={(value) => void toggleAvailable(item, value)}
                           />
@@ -189,7 +270,11 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
                         </Button>
                         <Confirm
                           trigger={
-                            <Button variant="outline" className="h-11" aria-label={`Remove ${item.name} ${item.unit}`}>
+                            <Button
+                              variant="outline"
+                              className="h-11"
+                              aria-label={`Remove ${item.name} ${item.unit}`}
+                            >
                               <Trash2 className="size-4" />
                             </Button>
                           }
@@ -216,6 +301,8 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
           texts={texts}
           onClose={() => setEditing(null)}
           onSaved={() => void refresh()}
+          keepType={lastType}
+          onType={setLastType}
         />
       ) : null}
     </>
@@ -229,7 +316,11 @@ function ItemDialog({
   texts,
   onClose,
   onSaved,
+  keepType,
+  onType,
 }: {
+  keepType: string;
+  onType: (type: string) => void;
   item: CatalogueItem | null;
   types: string[];
   section: Section;
@@ -237,7 +328,8 @@ function ItemDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [type, setType] = useState(item?.category ?? "");
+  const [type, setType] = useState(item?.category ?? keepType);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(item?.name ?? "");
   const [unit, setUnit] = useState(item?.unit ?? "");
   const [price, setPrice] = useState(item?.price === null || !item ? "" : String(item.price));
@@ -245,13 +337,18 @@ function ItemDialog({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!type.trim()) return setError(`Enter the type, for example ${texts.typeExample.replace("For example ", "")}.`);
+  async function save(event: FormEvent | null, another: boolean) {
+    event?.preventDefault();
+    if (!type.trim())
+      return setError(
+        `Enter the type, for example ${texts.typeExample.replace("For example ", "")}.`,
+      );
     if (!name.trim()) return setError("Enter the product or brand name.");
     const parsed = price.trim() === "" ? null : parseMoney(price);
     if (price.trim() !== "" && parsed === null) {
-      return setError("Enter the price as a number, for example 1250. Leave it empty if there is no price yet.");
+      return setError(
+        "Enter the price as a number, for example 1250. Leave it empty if there is no price yet.",
+      );
     }
     setError(null);
     setSaving(true);
@@ -268,8 +365,16 @@ function ItemDialog({
     const problem = item ? await updateItem(item.id, input) : await addItem(section, input);
     setSaving(false);
     if (problem) return setError(problem);
-    toast.success(item ? "Product saved." : "Product added.");
+    toast.success(item ? "Product saved." : "Product added.", { duration: 1500 });
     onSaved();
+    onType(type.trim());
+    if (another) {
+      setName("");
+      setUnit("");
+      setPrice("");
+      nameRef.current?.focus();
+      return;
+    }
     onClose();
   }
 
@@ -278,11 +383,9 @@ function ItemDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{item ? "Edit product" : "Add product"}</DialogTitle>
-          <DialogDescription>
-            {texts.dialogHint}
-          </DialogDescription>
+          <DialogDescription>{texts.dialogHint}</DialogDescription>
         </DialogHeader>
-        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <form onSubmit={(e) => void save(e, false)} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="item-type">Type (what it is)</Label>
             <Input
@@ -307,6 +410,8 @@ function ItemDialog({
               className="h-12"
               placeholder={texts.nameExample}
               maxLength={120}
+              ref={nameRef}
+              autoFocus={Boolean(keepType) || Boolean(item)}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
@@ -346,6 +451,17 @@ function ItemDialog({
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>
               Cancel
             </Button>
+            {item ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11"
+                disabled={saving}
+                onClick={() => void save(null, true)}
+              >
+                Save and add another
+              </Button>
+            )}
             <Button type="submit" className="h-11" disabled={saving}>
               {saving ? "Saving…" : "Save product"}
             </Button>
@@ -353,5 +469,51 @@ function ItemDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The price sits right in the row: type it, press Enter or tap away, and it is saved. */
+function PriceCell({
+  item,
+  onSave,
+}: {
+  item: CatalogueItem;
+  onSave: (price: number | null) => void;
+}) {
+  const shown = item.price === null ? "" : String(item.price);
+  const [value, setValue] = useState(shown);
+  const [seen, setSeen] = useState(shown);
+  const [bad, setBad] = useState(false);
+  if (seen !== shown) {
+    setSeen(shown);
+    setValue(shown);
+  }
+
+  function commit() {
+    const text = value.trim();
+    if (text === shown) return setBad(false);
+    const parsed = text === "" ? null : parseMoney(text);
+    if (text !== "" && parsed === null) return setBad(true);
+    setBad(false);
+    onSave(parsed);
+  }
+
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <span className="text-muted-foreground">KSh</span>
+      <Input
+        className={`h-11 w-28 text-right ${bad ? "border-destructive" : ""}`}
+        inputMode="decimal"
+        placeholder="No price"
+        aria-label={`Price of ${item.name} ${item.unit}`}
+        aria-invalid={bad}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+      />
+    </label>
   );
 }
