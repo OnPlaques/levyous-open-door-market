@@ -43,7 +43,7 @@ export const RETAIL = {
   title: "Everything for the house, in one stop.",
   description:
     "Send us your shopping list on WhatsApp, or walk in and pick what you need for the week.",
-  benefits: ["Utensils & kitchenware", "Household items & toiletries", "Drinks & snacks"],
+  benefits: ["Utensils & kitchenware", "Household items & toiletries", "Everyday food & drinks"],
   steps: [
     {
       number: "01",
@@ -115,16 +115,24 @@ export const EVENTS = {
     "Hello Levyous Food Store, I am planning an event and would like to shop with you. Here is my list:",
 } as const;
 
+/** The first three show by default; the rest open from "See more questions". */
+export const FAQ_VISIBLE = 3;
+
 export const FAQS = [
   {
     question: "What do you sell?",
     answer:
-      "Utensils and household items, drinks and snacks, and school supplies. We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
+      "Groceries, utensils and household items, school supplies, farm supplies (animal salt, medicines, pesticides, seeds) and spare parts. We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
   },
   {
     question: "How do I order?",
     answer:
       "Send your list on WhatsApp to 0725 520 386, call the same number, or walk in. On the wholesale and school lists you can add what you need, and your list and total are written for you when you send it on WhatsApp.",
+  },
+  {
+    question: "Where do you serve, and do you deliver?",
+    answer:
+      "We are in Murram, Solai, past Kamukunji trading centre. We serve Murram, Chamasis, Sigito, Majitamu, KFA, Kamukunji and the areas around them. Ask us about delivery to your area when you send your order, and we will tell you if we can deliver and any fee before you decide.",
   },
   {
     question: "Do you sell wholesale to small shops?",
@@ -140,11 +148,6 @@ export const FAQS = [
     question: "Are the prices on the website final?",
     answer:
       "They are our current prices, and they can change with the market. We confirm your list and total with you before you pay.",
-  },
-  {
-    question: "Where do you serve, and do you deliver?",
-    answer:
-      "We are in Murram, Solai, past Kamukunji trading centre. We serve Murram, Chamasis, Sigito, Majitamu, KFA, Kamukunji and the areas around them. Ask us about delivery to your area when you send your order, and we will tell you if we can deliver and any fee before you decide.",
   },
   {
     question: "When are you open?",
@@ -163,8 +166,8 @@ export const PAGE_COPY = {
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Flour, sugar, cooking oil, drinks and snacks, plus utensils, household items and school supplies. Retail for your family, wholesale for your shop.",
-  retailTitle: "Retail for your home, wholesale for your shop.",
+    "Groceries, household items and school supplies, plus farm supplies and spare parts. Retail for your family, wholesale for your shop.",
+  retailTitle: "Retail for your home, wholesale for your shop, and more.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   visitTitle: "Looking for us in Murram?",
   servingLabel: "We also serve",
@@ -562,4 +565,35 @@ export const HOUSEHOLD_PAGE = {
   emptyTitle: "Our utensils and household list is being added.",
   emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
   note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
+} as const;
+
+// ============================================================================
+// FARM SUPPLIES AND SPARE PARTS: two more price lists, set by the owner.
+// ============================================================================
+export const AGRI_PAGE = {
+  key: "agri",
+  bannerTitle: "Farm supplies",
+  linkLabel: "See farm supplies",
+  eyebrow: "For farmers",
+  title: "Farm supplies.",
+  description:
+    "Animal salt, animal medicines, pesticides, seeds and more, with prices. Prices can change, so ask us if you want to be sure.",
+  searchLabel: "Search for a farm item",
+  emptyTitle: "Our farm supplies list is being added.",
+  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
+} as const;
+
+export const SPARES_PAGE = {
+  key: "spares",
+  bannerTitle: "Spare parts",
+  linkLabel: "See spare parts",
+  eyebrow: "For machines and vehicles",
+  title: "Spare parts.",
+  description:
+    "The spare parts we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
+  searchLabel: "Search for a spare part",
+  emptyTitle: "Our spare parts list is being added.",
+  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  note: "Can\u2019t see the part you need? Ask us and we will tell you if we have it.",
 } as const;

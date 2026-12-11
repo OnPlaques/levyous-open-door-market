@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 
-export type Section = "wholesale" | "school" | "household";
+export type Section = "wholesale" | "school" | "household" | "agri" | "spares";
 
 export type CatalogueItem = {
   id: string;

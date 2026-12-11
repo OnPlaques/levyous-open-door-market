@@ -391,7 +391,6 @@
   overflow: hidden;
   background: var(--ink);
   color: #fff;
-  border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 .hero-photo {
   position: relative;
@@ -621,17 +620,17 @@
   }
 }
 
-/* ---------- Quick tiles: School and Events ---------- */
+/* ---------- Quick links: School and Events (plain rows, no boxes) ---------- */
 .banner-stack {
   width: min(100% - var(--gutter) * 2, var(--page-width));
-  margin: clamp(1.75rem, 4vw, 2.5rem) auto 0;
+  margin: clamp(1.25rem, 3vw, 2rem) auto 0;
   display: grid;
-  gap: 0.8rem;
+  border-bottom: 1px solid var(--line);
 }
 @media (min-width: 48rem) {
   .banner-stack {
     grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+    column-gap: 3rem;
   }
 }
 .events-tab {
@@ -640,31 +639,34 @@
   align-items: center;
   gap: 0.9rem;
   text-align: left;
-  padding: 0.95rem 1.1rem;
+  padding: 0.9rem 0;
   cursor: pointer;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
 }
-.events-tab:hover {
-  border-color: color-mix(in oklab, var(--orange) 55%, var(--line));
+.banner-stack > :last-child .events-tab {
+  border-bottom: 0;
+}
+@media (min-width: 48rem) {
+  .events-tab {
+    border-bottom: 0;
+  }
+}
+.events-tab:hover .events-tab-copy strong {
+  color: var(--orange-strong);
 }
 .events-tab-icon {
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.2rem;
+  height: 2.2rem;
   flex: none;
-  border-radius: 0.8rem;
-  background: var(--blush);
   color: var(--orange-strong);
 }
 .events-tab-icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 .events-tab-copy {
   display: grid;
@@ -674,6 +676,7 @@
 .events-tab-copy strong {
   font: 700 0.98rem/1.25 var(--font-display);
   color: var(--purple);
+  transition: color 160ms ease;
 }
 .events-tab-copy small {
   font-size: 0.84rem;
@@ -689,96 +692,64 @@
   transform: rotate(-90deg);
 }
 
-/* ---------- Retail and wholesale: two separate cards ---------- */
+/* ---------- What we sell: four open columns, no cards ---------- */
 .buy-grid {
   display: grid;
-  gap: 1rem;
 }
-.buy-card {
+.buy-item {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(1.25rem, 2.6vw, 1.9rem);
-  border-radius: var(--r-lg);
-  background: #fff;
-  border: 1px solid var(--line);
+  padding-block: 1.4rem;
+  border-top: 1px solid var(--line);
 }
-.buy-card--wholesale {
-  background: var(--purple);
-  border-color: var(--purple);
-  color: var(--cream);
+.buy-item:first-child {
+  border-top: 0;
 }
-.buy-icon {
-  display: grid;
-  place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  margin-bottom: 1rem;
-  border-radius: 0.8rem;
-  background: var(--blush);
-  color: var(--orange-strong);
-}
-.buy-icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-.buy-card--wholesale .buy-icon {
-  background: rgba(255, 253, 251, 0.14);
-  color: var(--peach);
-}
-.buy-card h3 {
+.buy-item h3 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
   color: var(--purple);
 }
-.buy-card > p:not(.eyebrow) {
-  margin: 0.6rem 0 0;
-  font-size: 0.95rem;
+.buy-item > p:not(.eyebrow) {
+  margin: 0.5rem 0 0;
+  max-width: 30rem;
+  font-size: 0.93rem;
   line-height: 1.6;
   color: var(--muted-text);
 }
-.buy-card--wholesale h3 {
-  color: #fff;
+.buy-item .buy-list {
+  font-size: 0.85rem;
+  color: var(--ink);
 }
-.buy-card--wholesale .eyebrow {
-  color: var(--peach);
-}
-.buy-card--wholesale > p:not(.eyebrow) {
-  color: color-mix(in oklab, var(--cream) 80%, transparent);
-}
-.benefit-list {
-  list-style: none;
-  margin: 1.1rem 0 1.4rem;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-.benefit-list li {
-  display: flex;
+.text-link {
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.92rem;
-  font-weight: 550;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: 600 0.9rem/1.2 var(--font-sans);
+  color: var(--orange-strong);
+  cursor: pointer;
+  transition: gap 160ms ease;
 }
-.benefit-list svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  padding: 0.2rem;
-  flex: none;
-  border-radius: 50%;
-  background: var(--orange-strong);
-  color: #fff;
+.text-link:hover {
+  gap: 0.65rem;
+  text-decoration: underline;
 }
-.buy-actions {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.text-link svg {
+  width: 1rem;
+  height: 1rem;
 }
 @media (min-width: 48rem) {
   .buy-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
+    column-gap: 3rem;
+  }
+  .buy-item:nth-child(2) {
+    border-top: 0;
   }
 }
 
@@ -847,31 +818,26 @@
   }
 }
 
-/* ---------- FAQ ---------- */
+/* ---------- FAQ: plain rows ---------- */
 .faq-list {
-  display: grid;
-  gap: 0.55rem;
-  max-width: 46rem;
+  max-width: 44rem;
   margin-inline: auto;
 }
 .faq-item {
-  border-radius: var(--r-md);
-  background: #fff;
-  border: 1px solid var(--line);
-  transition: border-color 160ms ease;
+  border-top: 1px solid var(--line);
 }
-.faq-item[open] {
-  border-color: color-mix(in oklab, var(--purple) 28%, var(--line));
+.faq-item:last-child {
+  border-bottom: 1px solid var(--line);
 }
 .faq-item summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1.1rem;
+  padding: 0.95rem 0;
   cursor: pointer;
   list-style: none;
-  font-size: 0.95rem;
+  font-size: 0.97rem;
   font-weight: 600;
   color: var(--purple);
 }
@@ -889,10 +855,24 @@
   transform: rotate(45deg);
 }
 .faq-answer {
-  padding: 0 1.1rem 1rem;
-  font-size: 0.92rem;
-  line-height: 1.6;
+  padding: 0 0 1rem;
+  font-size: 0.93rem;
+  line-height: 1.65;
   color: var(--muted-text);
+}
+.faq-more {
+  display: block;
+  margin: 0.9rem auto 0;
+  padding: 0.2rem;
+  background: none;
+  border: 0;
+  font-size: 0.78rem;
+  color: var(--muted-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.faq-more:hover {
+  color: var(--orange-strong);
 }
 
 /* ---------- Reviews ---------- */
@@ -907,8 +887,8 @@
 
 /* ---------- Footer ---------- */
 .site-footer {
-  background: var(--ink);
-  color: color-mix(in oklab, var(--cream) 78%, transparent);
+  border-top: 1px solid var(--line);
+  color: var(--muted-text);
 }
 .footer-inner {
   width: min(100% - var(--gutter) * 2, var(--page-width));
@@ -920,18 +900,7 @@
   justify-content: space-between;
   gap: 1rem 2rem;
 }
-.site-footer .brand-lockup-copy strong {
-  color: #fff;
-}
-.site-footer .brand-lockup-copy small {
-  color: color-mix(in oklab, var(--cream) 60%, transparent);
-}
-.site-footer .brand-logo {
-  height: 2.5rem;
-  padding: 0.3rem 0.45rem;
-  border-radius: 0.7rem;
-  background: var(--cream);
-}
+
 .footer-contact {
   display: flex;
   flex-wrap: wrap;
@@ -952,19 +921,19 @@
   cursor: pointer;
 }
 .footer-contact a:hover {
-  color: #fff;
+  color: var(--orange-strong);
 }
 .footer-contact svg {
   width: 1rem;
   height: 1rem;
   flex: none;
-  color: var(--peach);
+  color: var(--orange-strong);
 }
 .footer-bottom {
   flex-basis: 100%;
   margin: 0;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 253, 251, 0.14);
+  border-top: 1px solid var(--line);
   font-size: 0.8rem;
 }
 
@@ -1769,7 +1738,7 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .section-head,
-    .buy-card,
+    .buy-item,
     .find-copy,
     .faq-item {
       animation: open-up linear both;

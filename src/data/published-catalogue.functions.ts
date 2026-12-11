@@ -11,6 +11,8 @@ export type PublishedCatalogue = {
   school: PublishedSection;
   wholesale: PublishedSection;
   household: PublishedSection;
+  agri: PublishedSection;
+  spares: PublishedSection;
 };
 
 const EMPTY: PublishedSection = { visible: false, items: [] };
@@ -43,7 +45,8 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublishedCatalogue> => {
     const url = process.env["SUPABASE_URL"];
     const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-    if (!url || !key) return { school: EMPTY, wholesale: EMPTY, household: EMPTY };
+    if (!url || !key)
+      return { school: EMPTY, wholesale: EMPTY, household: EMPTY, agri: EMPTY, spares: EMPTY };
     const client = createClient<Database>(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: {
@@ -63,7 +66,7 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
       .limit(10);
     if (error || !data) {
       console.error("Could not read the published catalogue", error?.message);
-      return { school: EMPTY, wholesale: EMPTY, household: EMPTY };
+      return { school: EMPTY, wholesale: EMPTY, household: EMPTY, agri: EMPTY, spares: EMPTY };
     }
     const section = (name: string): PublishedSection => {
       const row = data.find((r) => r.section === name);
@@ -75,6 +78,8 @@ export const getPublishedCatalogue = createServerFn({ method: "GET" }).handler(
       school: section("school"),
       wholesale: section("wholesale"),
       household: section("household"),
+      agri: section("agri"),
+      spares: section("spares"),
     };
   },
 );

@@ -60,7 +60,7 @@ function AppLayout() {
   useEffect(() => {
     if (!isOwner) return;
     const timer = window.setTimeout(() => {
-      for (const section of ["wholesale", "household", "school"] as const) {
+      for (const section of ["wholesale", "household", "school", "agri", "spares"] as const) {
         void queryClient.prefetchQuery(catalogueQueryOptions(section));
       }
       void queryClient.prefetchQuery(shopsQueryOptions);
