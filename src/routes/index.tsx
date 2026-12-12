@@ -50,6 +50,10 @@ import webp480 from "@/assets/hero/shop-480.webp";
 import webp800 from "@/assets/hero/shop-800.webp";
 import webp1200 from "@/assets/hero/shop-1200.webp";
 import webp1672 from "@/assets/hero/shop-1672.webp";
+import cattleImg from "@/assets/shop/cattle.webp";
+import cookwareImg from "@/assets/shop/cookware.webp";
+import maizeImg from "@/assets/shop/maize.webp";
+import sparesImg from "@/assets/shop/spares.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { PriceListPage } from "@/components/store/PriceListPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
@@ -450,38 +454,87 @@ function Index() {
           </div>
           <div className="buy-grid">
             <article className="buy-item" id="retail" aria-labelledby="retail-title">
-              <p className="eyebrow">Retail</p>
-              <h3 id="retail-title">{RETAIL.title}</h3>
-              <p>{RETAIL.description}</p>
-              <p className="buy-list">{RETAIL.benefits.join(" · ")}</p>
-              <button type="button" className="text-link" onClick={() => openPage("household")}>
-                {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-              </button>
+              <div className="buy-media">
+                <img
+                  src={cookwareImg}
+                  alt="A set of blue non-stick pots and pans"
+                  width={144}
+                  height={144}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="buy-body">
+                <p className="eyebrow">Retail</p>
+                <h3 id="retail-title">{RETAIL.title}</h3>
+                <p>{RETAIL.description}</p>
+                <p className="buy-list">{RETAIL.benefits.join(" · ")}</p>
+                <button type="button" className="text-link" onClick={() => openPage("household")}>
+                  {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
             </article>
             <article className="buy-item" id="wholesale" aria-labelledby="wholesale-title">
-              <p className="eyebrow">Wholesale</p>
-              <h3 id="wholesale-title">{WHOLESALE.title}</h3>
-              <p>{WHOLESALE.description}</p>
-              <p className="buy-list">{WHOLESALE.benefits.join(" · ")}</p>
-              <button type="button" className="text-link" onClick={() => openPage("wholesale")}>
-                {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-              </button>
+              <div className="buy-media">
+                <PackageCheck aria-hidden="true" />
+              </div>
+              <div className="buy-body">
+                <p className="eyebrow">Wholesale</p>
+                <h3 id="wholesale-title">{WHOLESALE.title}</h3>
+                <p>{WHOLESALE.description}</p>
+                <p className="buy-list">{WHOLESALE.benefits.join(" · ")}</p>
+                <button type="button" className="text-link" onClick={() => openPage("wholesale")}>
+                  {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
             </article>
             <article className="buy-item" id="farm" aria-labelledby="farm-title">
-              <p className="eyebrow">For farmers</p>
-              <h3 id="farm-title">{AGRI_PAGE.bannerTitle}</h3>
-              <p>Animal salt, animal medicines, pesticides, seeds and more, with prices.</p>
-              <button type="button" className="text-link" onClick={() => openPage("agri")}>
-                {AGRI_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-              </button>
+              <div className="buy-media">
+                <img
+                  src={cattleImg}
+                  alt="A cow and her calf"
+                  width={144}
+                  height={144}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <img
+                  src={maizeImg}
+                  alt="Maize growing on the farm"
+                  width={144}
+                  height={144}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="buy-body">
+                <p className="eyebrow">For farmers</p>
+                <h3 id="farm-title">{AGRI_PAGE.bannerTitle}</h3>
+                <p>Animal salt, animal medicines, pesticides, seeds and more, with prices.</p>
+                <button type="button" className="text-link" onClick={() => openPage("agri")}>
+                  {AGRI_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
             </article>
             <article className="buy-item" id="parts" aria-labelledby="parts-title">
-              <p className="eyebrow">For machines and vehicles</p>
-              <h3 id="parts-title">{SPARES_PAGE.bannerTitle}</h3>
-              <p>Spare parts we keep in the shop, with prices.</p>
-              <button type="button" className="text-link" onClick={() => openPage("spares")}>
-                {SPARES_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
-              </button>
+              <div className="buy-media">
+                <img
+                  src={sparesImg}
+                  alt="Motorbike spare parts"
+                  width={144}
+                  height={144}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div className="buy-body">
+                <p className="eyebrow">For machines and vehicles</p>
+                <h3 id="parts-title">{SPARES_PAGE.bannerTitle}</h3>
+                <p>Spare parts we keep in the shop, with prices.</p>
+                <button type="button" className="text-link" onClick={() => openPage("spares")}>
+                  {SPARES_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
             </article>
           </div>
         </section>
