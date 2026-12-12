@@ -50,10 +50,10 @@ import webp480 from "@/assets/hero/shop-480.webp";
 import webp800 from "@/assets/hero/shop-800.webp";
 import webp1200 from "@/assets/hero/shop-1200.webp";
 import webp1672 from "@/assets/hero/shop-1672.webp";
-import cattleImg from "@/assets/shop/cattle.webp";
-import cookwareImg from "@/assets/shop/cookware.webp";
-import maizeImg from "@/assets/shop/maize.webp";
-import sparesImg from "@/assets/shop/spares.webp";
+import cattleImg from "@/assets/shop/cattle-wide.webp";
+import cookwareImg from "@/assets/shop/cookware-wide.webp";
+import maizeImg from "@/assets/shop/maize-wide.webp";
+import sparesImg from "@/assets/shop/spares-wide.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { SocialLinks } from "@/components/store/SocialLinks";
 import { PriceListPage } from "@/components/store/PriceListPage";
@@ -354,30 +354,20 @@ function Index() {
             <p className="eyebrow eyebrow--pill">{PAGE_COPY.heroEyebrow}</p>
             <h1 id="hero-title">
               <span className="hero-title-line">{PAGE_COPY.heroTitleLead}</span>
-              <span className="hero-title-line hero-title-accent">{PAGE_COPY.heroTitleAccent}</span>
+              <span className="hero-title-line">{PAGE_COPY.heroTitleAccent}</span>
               <span className="hero-title-line">{PAGE_COPY.heroTitleEnd}</span>
             </h1>
             <p className="hero-description">{PAGE_COPY.heroDescription}</p>
             <div className="hero-actions">
-              <WhatsAppLink
-                message={RETAIL.message}
-                className="button button--accent button--large"
-              >
-                <MessageCircle aria-hidden="true" /> Order on WhatsApp
-              </WhatsAppLink>
-              <a className="button button--light button--large" href="#shop">
+              <a className="button button--accent button--large" href="#shop">
                 See what we sell
               </a>
             </div>
           </div>
           <div className="hero-strip">
-            <OpenStatus />
             <p>
               <MapPin aria-hidden="true" /> {STORE.address}
             </p>
-            {!STORE.hoursConfirmed && (
-              <small>Opening hours shown are samples awaiting confirmation.</small>
-            )}
           </div>
         </section>
 
@@ -546,8 +536,23 @@ function Index() {
 
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
         <HouseholdPage open={householdOpen} onClose={closePage} />
-        <PriceListPage list="agri" copy={AGRI_PAGE} open={agriOpen} onClose={closePage} />
-        <PriceListPage list="spares" copy={SPARES_PAGE} open={sparesOpen} onClose={closePage} />
+        <PriceListPage
+          list="agri"
+          copy={AGRI_PAGE}
+          images={[
+            { src: cattleImg, alt: "A cow and her calf" },
+            { src: maizeImg, alt: "Maize growing on the farm" },
+          ]}
+          open={agriOpen}
+          onClose={closePage}
+        />
+        <PriceListPage
+          list="spares"
+          copy={SPARES_PAGE}
+          images={[{ src: sparesImg, alt: "Motorbike spare parts", fit: "black" }]}
+          open={sparesOpen}
+          onClose={closePage}
+        />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">

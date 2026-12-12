@@ -403,10 +403,6 @@
 .hero-title-line {
   display: block;
 }
-.hero-title-accent {
-  color: var(--peach);
-  font-style: italic;
-}
 .hero-description {
   margin: 1rem 0 0;
   max-width: 32rem;
@@ -635,11 +631,9 @@
   gap: 1rem;
 }
 .buy-item {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.1rem;
-  align-items: start;
-  padding: clamp(1.1rem, 2.4vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -714,50 +708,38 @@
 }
 .buy-media {
   display: flex;
-  gap: 0.35rem;
-}
-.buy-media img,
-.buy-media svg {
-  display: block;
-  width: 4.5rem;
-  height: 4.5rem;
-  flex: none;
-  object-fit: cover;
-  border-radius: 0.9rem;
+  height: clamp(9rem, 22vw, 12rem);
+  gap: 2px;
   background: var(--mist);
 }
-.buy-media:has(img:nth-child(2)) {
-  flex-direction: column;
-}
-.buy-media:has(img:nth-child(2)) img {
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 0.6rem;
+.buy-media img {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .buy-media svg {
-  padding: 1.2rem;
+  width: 4rem;
+  height: 4rem;
+  margin: auto;
   color: var(--peach);
-  background: rgba(255, 253, 251, 0.12);
+}
+.buy-item--wholesale .buy-media {
+  background: color-mix(in oklab, var(--purple) 78%, #000);
 }
 .buy-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
+  padding: clamp(1.1rem, 2.4vw, 1.5rem);
 }
 @media (min-width: 48rem) {
   .buy-grid {
     grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
-  }
-  .buy-media img,
-  .buy-media svg {
-    width: 5.25rem;
-    height: 5.25rem;
-  }
-  .buy-media:has(img:nth-child(2)) img {
-    width: 2.45rem;
-    height: 2.45rem;
   }
 }
 
@@ -1961,4 +1943,34 @@
 }
 .site-menu-call {
   margin: 0.8rem 0.6rem 0;
+}
+
+/* Picture at the top of Household, Farm and Spare parts pages */
+.wp-banner {
+  display: flex;
+  gap: 2px;
+  height: clamp(8rem, 26vw, 13rem);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--mist);
+}
+.wp-banner img {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Pictures on a plain white or black background show whole, not cropped. */
+img[data-fit="white"],
+img[data-fit="black"] {
+  object-fit: contain;
+}
+img[data-fit="white"] {
+  background: #fff;
+}
+img[data-fit="black"] {
+  background: #000;
 }
