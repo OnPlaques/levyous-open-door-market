@@ -1,19 +1,16 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  Activity,
   ClipboardList,
   History,
   Home,
   KeyRound,
   LogOut,
-  GraduationCap,
-  Sprout,
-  Wrench,
   Package,
   Settings,
   Store,
   Users,
-  Utensils,
 } from "lucide-react";
 
 import {
@@ -34,12 +31,9 @@ const ADMIN_TABS = [
   { title: "Home", to: "/app", icon: Home },
   { title: "Shops", to: "/app/shops", icon: Store },
   { title: "Workers", to: "/app/workers", icon: Users },
-  { title: "Wholesale", to: "/app/wholesale", icon: Package },
-  { title: "Household items", to: "/app/household", icon: Utensils },
-  { title: "School items", to: "/app/school", icon: GraduationCap },
-  { title: "Farm supplies", to: "/app/agri", icon: Sprout },
-  { title: "Spare parts", to: "/app/spares", icon: Wrench },
+  { title: "Products and prices", to: "/app/products", icon: Package },
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
+  { title: "Activity", to: "/app/activity", icon: Activity },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;
 

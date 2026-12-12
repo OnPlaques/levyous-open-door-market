@@ -13,7 +13,6 @@ import {
   MapPin,
   MessageCircle,
   Package,
-  PackageCheck,
   PartyPopper,
   Phone,
   Plus,
@@ -43,6 +42,7 @@ import {
   WHOLESALE_PAGE,
 } from "@/config/store";
 import avif480 from "@/assets/hero/shop-480.avif";
+import wholesaleImg from "@/assets/shop/wholesale-wide.webp";
 import avif800 from "@/assets/hero/shop-800.avif";
 import avif1200 from "@/assets/hero/shop-1200.avif";
 import avif1672 from "@/assets/hero/shop-1672.avif";
@@ -333,12 +333,12 @@ function Index() {
           <picture className="hero-photo">
             <source
               type="image/avif"
-              srcSet={`${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
+              srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
               sizes="100vw"
             />
             <source
               type="image/webp"
-              srcSet={`${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
+              srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
               sizes="100vw"
             />
             <img
@@ -451,15 +451,14 @@ function Index() {
                   alt="A set of blue non-stick pots and pans"
                   width={144}
                   height={144}
-                  loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                 />
               </div>
               <div className="buy-body">
                 <p className="eyebrow">Retail</p>
                 <h3 id="retail-title">{RETAIL.title}</h3>
                 <p>{RETAIL.description}</p>
-                <p className="buy-list">{RETAIL.benefits.join(" · ")}</p>
                 <button type="button" className="text-link" onClick={() => openPage("household")}>
                   {HOUSEHOLD_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
@@ -471,13 +470,19 @@ function Index() {
               aria-labelledby="wholesale-title"
             >
               <div className="buy-media">
-                <PackageCheck aria-hidden="true" />
+                <img
+                  src={wholesaleImg}
+                  alt="Sacks, cartons and containers stacked for bulk orders"
+                  width={560}
+                  height={315}
+                  decoding="async"
+                  fetchPriority="low"
+                />
               </div>
               <div className="buy-body">
                 <p className="eyebrow">Wholesale</p>
                 <h3 id="wholesale-title">{WHOLESALE.title}</h3>
                 <p>{WHOLESALE.description}</p>
-                <p className="buy-list">{WHOLESALE.benefits.join(" · ")}</p>
                 <button type="button" className="text-link" onClick={() => openPage("wholesale")}>
                   {WHOLESALE_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
@@ -490,16 +495,16 @@ function Index() {
                   alt="A cow and her calf"
                   width={144}
                   height={144}
-                  loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                 />
                 <img
                   src={maizeImg}
                   alt="Maize growing on the farm"
                   width={144}
                   height={144}
-                  loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                 />
               </div>
               <div className="buy-body">
@@ -518,8 +523,8 @@ function Index() {
                   alt="Motorbike spare parts"
                   width={144}
                   height={144}
-                  loading="lazy"
                   decoding="async"
+                  fetchPriority="low"
                 />
               </div>
               <div className="buy-body">

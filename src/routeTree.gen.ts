@@ -14,12 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppActivityRouteImport } from './routes/_authenticated/app.activity'
+import { Route as AuthenticatedAppProductsRouteImport } from './routes/_authenticated/app.products'
+import { Route as AuthenticatedAppRecordRouteImport } from './routes/_authenticated/app.record'
+import { Route as AuthenticatedAppRecordsRouteImport } from './routes/_authenticated/app.records'
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppShopsRouteImport } from './routes/_authenticated/app.shops'
-import { Route as AuthenticatedAppWholesaleRouteImport } from './routes/_authenticated/app.wholesale'
-import { Route as AuthenticatedAppHouseholdRouteImport } from './routes/_authenticated/app.household'
-import { Route as AuthenticatedAppRecordsRouteImport } from './routes/_authenticated/app.records'
-import { Route as AuthenticatedAppRecordRouteImport } from './routes/_authenticated/app.record'
 import { Route as AuthenticatedAppWorkersRouteImport } from './routes/_authenticated/app.workers'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +46,28 @@ const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppActivityRoute =
+  AuthenticatedAppActivityRouteImport.update({
+    id: '/activity',
+    path: '/activity',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppProductsRoute =
+  AuthenticatedAppProductsRouteImport.update({
+    id: '/products',
+    path: '/products',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppRecordRoute = AuthenticatedAppRecordRouteImport.update({
+  id: '/record',
+  path: '/record',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppRecordsRoute = AuthenticatedAppRecordsRouteImport.update({
+  id: '/records',
+  path: '/records',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppSettingsRoute =
   AuthenticatedAppSettingsRouteImport.update({
     id: '/settings',
@@ -57,30 +79,6 @@ const AuthenticatedAppShopsRoute = AuthenticatedAppShopsRouteImport.update({
   path: '/shops',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AuthenticatedAppWholesaleRoute =
-  AuthenticatedAppWholesaleRouteImport.update({
-    id: '/wholesale',
-    path: '/wholesale',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppHouseholdRoute =
-  AuthenticatedAppHouseholdRouteImport.update({
-    id: '/household',
-    path: '/household',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppRecordsRoute =
-  AuthenticatedAppRecordsRouteImport.update({
-    id: '/records',
-    path: '/records',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppRecordRoute =
-  AuthenticatedAppRecordRouteImport.update({
-    id: '/record',
-    path: '/record',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
 const AuthenticatedAppWorkersRoute = AuthenticatedAppWorkersRouteImport.update({
   id: '/workers',
   path: '/workers',
@@ -91,24 +89,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
+  '/app/activity': typeof AuthenticatedAppActivityRoute
+  '/app/products': typeof AuthenticatedAppProductsRoute
+  '/app/record': typeof AuthenticatedAppRecordRoute
+  '/app/records': typeof AuthenticatedAppRecordsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/shops': typeof AuthenticatedAppShopsRoute
-  '/app/wholesale': typeof AuthenticatedAppWholesaleRoute
-  '/app/household': typeof AuthenticatedAppHouseholdRoute
-  '/app/records': typeof AuthenticatedAppRecordsRoute
-  '/app/record': typeof AuthenticatedAppRecordRoute
   '/app/workers': typeof AuthenticatedAppWorkersRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/app/activity': typeof AuthenticatedAppActivityRoute
+  '/app/products': typeof AuthenticatedAppProductsRoute
+  '/app/record': typeof AuthenticatedAppRecordRoute
+  '/app/records': typeof AuthenticatedAppRecordsRoute
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/shops': typeof AuthenticatedAppShopsRoute
-  '/app/wholesale': typeof AuthenticatedAppWholesaleRoute
-  '/app/household': typeof AuthenticatedAppHouseholdRoute
-  '/app/records': typeof AuthenticatedAppRecordsRoute
-  '/app/record': typeof AuthenticatedAppRecordRoute
   '/app/workers': typeof AuthenticatedAppWorkersRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
@@ -118,12 +116,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/_authenticated/app/activity': typeof AuthenticatedAppActivityRoute
+  '/_authenticated/app/products': typeof AuthenticatedAppProductsRoute
+  '/_authenticated/app/record': typeof AuthenticatedAppRecordRoute
+  '/_authenticated/app/records': typeof AuthenticatedAppRecordsRoute
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/shops': typeof AuthenticatedAppShopsRoute
-  '/_authenticated/app/wholesale': typeof AuthenticatedAppWholesaleRoute
-  '/_authenticated/app/household': typeof AuthenticatedAppHouseholdRoute
-  '/_authenticated/app/records': typeof AuthenticatedAppRecordsRoute
-  '/_authenticated/app/record': typeof AuthenticatedAppRecordRoute
   '/_authenticated/app/workers': typeof AuthenticatedAppWorkersRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
@@ -133,24 +131,24 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/app'
+    | '/app/activity'
+    | '/app/products'
+    | '/app/record'
+    | '/app/records'
     | '/app/settings'
     | '/app/shops'
-    | '/app/wholesale'
-    | '/app/household'
-    | '/app/records'
-    | '/app/record'
     | '/app/workers'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/app/activity'
+    | '/app/products'
+    | '/app/record'
+    | '/app/records'
     | '/app/settings'
     | '/app/shops'
-    | '/app/wholesale'
-    | '/app/household'
-    | '/app/records'
-    | '/app/record'
     | '/app/workers'
     | '/app'
   id:
@@ -159,12 +157,12 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/app'
+    | '/_authenticated/app/activity'
+    | '/_authenticated/app/products'
+    | '/_authenticated/app/record'
+    | '/_authenticated/app/records'
     | '/_authenticated/app/settings'
     | '/_authenticated/app/shops'
-    | '/_authenticated/app/wholesale'
-    | '/_authenticated/app/household'
-    | '/_authenticated/app/records'
-    | '/_authenticated/app/record'
     | '/_authenticated/app/workers'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
@@ -212,6 +210,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/activity': {
+      id: '/_authenticated/app/activity'
+      path: '/activity'
+      fullPath: '/app/activity'
+      preLoaderRoute: typeof AuthenticatedAppActivityRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/products': {
+      id: '/_authenticated/app/products'
+      path: '/products'
+      fullPath: '/app/products'
+      preLoaderRoute: typeof AuthenticatedAppProductsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/record': {
+      id: '/_authenticated/app/record'
+      path: '/record'
+      fullPath: '/app/record'
+      preLoaderRoute: typeof AuthenticatedAppRecordRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/records': {
+      id: '/_authenticated/app/records'
+      path: '/records'
+      fullPath: '/app/records'
+      preLoaderRoute: typeof AuthenticatedAppRecordsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/settings': {
       id: '/_authenticated/app/settings'
       path: '/settings'
@@ -226,34 +252,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppShopsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/wholesale': {
-      id: '/_authenticated/app/wholesale'
-      path: '/wholesale'
-      fullPath: '/app/wholesale'
-      preLoaderRoute: typeof AuthenticatedAppWholesaleRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/household': {
-      id: '/_authenticated/app/household'
-      path: '/household'
-      fullPath: '/app/household'
-      preLoaderRoute: typeof AuthenticatedAppHouseholdRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/records': {
-      id: '/_authenticated/app/records'
-      path: '/records'
-      fullPath: '/app/records'
-      preLoaderRoute: typeof AuthenticatedAppRecordsRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/record': {
-      id: '/_authenticated/app/record'
-      path: '/record'
-      fullPath: '/app/record'
-      preLoaderRoute: typeof AuthenticatedAppRecordRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
     '/_authenticated/app/workers': {
       id: '/_authenticated/app/workers'
       path: '/workers'
@@ -265,23 +263,23 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppActivityRoute: typeof AuthenticatedAppActivityRoute
+  AuthenticatedAppProductsRoute: typeof AuthenticatedAppProductsRoute
+  AuthenticatedAppRecordRoute: typeof AuthenticatedAppRecordRoute
+  AuthenticatedAppRecordsRoute: typeof AuthenticatedAppRecordsRoute
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppShopsRoute: typeof AuthenticatedAppShopsRoute
-  AuthenticatedAppWholesaleRoute: typeof AuthenticatedAppWholesaleRoute
-  AuthenticatedAppHouseholdRoute: typeof AuthenticatedAppHouseholdRoute
-  AuthenticatedAppRecordsRoute: typeof AuthenticatedAppRecordsRoute
-  AuthenticatedAppRecordRoute: typeof AuthenticatedAppRecordRoute
   AuthenticatedAppWorkersRoute: typeof AuthenticatedAppWorkersRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
 
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppActivityRoute: AuthenticatedAppActivityRoute,
+  AuthenticatedAppProductsRoute: AuthenticatedAppProductsRoute,
+  AuthenticatedAppRecordRoute: AuthenticatedAppRecordRoute,
+  AuthenticatedAppRecordsRoute: AuthenticatedAppRecordsRoute,
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppShopsRoute: AuthenticatedAppShopsRoute,
-  AuthenticatedAppWholesaleRoute: AuthenticatedAppWholesaleRoute,
-  AuthenticatedAppHouseholdRoute: AuthenticatedAppHouseholdRoute,
-  AuthenticatedAppRecordsRoute: AuthenticatedAppRecordsRoute,
-  AuthenticatedAppRecordRoute: AuthenticatedAppRecordRoute,
   AuthenticatedAppWorkersRoute: AuthenticatedAppWorkersRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }

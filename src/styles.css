@@ -398,7 +398,7 @@
   font-size: clamp(2rem, 8.5vw, 3.2rem);
   line-height: 1.06;
   color: #fff;
-  text-shadow: 0 2px 20px rgba(20, 5, 40, 0.5);
+  text-shadow: 0 1px 8px rgba(20, 5, 40, 0.45);
 }
 .hero-title-line {
   display: block;
@@ -409,7 +409,7 @@
   font-size: 1rem;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 12px rgba(20, 5, 40, 0.5);
+  text-shadow: 0 1px 6px rgba(20, 5, 40, 0.45);
 }
 .hero-actions {
   margin: 1.4rem 0 0;
@@ -428,9 +428,8 @@
   gap: 0.3rem 1.5rem;
   padding: 0.7rem 1rem;
   border-radius: var(--r-md);
-  background: rgba(34, 9, 60, 0.55);
+  background: rgba(34, 9, 60, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
   font-size: 0.88rem;
 }
 .hero-strip p {
@@ -1973,4 +1972,14 @@ img[data-fit="white"] {
 }
 img[data-fit="black"] {
   background: #000;
+}
+
+/* Lighter first load: skip drawing sections far below the screen until needed. */
+#shop,
+.review-band,
+.find,
+.faq-section,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
