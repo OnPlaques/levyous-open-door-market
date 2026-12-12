@@ -2004,3 +2004,11 @@ img[data-fit="black"] {
     letter-spacing: inherit;
   }
 }
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  .hero {
+    min-height: 40rem;
+  }
+  .hero-inner {
+    padding-block: 9rem 0;
+  }
+}
