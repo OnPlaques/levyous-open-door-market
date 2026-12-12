@@ -82,6 +82,9 @@ export async function signIn(email: string, password: string): Promise<string | 
   if (message.includes("banned")) {
     return "This account has been turned off. Please ask the owner.";
   }
+  if (message.includes("api key") || message.includes("apikey")) {
+    return "The website is not connected to its database correctly. Please tell the developer (the API key is wrong).";
+  }
   if (message.includes("invalid")) return "Wrong email or password. Please try again.";
   return "We could not sign you in. Check your connection and try again.";
 }
