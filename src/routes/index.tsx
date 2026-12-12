@@ -334,12 +334,12 @@ function Index() {
             <source
               type="image/avif"
               srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
-              sizes="100vw"
+              sizes="(min-width: 62rem) 100vw, 250vw"
             />
             <source
               type="image/webp"
               srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
-              sizes="100vw"
+              sizes="(min-width: 62rem) 100vw, 250vw"
             />
             <img
               src={webp1672}
