@@ -12,8 +12,6 @@ type PageCopy = typeof HOUSEHOLD_PAGE | typeof AGRI_PAGE | typeof SPARES_PAGE;
 type PriceListPageProps = {
   /** Which owner-managed list this page shows. */
   list: "household" | "agri" | "spares";
-  /** Pictures shown at the top of the page, so it matches its card on the main page. */
-  images?: { src: string; alt: string; fit?: "white" | "black" }[];
   copy: PageCopy;
   open: boolean;
   onClose: () => void;
@@ -24,7 +22,6 @@ type PriceListPageProps = {
 export function PriceListPage({
   list,
   copy: HOUSEHOLD_PAGE,
-  images = [],
   open,
   onClose,
 }: PriceListPageProps) {
@@ -56,19 +53,6 @@ export function PriceListPage({
         </div>
         <div className="events-panel-inner">
           <div className="wp-body">
-            {images.length > 0 ? (
-              <div className="wp-banner">
-                {images.map((image) => (
-                  <img
-                    key={image.src}
-                    src={image.src}
-                    alt={image.alt}
-                    data-fit={image.fit}
-                    decoding="async"
-                  />
-                ))}
-              </div>
-            ) : null}
             <div className="wp-head">
               <p className="eyebrow">{HOUSEHOLD_PAGE.eyebrow}</p>
               <h2>{HOUSEHOLD_PAGE.title}</h2>

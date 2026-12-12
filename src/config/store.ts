@@ -565,8 +565,9 @@ export const HOUSEHOLD_PAGE = {
   description:
     "What we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
   searchLabel: "Search for an item",
-  emptyTitle: "Our utensils and household list is being added.",
-  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  emptyTitle: "Oops! There are no household items to show right now.",
+  emptyText:
+    "Please check back later, or visit the shop or call us on 0725 520 386 to ask about what we have.",
   note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
 } as const;
 
@@ -582,8 +583,9 @@ export const AGRI_PAGE = {
   description:
     "Animal salt, animal medicines, pesticides, seeds and more, with prices. Prices can change, so ask us if you want to be sure.",
   searchLabel: "Search for a farm item",
-  emptyTitle: "Our farm supplies list is being added.",
-  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  emptyTitle: "Oops! There are no farm supplies to show right now.",
+  emptyText:
+    "Please check back later, or visit the shop or call us on 0725 520 386 to ask about what we have.",
   note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
 } as const;
 
@@ -596,7 +598,8 @@ export const SPARES_PAGE = {
   description:
     "The spare parts we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
   searchLabel: "Search for a spare part",
-  emptyTitle: "Our spare parts list is being added.",
-  emptyText: "Please visit the shop or call us on 0725 520 386 to ask about what we have.",
+  emptyTitle: "Oops! There are no spare parts to show right now.",
+  emptyText:
+    "Please check back later, or visit the shop or call us on 0725 520 386 to ask about what we have.",
   note: "Can\u2019t see the part you need? Ask us and we will tell you if we have it.",
 } as const;
