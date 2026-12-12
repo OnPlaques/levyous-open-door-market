@@ -21,6 +21,9 @@ export const STORE = {
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Murram%2C%20Solai%2C%20Nakuru%20County%2C%20Kenya",
   googleReviewUrl: "",
+  // Add the shop's page links here when they are ready. The footer icons use them.
+  tiktokUrl: "",
+  facebookUrl: "",
   // Confirmed by the shop: open every day from 6:30am to 10:00pm.
   hoursConfirmed: true,
   hours: [

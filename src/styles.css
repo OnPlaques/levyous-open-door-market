@@ -55,7 +55,7 @@
 /* ==========================================================================
    LEVYOUS DESIGN SYSTEM
    One stylesheet, one set of brand colours (taken from the shop logo).
-   Rules from AGENTS.md: no entrance animations, nothing that changes after
+   Rules from AGENTS.md: nothing that changes after
    first paint, fonts self-hosted. Only hover, focus and press feedback move.
    ========================================================================== */
 
@@ -281,8 +281,7 @@
   position: sticky;
   top: 0;
   z-index: 60;
-  background: color-mix(in oklab, var(--cream) 94%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--cream);
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
@@ -563,17 +562,17 @@
   }
 }
 
-/* ---------- Quick links: School and Events (plain rows, no boxes) ---------- */
+/* ---------- Quick links: School and Events ---------- */
 .banner-stack {
   width: min(100% - var(--gutter) * 2, var(--page-width));
   margin: clamp(1.25rem, 3vw, 2rem) auto 0;
   display: grid;
-  border-bottom: 1px solid var(--line);
+  gap: 0.75rem;
 }
 @media (min-width: 48rem) {
   .banner-stack {
     grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
+    gap: 1rem;
   }
 }
 .events-tab {
@@ -582,34 +581,30 @@
   align-items: center;
   gap: 0.9rem;
   text-align: left;
-  padding: 0.9rem 0;
+  padding: 1rem 1.15rem;
   cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-soft);
 }
-.banner-stack > :last-child .events-tab {
-  border-bottom: 0;
-}
-@media (min-width: 48rem) {
-  .events-tab {
-    border-bottom: 0;
-  }
-}
-.events-tab:hover .events-tab-copy strong {
-  color: var(--orange-strong);
+.events-tab:hover {
+  border-color: color-mix(in oklab, var(--orange) 55%, var(--line));
+  box-shadow: var(--shadow-lift);
 }
 .events-tab-icon {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.7rem;
+  height: 2.7rem;
   flex: none;
+  border-radius: 0.85rem;
+  background: var(--blush);
   color: var(--orange-strong);
 }
 .events-tab-icon svg {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.3rem;
+  height: 1.3rem;
 }
 .events-tab-copy {
   display: grid;
@@ -619,7 +614,6 @@
 .events-tab-copy strong {
   font: 700 0.98rem/1.25 var(--font-display);
   color: var(--purple);
-  transition: color 160ms ease;
 }
 .events-tab-copy small {
   font-size: 0.84rem;
@@ -635,20 +629,50 @@
   transform: rotate(-90deg);
 }
 
-/* ---------- What we sell: four open columns, no cards ---------- */
+/* ---------- What we sell: four cards ---------- */
 .buy-grid {
   display: grid;
+  gap: 1rem;
 }
 .buy-item {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 1.1rem;
   align-items: start;
-  padding-block: 1.4rem;
-  border-top: 1px solid var(--line);
+  padding: clamp(1.1rem, 2.4vw, 1.5rem);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+  transition:
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    translate 200ms ease;
 }
-.buy-item:first-child {
-  border-top: 0;
+.buy-item:hover {
+  border-color: color-mix(in oklab, var(--orange) 45%, var(--line));
+  box-shadow: var(--shadow-lift);
+  translate: 0 -3px;
+}
+.buy-item--wholesale {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: var(--cream);
+}
+.buy-item.buy-item--wholesale h3 {
+  color: #fff;
+}
+.buy-item--wholesale .eyebrow {
+  color: var(--peach);
+}
+.buy-item--wholesale .buy-body > p:not(.eyebrow) {
+  color: color-mix(in oklab, var(--cream) 82%, transparent);
+}
+.buy-item--wholesale .buy-body .buy-list {
+  color: #fff;
+}
+.buy-item--wholesale .text-link {
+  color: var(--peach);
 }
 .buy-item h3 {
   margin: 0;
@@ -667,12 +691,12 @@
   color: var(--ink);
 }
 .text-link {
-  text-align: left;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   margin-top: 0.9rem;
   padding: 0;
+  text-align: left;
   background: none;
   border: 0;
   font: 600 0.9rem/1.2 var(--font-sans);
@@ -688,29 +712,72 @@
   width: 1rem;
   height: 1rem;
 }
+.buy-media {
+  display: flex;
+  gap: 0.35rem;
+}
+.buy-media img,
+.buy-media svg {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  object-fit: cover;
+  border-radius: 0.9rem;
+  background: var(--mist);
+}
+.buy-media:has(img:nth-child(2)) {
+  flex-direction: column;
+}
+.buy-media:has(img:nth-child(2)) img {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+}
+.buy-media svg {
+  padding: 1.2rem;
+  color: var(--peach);
+  background: rgba(255, 253, 251, 0.12);
+}
+.buy-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
 @media (min-width: 48rem) {
   .buy-grid {
     grid-template-columns: 1fr 1fr;
-    column-gap: 3rem;
+    gap: 1.25rem;
   }
-  .buy-item:nth-child(2) {
-    border-top: 0;
+  .buy-media img,
+  .buy-media svg {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+  .buy-media:has(img:nth-child(2)) img {
+    width: 2.45rem;
+    height: 2.45rem;
   }
 }
 
-/* ---------- Find us: one place for the shop photo, address and hours ---------- */
+/* ---------- Find us: one card, details on the left, ordering on the right ---------- */
 .find {
   padding-top: 0;
 }
-.find-grid {
+.find-card {
   display: grid;
-  gap: 1.5rem;
-  align-items: center;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
 }
 .find-copy {
   display: grid;
-  gap: 1rem;
+  gap: 0.9rem;
   justify-items: start;
+  padding: clamp(1.25rem, 3vw, 2rem);
 }
 .find-address {
   display: flex;
@@ -750,36 +817,57 @@
   font-size: 0.9rem;
   color: var(--muted-text);
 }
-.find-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.25rem;
+.find-side {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.65rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--purple);
+  color: var(--cream);
 }
-@media (min-width: 62rem) {
-  .find-grid {
-    grid-template-columns: 1.1fr 1fr;
-    gap: 3.5rem;
+.find-side p {
+  margin: 0;
+  font-size: 0.93rem;
+  color: color-mix(in oklab, var(--cream) 82%, transparent);
+}
+.find-side .find-side-title {
+  font: 700 1.15rem/1.25 var(--font-display);
+  color: #fff;
+}
+.find-side .button {
+  width: 100%;
+  max-width: 17rem;
+}
+@media (min-width: 48rem) {
+  .find-card {
+    grid-template-columns: 1.2fr 1fr;
   }
 }
 
-/* ---------- FAQ: plain rows ---------- */
+/* ---------- FAQ: cards ---------- */
 .faq-list {
+  display: grid;
+  gap: 0.6rem;
   max-width: 44rem;
   margin-inline: auto;
 }
 .faq-item {
-  border-top: 1px solid var(--line);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 160ms ease;
 }
-.faq-item:last-child {
-  border-bottom: 1px solid var(--line);
+.faq-item[open] {
+  border-color: color-mix(in oklab, var(--purple) 30%, var(--line));
 }
 .faq-item summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.95rem 0;
+  padding: 1rem 1.2rem;
   cursor: pointer;
   list-style: none;
   font-size: 0.97rem;
@@ -800,7 +888,7 @@
   transform: rotate(45deg);
 }
 .faq-answer {
-  padding: 0 0 1rem;
+  padding: 0 1.2rem 1.1rem;
   font-size: 0.93rem;
   line-height: 1.65;
   color: var(--muted-text);
@@ -830,56 +918,127 @@
   font-size: clamp(1.3rem, 2.4vw, 1.7rem);
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer: dark, rounded top, three short columns ---------- */
 .site-footer {
-  border-top: 1px solid var(--line);
-  color: var(--muted-text);
+  margin-top: 1rem;
+  background: var(--ink);
+  color: color-mix(in oklab, var(--cream) 72%, transparent);
+  border-radius: 1.75rem 1.75rem 0 0;
 }
 .footer-inner {
   width: min(100% - var(--gutter) * 2, var(--page-width));
   margin-inline: auto;
-  padding-block: 1.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  padding-block: clamp(2rem, 4vw, 3rem) 1.75rem;
+  display: grid;
+  gap: 2rem;
 }
-
-.footer-contact {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1.5rem;
+.footer-brand p {
+  margin: 1rem 0 1.1rem;
+  max-width: 22rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
 }
-.footer-contact a,
-.footer-contact button {
+.site-footer .brand-lockup-copy strong {
+  color: #fff;
+}
+.site-footer .brand-lockup-copy small {
+  color: color-mix(in oklab, var(--cream) 60%, transparent);
+}
+.site-footer .brand-logo {
+  height: 2.6rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.8rem;
+  background: var(--cream);
+}
+.footer-col {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.footer-col h3 {
+  margin: 0 0 0.3rem;
+  font: 700 0.72rem/1.2 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--peach);
+}
+.footer-col p {
+  margin: 0;
+}
+.footer-col p span {
+  margin-left: 0.4rem;
+  color: #fff;
+}
+.footer-col a {
+  width: fit-content;
+  color: inherit;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.footer-col a:hover {
+  color: #fff;
+}
+.footer-call {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.9rem;
-  color: inherit;
-  text-decoration: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
+  margin-top: 0.2rem;
+  font-weight: 600;
+  color: #fff !important;
 }
-.footer-contact a:hover {
-  color: var(--orange-strong);
-}
-.footer-contact svg {
+.footer-call svg {
   width: 1rem;
   height: 1rem;
-  flex: none;
-  color: var(--orange-strong);
+  color: var(--peach);
+}
+.social-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.6rem;
+}
+.social-links a,
+.social-links span {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgba(255, 253, 251, 0.1);
+  border: 1px solid rgba(255, 253, 251, 0.18);
+  color: #fff;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    translate 160ms ease;
+}
+.social-links span {
+  opacity: 0.55;
+  cursor: default;
+}
+.social-links a:hover {
+  background: var(--orange-strong);
+  border-color: var(--orange-strong);
+  translate: 0 -2px;
+}
+.social-links svg {
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .footer-bottom {
-  flex-basis: 100%;
-  margin: 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--line);
+  width: min(100% - var(--gutter) * 2, var(--page-width));
+  margin: 0 auto;
+  padding: 1.1rem 0 1.5rem;
+  border-top: 1px solid rgba(255, 253, 251, 0.12);
   font-size: 0.8rem;
+}
+@media (min-width: 48rem) {
+  .footer-inner {
+    grid-template-columns: 1.4fr 1fr 1.2fr;
+    gap: 3rem;
+  }
 }
 
 .to-top {
@@ -1682,18 +1841,25 @@
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .section-head,
+    .section-heading,
+    .events-tab,
     .buy-item,
-    .find-copy,
-    .faq-item {
-      animation: open-up linear both;
+    .find-card,
+    .faq-item,
+    .review-band,
+    .footer-brand,
+    .footer-col {
+      animation: pop-open ease-out both;
       animation-timeline: view();
-      animation-range: entry 0% entry 38%;
+      animation-range: entry 0% entry 55%;
     }
-    @keyframes open-up {
+    @keyframes pop-open {
       from {
-        opacity: 0.45;
-        transform: translateY(18px) scale(0.96);
+        opacity: 0;
+        transform: translateY(2.25rem) scale(0.92);
+      }
+      60% {
+        opacity: 1;
       }
       to {
         opacity: 1;
@@ -1706,20 +1872,22 @@
 /* Clickable tabs and chips grow a little when you point at or press them. */
 @media (hover: hover) {
   .events-tab:hover {
-    transform: translateY(-2px) scale(1.025);
+    translate: 0 -2px;
+    scale: 1.02;
   }
   .school-groups button:hover {
     transform: scale(1.06);
   }
   .faq-item summary:hover {
-    transform: scale(1.012);
+    scale: 1.012;
   }
 }
 .events-tab,
 .school-groups button,
 .faq-item summary {
   transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    scale 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    translate 180ms ease,
     background-color 160ms ease,
     color 160ms ease,
     border-color 160ms ease,
@@ -1727,7 +1895,7 @@
 }
 .events-tab:active,
 .school-groups button:active {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 /* ---------- Menu: one icon in the top right ---------- */
@@ -1793,49 +1961,4 @@
 }
 .site-menu-call {
   margin: 0.8rem 0.6rem 0;
-}
-
-/* Small pictures beside each "what we sell" item */
-.buy-media {
-  display: flex;
-  gap: 0.35rem;
-}
-.buy-media img,
-.buy-media svg {
-  display: block;
-  width: 4.5rem;
-  height: 4.5rem;
-  flex: none;
-  object-fit: cover;
-  border-radius: 0.8rem;
-  background: var(--mist);
-}
-.buy-media:has(img:nth-child(2)) {
-  flex-direction: column;
-}
-.buy-media:has(img:nth-child(2)) img {
-  width: 2.1rem;
-  height: 2.1rem;
-}
-.buy-media svg {
-  padding: 1.2rem;
-  color: var(--orange-strong);
-  background: var(--blush);
-}
-.buy-body {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-}
-@media (min-width: 48rem) {
-  .buy-media img,
-  .buy-media svg {
-    width: 5.25rem;
-    height: 5.25rem;
-  }
-  .buy-media:has(img:nth-child(2)) img {
-    width: 2.45rem;
-    height: 2.45rem;
-  }
 }

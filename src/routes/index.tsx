@@ -55,6 +55,7 @@ import cookwareImg from "@/assets/shop/cookware.webp";
 import maizeImg from "@/assets/shop/maize.webp";
 import sparesImg from "@/assets/shop/spares.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
+import { SocialLinks } from "@/components/store/SocialLinks";
 import { PriceListPage } from "@/components/store/PriceListPage";
 import { WholesalePage } from "@/components/store/WholesalePage";
 import { getHoursSummary, getStoreStatus } from "@/lib/store-hours";
@@ -474,7 +475,11 @@ function Index() {
                 </button>
               </div>
             </article>
-            <article className="buy-item" id="wholesale" aria-labelledby="wholesale-title">
+            <article
+              className="buy-item buy-item--wholesale"
+              id="wholesale"
+              aria-labelledby="wholesale-title"
+            >
               <div className="buy-media">
                 <PackageCheck aria-hidden="true" />
               </div>
@@ -559,7 +564,7 @@ function Index() {
         )}
 
         <section className="section find" id="visit" aria-labelledby="visit-title">
-          <div className="find-grid">
+          <div className="find-card">
             <div className="find-copy">
               <h2 id="visit-title">{PAGE_COPY.visitTitle}</h2>
               <p className="find-address">
@@ -583,19 +588,24 @@ function Index() {
                   {PAGE_COPY.servingLabel} {servingList}.
                 </p>
               )}
-              <div className="find-actions">
-                <CallLink className="button button--primary">Call the shop</CallLink>
-                {STORE.googleMapsConfirmed && (
-                  <a
-                    className="button button--outline"
-                    href={STORE.googleMapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Get directions
-                  </a>
-                )}
-              </div>
+            </div>
+            <div className="find-side">
+              <p className="find-side-title">Prefer to order first?</p>
+              <p>Send your list and we will have it ready.</p>
+              <WhatsAppLink message={RETAIL.message} className="button button--accent">
+                <MessageCircle aria-hidden="true" /> Order on WhatsApp
+              </WhatsAppLink>
+              <CallLink className="button button--light">Call the shop</CallLink>
+              {STORE.googleMapsConfirmed && (
+                <a
+                  className="button button--light"
+                  href={STORE.googleMapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Get directions
+                </a>
+              )}
             </div>
           </div>
         </section>
@@ -631,25 +641,41 @@ function Index() {
 
       <footer className="site-footer">
         <div className="footer-inner">
-          <a className="brand-lockup" href="#top">
-            <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
-            <span className="brand-lockup-copy">
-              <strong>{STORE.name}</strong>
-              <small>Retail + wholesale</small>
-            </span>
-          </a>
-          <div className="footer-contact">
-            {STORE.phoneDisplay ? (
-              <CallLink className="footer-contact-link">Call {STORE.phoneDisplay}</CallLink>
-            ) : null}
-            <WhatsAppLink message={RETAIL.message} className="footer-whatsapp">
-              <MessageCircle aria-hidden="true" /> WhatsApp
-            </WhatsAppLink>
+          <div className="footer-brand">
+            <a className="brand-lockup" href="#top">
+              <img className="brand-logo" src="/levyous-mark.png" alt="Levyous Food Store" />
+              <span className="brand-lockup-copy">
+                <strong>{STORE.name}</strong>
+                <small>Retail + wholesale</small>
+              </span>
+            </a>
+            <p>Groceries, household items, school supplies, farm supplies and spare parts.</p>
+            <SocialLinks message={RETAIL.message} />
           </div>
-          <p className="footer-bottom">
-            © {new Date().getFullYear()} {STORE.name}
-          </p>
+          <nav className="footer-col" aria-label="Shop">
+            <h3>Shop</h3>
+            <a href="#household">Household and utensils</a>
+            <a href="#school">School supplies</a>
+            <a href="#agri">Farm supplies</a>
+            <a href="#spares">Spare parts</a>
+            <a href="#wholesale">Wholesale for shops</a>
+          </nav>
+          <div className="footer-col">
+            <h3>Visit us</h3>
+            <p>{STORE.address}</p>
+            {hoursSummary.map((group) => (
+              <p key={group.days}>
+                {group.days} <span>{group.time}</span>
+              </p>
+            ))}
+            {STORE.phoneDisplay ? (
+              <CallLink className="footer-call">{STORE.phoneDisplay}</CallLink>
+            ) : null}
+          </div>
         </div>
+        <p className="footer-bottom">
+          © {new Date().getFullYear()} {STORE.name}
+        </p>
       </footer>
 
       <a className="to-top" href="#top" aria-label="Back to top">
