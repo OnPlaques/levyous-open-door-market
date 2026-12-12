@@ -52,6 +52,7 @@ import webp1200 from "@/assets/hero/shop-1200.webp";
 import webp1672 from "@/assets/hero/shop-1672.webp";
 import cattleImg from "@/assets/shop/cattle-wide.webp";
 import cookwareImg from "@/assets/shop/cookware-wide.webp";
+import hotpotImg from "@/assets/shop/hotpot-wide.webp";
 import maizeImg from "@/assets/shop/maize-wide.webp";
 import sparesImg from "@/assets/shop/spares-wide.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
@@ -334,12 +335,12 @@ function Index() {
             <source
               type="image/avif"
               srcSet={`${avif480} 480w, ${avif800} 800w, ${avif1200} 1200w, ${avif1672} 1672w`}
-              sizes="(min-width: 62rem) 100vw, 250vw"
+              sizes="100vw"
             />
             <source
               type="image/webp"
               srcSet={`${webp480} 480w, ${webp800} 800w, ${webp1200} 1200w, ${webp1672} 1672w`}
-              sizes="(min-width: 62rem) 100vw, 250vw"
+              sizes="100vw"
             />
             <img
               src={webp1672}
@@ -448,9 +449,18 @@ function Index() {
               <div className="buy-media">
                 <img
                   src={cookwareImg}
+                  data-fit="white"
                   alt="A set of blue non-stick pots and pans"
                   width={144}
                   height={144}
+                  decoding="async"
+                  fetchPriority="low"
+                />
+                <img
+                  src={hotpotImg}
+                  alt="Stainless steel hot pots with glass lids"
+                  width={144}
+                  height={162}
                   decoding="async"
                   fetchPriority="low"
                 />

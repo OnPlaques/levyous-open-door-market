@@ -1,3 +1,4 @@
+import hotpotImg from "@/assets/shop/hotpot-wide.webp";
 import cookwareImg from "@/assets/shop/cookware-wide.webp";
 import { HOUSEHOLD_PAGE } from "@/config/store";
 
@@ -8,7 +9,10 @@ export function HouseholdPage(props: { open: boolean; onClose: () => void }) {
     <PriceListPage
       list="household"
       copy={HOUSEHOLD_PAGE}
-      images={[{ src: cookwareImg, alt: "Non-stick pans and a cooking set", fit: "white" }]}
+      images={[
+        { src: cookwareImg, alt: "Non-stick pans and a cooking set", fit: "white" },
+        { src: hotpotImg, alt: "Stainless steel hot pots with glass lids" },
+      ]}
       {...props}
     />
   );
