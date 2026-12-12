@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Menu,
   Clock3,
   CupSoda,
   GlassWater,
@@ -67,11 +68,16 @@ const eventIcons = {
 const hoursSummary = getHoursSummary(STORE.hours);
 
 const highlightIcons = { bag: ShoppingBag, school: GraduationCap, truck: Truck };
-const NAV_LINKS = [
-  { href: "#shop", label: "Shop" },
-  { href: "#school", label: "School" },
-  { href: "#events", label: "Events" },
-  { href: "#visit", label: "Visit" },
+const MENU_SHOP = [
+  { href: "#household", label: "Household and utensils" },
+  { href: "#school", label: "School supplies" },
+  { href: "#agri", label: "Farm supplies" },
+  { href: "#spares", label: "Spare parts" },
+  { href: "#wholesale", label: "Wholesale for shops" },
+];
+const MENU_MORE = [
+  { href: "#events", label: "Weddings and events" },
+  { href: "#visit", label: "Find us" },
   { href: "#faq", label: "FAQs" },
 ];
 
@@ -151,6 +157,7 @@ function Index() {
   const [agriOpen, setAgriOpen] = useState(false);
   const [sparesOpen, setSparesOpen] = useState(false);
   const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const openedInApp = useRef(false);
 
   // The School and Events banners open as their own full page. The address
@@ -192,6 +199,21 @@ function Index() {
       setSparesOpen(false);
     }
   }, []);
+
+  // The menu closes on Escape, on a tap outside it, or when a page opens.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    const onTap = (event: MouseEvent) => {
+      if (!(event.target as HTMLElement).closest(".site-header")) setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("click", onTap);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onTap);
+    };
+  }, [menuOpen]);
 
   // An open answer closes once it has scrolled out of view.
   useEffect(() => {
@@ -263,16 +285,41 @@ function Index() {
               <small>Food Store</small>
             </span>
           </a>
-          <nav className="desktop-nav" aria-label="Main navigation">
-            {NAV_LINKS.map((link) => (
+          <div className="header-actions">
+            <button
+              type="button"
+              className="menu-button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              onClick={() => setMenuOpen((value) => !value)}
+            >
+              {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            </button>
+          </div>
+          <nav
+            className="site-menu"
+            id="site-menu"
+            aria-label="Main menu"
+            hidden={!menuOpen}
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("a")) setMenuOpen(false);
+            }}
+          >
+            <p className="site-menu-title">What we sell</p>
+            {MENU_SHOP.map((link) => (
               <a key={link.href} href={link.href}>
                 {link.label}
               </a>
             ))}
+            <p className="site-menu-title">More</p>
+            {MENU_MORE.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+            <CallLink className="button button--primary site-menu-call">Call the shop</CallLink>
           </nav>
-          <div className="header-actions">
-            <CallLink className="button button--primary button--small">Call us</CallLink>
-          </div>
         </div>
       </header>
 
@@ -317,23 +364,6 @@ function Index() {
                 See what we sell
               </a>
             </div>
-            <ul className="hero-chips" aria-label="What we sell">
-              <li>
-                <a href="#household">Household and utensils</a>
-              </li>
-              <li>
-                <a href="#school">School supplies</a>
-              </li>
-              <li>
-                <a href="#agri">Farm supplies</a>
-              </li>
-              <li>
-                <a href="#spares">Spare parts</a>
-              </li>
-              <li>
-                <a href="#wholesale">Wholesale for shops</a>
-              </li>
-            </ul>
           </div>
           <div className="hero-strip">
             <OpenStatus />

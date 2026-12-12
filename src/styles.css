@@ -322,26 +322,6 @@
   text-transform: uppercase;
   color: var(--muted-text);
 }
-.desktop-nav {
-  display: none;
-  margin-inline: auto;
-  gap: 0.15rem;
-}
-.desktop-nav a {
-  padding: 0.45rem 0.85rem;
-  border-radius: 999px;
-  font-weight: 550;
-  font-size: 0.88rem;
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-.desktop-nav a:hover {
-  background: var(--blush);
-  color: var(--purple);
-}
 .header-actions {
   margin-left: auto;
   display: flex;
@@ -351,12 +331,6 @@
 @media (min-width: 62rem) {
   .header-inner {
     min-height: 4rem;
-  }
-  .desktop-nav {
-    display: flex;
-  }
-  .header-actions {
-    margin-left: 0;
   }
 }
 
@@ -449,36 +423,6 @@
   justify-content: center;
   gap: 0.6rem;
 }
-.hero-chips {
-  list-style: none;
-  margin: 1.1rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
-}
-.hero-chips a {
-  display: block;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #fff;
-  text-decoration: none;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(6px);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
-}
-.hero-chips a:hover {
-  background: #fff;
-  color: var(--purple);
-  transform: scale(1.04);
-}
 .hero-strip {
   width: min(100% - var(--gutter) * 2, var(--page-width));
   margin: 0.5rem auto 1.25rem;
@@ -563,8 +507,7 @@
   .hero h1 {
     font-size: clamp(3rem, 5vw, 4.2rem);
   }
-  .hero-actions,
-  .hero-chips {
+  .hero-actions {
     justify-content: flex-start;
   }
   .hero-strip {
@@ -1783,4 +1726,69 @@
 .events-tab:active,
 .school-groups button:active {
   transform: scale(0.97);
+}
+
+/* ---------- Menu: one icon in the top right ---------- */
+.menu-button {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--purple);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+.menu-button:hover {
+  background: var(--ink);
+  transform: scale(1.06);
+}
+.menu-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.site-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: var(--gutter);
+  z-index: 80;
+  display: grid;
+  width: min(19rem, 100% - var(--gutter) * 2);
+  padding: 0.6rem 0.6rem 0.9rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lift);
+}
+.site-menu[hidden] {
+  display: none;
+}
+.site-menu-title {
+  margin: 0.5rem 0.6rem 0.2rem;
+  font: 700 0.7rem/1.2 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange-strong);
+}
+.site-menu a:not(.button) {
+  padding: 0.6rem;
+  border-radius: 0.6rem;
+  font-size: 0.95rem;
+  font-weight: 550;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.site-menu a:not(.button):hover {
+  background: var(--blush);
+  color: var(--purple);
+}
+.site-menu-call {
+  margin: 0.8rem 0.6rem 0;
 }
