@@ -40,10 +40,10 @@ export const AREAS = ["Murram", "Chamasis", "Sigito", "Majitamu", "KFA", "Kamuku
 
 export const RETAIL = {
   eyebrow: "For homes & families",
-  title: "Everything for the house, in one stop.",
+  title: "Looking for a pan, a pot or anything for the kitchen?",
   description:
-    "Send us your shopping list on WhatsApp, or walk in and pick what you need for the week.",
-  benefits: ["Utensils & kitchenware", "Household items & toiletries", "Everyday food & drinks"],
+    "Non-stick pans, cooking sets, utensils and household items. Send us your list on WhatsApp, or walk in and pick.",
+  benefits: ["Pans and cooking sets", "Household items & toiletries", "Everyday food & drinks"],
   steps: [
     {
       number: "01",
@@ -556,7 +556,7 @@ export const WHOLESALE_CATALOG = [
 // ============================================================================
 export const HOUSEHOLD_PAGE = {
   bannerTitle: "Utensils and household items",
-  linkLabel: "See utensils and household items",
+  linkLabel: "See pans and household items",
   eyebrow: "For homes and families",
   title: "Utensils and things for the house.",
   description:
