@@ -1054,6 +1054,7 @@
   position: fixed;
   inset: 0;
   z-index: 100;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--cream);
@@ -1150,6 +1151,7 @@
 /* School */
 .school-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
 }
 .school-intro h2 {
@@ -1165,16 +1167,110 @@
 }
 .school-shop {
   display: grid;
+  /* minmax(0, ...) lets the column shrink to the screen. Without it the long row of
+     group tabs made the whole page wider than the phone, so it panned sideways. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
+}
+.school-shop > * {
+  min-width: 0;
+}
+.school-groups-wrap {
+  position: relative;
+}
+/* Soft fades on the edge where more tabs are hidden */
+.school-groups-wrap::before,
+.school-groups-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0.5rem;
+  width: 3.25rem;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.school-groups-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--cream), transparent);
+}
+.school-groups-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--cream), transparent);
+}
+.school-groups-wrap[data-left="true"]::before,
+.school-groups-wrap[data-right="true"]::after {
+  opacity: 1;
+}
+.school-groups-arrow {
+  position: absolute;
+  top: 0.1rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1.5px solid var(--purple);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--purple);
+  box-shadow: 0 4px 12px rgb(66 22 109 / 0.22);
+  cursor: pointer;
+}
+.school-groups-arrow[data-side="left"] {
+  left: 0.15rem;
+}
+.school-groups-arrow[data-side="right"] {
+  right: 0.15rem;
+}
+.school-groups-arrow svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.school-groups-arrow[data-side="right"] svg {
+  animation: school-nudge 1.4s ease-in-out 4;
+}
+@keyframes school-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-groups-arrow svg {
+    animation: none !important;
+  }
+}
+.school-groups-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+  font: 600 0.8rem/1.3 var(--font-sans);
+  color: var(--muted-text);
+}
+.school-groups-hint svg {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--purple);
 }
 .school-groups {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
   padding-bottom: 0.5rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.4rem;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2.75rem;
+  overscroll-behavior-x: contain;
 }
 .school-groups::-webkit-scrollbar {
   display: none;
@@ -1184,6 +1280,7 @@
   align-items: center;
   gap: 0.45rem;
   flex: none;
+  scroll-snap-align: start;
   min-height: 2.6rem;
   padding: 0 1.1rem;
   border: 1.5px solid var(--line);

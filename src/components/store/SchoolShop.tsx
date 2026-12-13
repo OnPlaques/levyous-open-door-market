@@ -1,8 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowRight,
   BedDouble,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Cookie,
   Droplets,
   Footprints,
@@ -137,6 +140,10 @@ function ItemRow({
 export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const [groupIndex, setGroupIndex] = useState(0);
   const [cart, setCart] = useState<Cart>({});
+  // The group tabs scroll sideways. These show whether there is more to the left or right.
+  const groupsRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const [moved, setMoved] = useState(false);
 
   const lines = useMemo(() => Object.values(cart), [cart]);
   const summary = getSchoolOrderSummary(lines);
@@ -157,6 +164,36 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
         }));
   }, [live]);
   const group = groups[groupIndex] ?? groups[0];
+
+  const updateEdges = useCallback(() => {
+    const row = groupsRef.current;
+    if (!row) return;
+    const left = row.scrollLeft > 4;
+    const right = row.scrollLeft + row.clientWidth < row.scrollWidth - 4;
+    setEdges((current) =>
+      current.left === left && current.right === right ? current : { left, right },
+    );
+  }, []);
+
+  useEffect(() => {
+    const row = groupsRef.current;
+    if (!row) return;
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [updateEdges, open, groups.length]);
+
+  const scrollGroups = (direction: -1 | 1) =>
+    groupsRef.current?.scrollBy({
+      left: direction * Math.max(160, (groupsRef.current?.clientWidth ?? 0) * 0.7),
+      behavior: "smooth",
+    });
+
+  const chooseGroup = (index: number, button: HTMLButtonElement) => {
+    setGroupIndex(index);
+    button.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  };
 
   const setQuantity = (line: SchoolOrderLine, quantity: number) =>
     setCart((current) => {
@@ -213,23 +250,61 @@ export function SchoolShop({ open, onToggle }: { open: boolean; onToggle: () => 
 
             <div className="school-shop">
               <div>
-                <div className="school-groups" role="tablist" aria-label="School item groups">
-                  {groups.map((entry, index) => {
-                    const Icon = groupIcons[entry.icon];
-                    return (
-                      <button
-                        key={entry.name}
-                        type="button"
-                        role="tab"
-                        aria-selected={index === groupIndex}
-                        onClick={() => setGroupIndex(index)}
-                      >
-                        <Icon aria-hidden="true" />
-                        {entry.name}
-                      </button>
-                    );
-                  })}
+                <div className="school-groups-wrap" data-left={edges.left} data-right={edges.right}>
+                  {edges.left ? (
+                    <button
+                      type="button"
+                      className="school-groups-arrow"
+                      data-side="left"
+                      aria-label="Show the groups on the left"
+                      onClick={() => scrollGroups(-1)}
+                    >
+                      <ChevronLeft aria-hidden="true" />
+                    </button>
+                  ) : null}
+                  <div
+                    className="school-groups"
+                    ref={groupsRef}
+                    onScroll={() => {
+                      updateEdges();
+                      setMoved(true);
+                    }}
+                    role="tablist"
+                    aria-label="School item groups"
+                  >
+                    {groups.map((entry, index) => {
+                      const Icon = groupIcons[entry.icon];
+                      return (
+                        <button
+                          key={entry.name}
+                          type="button"
+                          role="tab"
+                          aria-selected={index === groupIndex}
+                          onClick={(event) => chooseGroup(index, event.currentTarget)}
+                        >
+                          <Icon aria-hidden="true" />
+                          {entry.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {edges.right ? (
+                    <button
+                      type="button"
+                      className="school-groups-arrow"
+                      data-side="right"
+                      aria-label="Show more groups on the right"
+                      onClick={() => scrollGroups(1)}
+                    >
+                      <ChevronRight aria-hidden="true" />
+                    </button>
+                  ) : null}
                 </div>
+                {edges.right && !moved ? (
+                  <p className="school-groups-hint">
+                    Swipe to see more groups <ArrowRight aria-hidden="true" />
+                  </p>
+                ) : null}
                 <ul className="school-items" key={group?.name}>
                   {group?.items.map((item) => (
                     <ItemRow key={item.id} item={item} cart={cart} onChange={setQuantity} />
