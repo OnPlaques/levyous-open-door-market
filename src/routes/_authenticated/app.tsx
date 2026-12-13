@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -53,6 +53,7 @@ function CenteredCard({ children }: { children: React.ReactNode }) {
 }
 
 function AppLayout() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: me, isPending, isError, refetch } = useQuery(meQueryOptions);
   const handleSignOut = useSignOut();
   const queryClient = useQueryClient();
@@ -156,7 +157,9 @@ function AppLayout() {
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
-            <Outlet />
+            <div key={pathname} className="admin-view">
+              <Outlet />
+            </div>
           </main>
         </div>
       </div>

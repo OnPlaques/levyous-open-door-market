@@ -44,7 +44,9 @@ function Products() {
           </button>
         ))}
       </div>
-      <CatalogueEditor key={list.section} section={list.section} texts={list.texts} />
+      <div key={list.section} className="admin-view">
+        <CatalogueEditor section={list.section} texts={list.texts} />
+      </div>
     </OwnerOnly>
   );
 }
