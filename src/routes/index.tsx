@@ -45,7 +45,7 @@ import avif480 from "@/assets/hero/shop-480.avif";
 import flourImg from "@/assets/shop/flour-wide.webp";
 import riceImg from "@/assets/shop/rice-wide.webp";
 import diapersImg from "@/assets/shop/diapers-wide.webp";
-import bikeImg from "@/assets/shop/bike-wide.webp";
+import tyreImg from "@/assets/shop/tyre-wide.webp";
 import hotpotsImg from "@/assets/shop/hotpots-wide.webp";
 import avif800 from "@/assets/hero/shop-800.avif";
 import avif1200 from "@/assets/hero/shop-1200.avif";
@@ -82,18 +82,18 @@ const MENU_SHOP = [
   { href: "#household", label: "Household and utensils" },
   { href: "#school", label: "School supplies" },
   { href: "#agri", label: "Farm supplies" },
-  { href: "#spares", label: "Spare parts" },
+  { href: "#spares", label: "Motorcycle spares" },
   { href: "#wholesale", label: "Wholesale for shops" },
 ];
 const MENU_MORE = [
-  { href: "#events", label: "Weddings and events" },
+  { href: "#events", label: "Events and bulk orders" },
   { href: "#visit", label: "Find us" },
   { href: "#faq", label: "FAQs" },
 ];
 
 const title = "Levyous Food Store – Retail and wholesale in Murram, Solai";
 const description =
-  "Shop groceries, household items, school supplies, farm supplies and spare parts in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
+  "Shop groceries, household items, school supplies, farm supplies and motorcycle spares in Murram, Solai. Retail for families and wholesale for kiosks, dukas and small shops.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -380,7 +380,7 @@ function Index() {
           <section
             className="events"
             id="events"
-            aria-label="Shopping for weddings and events"
+            aria-label="Events and bulk orders"
             data-open={eventsOpen}
           >
             <button
@@ -534,7 +534,7 @@ function Index() {
               <div className="buy-body">
                 <p className="eyebrow">For farmers</p>
                 <h3 id="farm-title">{AGRI_PAGE.bannerTitle}</h3>
-                <p>Animal salt, animal medicines, pesticides, seeds and more, with prices.</p>
+                <p>Salt, medicines, pesticides and seeds.</p>
                 <button type="button" className="text-link" onClick={() => openPage("agri")}>
                   {AGRI_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
@@ -543,9 +543,8 @@ function Index() {
             <article className="buy-item" id="parts" aria-labelledby="parts-title">
               <div className="buy-media">
                 <img
-                  src={bikeImg}
-                  data-fit="white"
-                  alt="A motorbike wheel with spare parts"
+                  src={tyreImg}
+                  alt="A durable motorcycle tyre"
                   width={166}
                   height={166}
                   decoding="async"
@@ -561,9 +560,9 @@ function Index() {
                 />
               </div>
               <div className="buy-body">
-                <p className="eyebrow">For machines and vehicles</p>
+                <p className="eyebrow">For motorcycles</p>
                 <h3 id="parts-title">{SPARES_PAGE.bannerTitle}</h3>
-                <p>Spare parts we keep in the shop, with prices.</p>
+                <p>Oil, tyres, carburettors, clutch parts and more.</p>
                 <button type="button" className="text-link" onClick={() => openPage("spares")}>
                   {SPARES_PAGE.linkLabel} <ArrowRight aria-hidden="true" />
                 </button>
@@ -677,7 +676,7 @@ function Index() {
                 <small>Retail + wholesale</small>
               </span>
             </a>
-            <p>Groceries, household items, school supplies, farm supplies and spare parts.</p>
+            <p>Groceries, household items, school supplies, farm supplies and motorcycle spares.</p>
             <SocialLinks message={RETAIL.message} />
           </div>
           <nav className="footer-col" aria-label="Shop">
@@ -685,7 +684,7 @@ function Index() {
             <a href="#household">Household and utensils</a>
             <a href="#school">School supplies</a>
             <a href="#agri">Farm supplies</a>
-            <a href="#spares">Spare parts</a>
+            <a href="#spares">Motorcycle spares</a>
             <a href="#wholesale">Wholesale for shops</a>
           </nav>
           <div className="footer-col">
