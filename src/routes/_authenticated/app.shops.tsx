@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { Confirm } from "@/components/admin/Confirm";
 import { LoadError, OwnerOnly, PageHeader } from "@/components/admin/Page";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { shopsQueryOptions, updateShop, type Shop } from "@/data/shops";
+import { createShop, deleteShop, shopsQueryOptions, updateShop, type Shop } from "@/data/shops";
 import { formatKsh, parseMoney } from "@/lib/money";
 
 export const Route = createFileRoute("/_authenticated/app/shops")({
@@ -30,10 +31,27 @@ export const Route = createFileRoute("/_authenticated/app/shops")({
 function ShopsPage() {
   const shops = useQuery(shopsQueryOptions);
   const [editing, setEditing] = useState<Shop | null>(null);
+  const [adding, setAdding] = useState(false);
+  const queryClient = useQueryClient();
+
+  async function remove(shop: Shop) {
+    const problem = await deleteShop(shop);
+    if (problem) return void toast.error(problem);
+    toast.success(`${shop.name} was deleted.`);
+    await queryClient.invalidateQueries();
+  }
 
   return (
     <>
-      <PageHeader title="Shops" description="Your main shop and two branch shops." />
+      <PageHeader
+        title="Shops"
+        description="Your main shop and your branch shops."
+        action={
+          <Button className="h-11" onClick={() => setAdding(true)}>
+            Add a shop
+          </Button>
+        }
+      />
       {shops.isError ? (
         <LoadError onRetry={() => void shops.refetch()} />
       ) : (
@@ -55,9 +73,24 @@ function ShopsPage() {
                         {shop.phone ? ` · ${shop.phone}` : ""}
                       </p>
                     </div>
-                    <Button variant="outline" className="h-11" onClick={() => setEditing(shop)}>
-                      Edit
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="h-11" onClick={() => setEditing(shop)}>
+                        Edit
+                      </Button>
+                      {shop.kind === "branch" ? (
+                        <Confirm
+                          trigger={
+                            <Button variant="outline" className="h-11 text-destructive">
+                              Delete
+                            </Button>
+                          }
+                          title={`Delete ${shop.name}?`}
+                          description="This also deletes all of this shop's daily records, and its workers will have no shop. This cannot be undone."
+                          confirmLabel="Delete the shop"
+                          onConfirm={() => void remove(shop)}
+                        />
+                      ) : null}
+                    </div>
                   </div>
                   <p className="mt-4 text-sm text-muted-foreground">Starting balances</p>
                   <dl className="mt-1 grid grid-cols-3 gap-3">
@@ -79,18 +112,33 @@ function ShopsPage() {
         </ul>
       )}
       {editing ? <EditShopDialog shop={editing} onClose={() => setEditing(null)} /> : null}
+      {adding ? (
+        <EditShopDialog
+          shop={null}
+          sortOrder={(shops.data?.length ?? 0) + 1}
+          onClose={() => setAdding(false)}
+        />
+      ) : null}
     </>
   );
 }
 
-function EditShopDialog({ shop, onClose }: { shop: Shop; onClose: () => void }) {
+function EditShopDialog({
+  shop,
+  sortOrder = 1,
+  onClose,
+}: {
+  shop: Shop | null;
+  sortOrder?: number;
+  onClose: () => void;
+}) {
   const queryClient = useQueryClient();
-  const [name, setName] = useState(shop.name);
-  const [location, setLocation] = useState(shop.location);
-  const [phone, setPhone] = useState(shop.phone);
-  const [cash, setCash] = useState(String(shop.openingCash));
-  const [float, setFloat] = useState(String(shop.openingFloat));
-  const [till, setTill] = useState(String(shop.openingTill));
+  const [name, setName] = useState(shop?.name ?? "");
+  const [location, setLocation] = useState(shop?.location ?? "");
+  const [phone, setPhone] = useState(shop?.phone ?? "");
+  const [cash, setCash] = useState(String(shop?.openingCash ?? 0));
+  const [float, setFloat] = useState(String(shop?.openingFloat ?? 0));
+  const [till, setTill] = useState(String(shop?.openingTill ?? 0));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -105,17 +153,18 @@ function EditShopDialog({ shop, onClose }: { shop: Shop; onClose: () => void }) 
     }
     setError(null);
     setSaving(true);
-    const problem = await updateShop(shop.id, {
+    const input = {
       name: name.trim(),
       location: location.trim(),
       phone: phone.trim(),
       openingCash,
       openingFloat,
       openingTill,
-    });
+    };
+    const problem = shop ? await updateShop(shop.id, input) : await createShop(input, sortOrder);
     setSaving(false);
     if (problem) return setError(problem);
-    toast.success("Shop saved.");
+    toast.success(shop ? "Shop saved." : "Shop added.");
     await queryClient.invalidateQueries({ queryKey: shopsQueryOptions.queryKey });
     onClose();
   }
@@ -124,7 +173,7 @@ function EditShopDialog({ shop, onClose }: { shop: Shop; onClose: () => void }) 
     <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit shop</DialogTitle>
+          <DialogTitle>{shop ? "Edit shop" : "Add a shop"}</DialogTitle>
           <DialogDescription>
             Starting balances are the money in the shop before its first daily record.
           </DialogDescription>
@@ -191,7 +240,7 @@ function EditShopDialog({ shop, onClose }: { shop: Shop; onClose: () => void }) 
               Cancel
             </Button>
             <Button type="submit" className="h-11" disabled={saving}>
-              {saving ? "Saving…" : "Save shop"}
+              {saving ? "Saving…" : shop ? "Save shop" : "Add shop"}
             </Button>
           </DialogFooter>
         </form>

@@ -44,8 +44,7 @@ export const AREAS = ["Murram", "Chamasis", "Sigito", "Majitamu", "KFA", "Kamuku
 export const RETAIL = {
   eyebrow: "For homes & families",
   title: "Looking for a pan, a pot or anything for the kitchen?",
-  description:
-    "Non-stick pans, cooking sets, utensils and household items. Send us your list on WhatsApp, or walk in and pick.",
+  description: "Pans, pots, cooking sets and home items. Send your list or walk in.",
   benefits: ["Pans and cooking sets", "Household items & toiletries", "Everyday food & drinks"],
   steps: [
     {
@@ -71,8 +70,7 @@ export const RETAIL = {
 export const WHOLESALE = {
   eyebrow: "For kiosks, dukas & small shops",
   title: "Stock your shop without the runaround.",
-  description:
-    "Send us your shopping list and ask for bulk prices on the everyday products your customers need.",
+  description: "Send your list. Ask for bulk prices.",
   benefits: [
     "Bulk prices on request",
     "A wide range in one place",
@@ -101,11 +99,10 @@ export const WHOLESALE = {
 } as const;
 
 export const EVENTS = {
-  bannerTitle: "Planning a wedding or event?",
-  bannerNote: "Tap to see what you can shop for it here",
-  title: "Shop for your big day in one place.",
-  description:
-    "Weddings, parties and other gatherings need a lot at once. Send us your list and ask about bulk quantities.",
+  bannerTitle: "Having an event?",
+  bannerNote: "Shop in bulk at an agreed discount",
+  title: "Having an event? Shop with us.",
+  description: "Buy in bulk at an agreed discount. Send us your list.",
   items: [
     { name: "Bulk sugar", icon: "package" },
     { name: "Baking flour", icon: "wheat" },
@@ -115,7 +112,7 @@ export const EVENTS = {
     { name: "And many more", icon: "plus" },
   ],
   message:
-    "Hello Levyous Food Store, I am planning an event and would like to shop with you. Here is my list:",
+    "Hello Levyous Food Store, I am having an event and would like bulk prices at an agreed discount. Here is my list:",
 } as const;
 
 /** The first three show by default; the rest open from "See more questions". */
@@ -125,7 +122,7 @@ export const FAQS = [
   {
     question: "What do you sell?",
     answer:
-      "Groceries, utensils and household items, school supplies, farm supplies (animal salt, medicines, pesticides, seeds) and spare parts. We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
+      "Groceries, utensils and household items, school supplies, farm supplies (animal salt, medicines, pesticides, seeds) and motorcycle spares (oil, tyres, carburettors, clutch parts). We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
   },
   {
     question: "How do I order?",
@@ -169,8 +166,8 @@ export const PAGE_COPY = {
   heroTitleAccent: "Fair prices.",
   heroTitleEnd: "Right here.",
   heroDescription:
-    "Groceries, household items and school supplies, plus farm supplies and spare parts. Retail for your family, wholesale for your shop.",
-  retailTitle: "Retail for your home, wholesale for your shop, and more.",
+    "Food, home items, school and farm supplies, and motorcycle spares. Retail and wholesale.",
+  retailTitle: "Find what you need.",
   retailDescription: "Fill the kitchen at home or fill the shelves at your shop.",
   visitTitle: "Looking for us in Murram?",
   servingLabel: "We also serve",
@@ -561,14 +558,13 @@ export const HOUSEHOLD_PAGE = {
   bannerTitle: "Utensils and household items",
   linkLabel: "See pans and household items",
   eyebrow: "For homes and families",
-  title: "Utensils and things for the house.",
-  description:
-    "What we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
+  title: "Utensils and home items.",
+  description: "What we have now, with prices. Ask if unsure.",
   searchLabel: "Search for an item",
   emptyTitle: "Oops! There are no household items to show right now.",
   emptyText:
     "Please check back later, or visit the shop or call us on 0725 520 386 to ask about what we have.",
-  note: "Can\u2019t see what you need? Ask us and we will tell you if we have it.",
+  note: "Can\u2019t see what you need? Ask us.",
 } as const;
 
 // ============================================================================
@@ -580,8 +576,7 @@ export const AGRI_PAGE = {
   linkLabel: "See farm supplies",
   eyebrow: "For farmers",
   title: "Farm supplies.",
-  description:
-    "Animal salt, animal medicines, pesticides, seeds and more, with prices. Prices can change, so ask us if you want to be sure.",
+  description: "Salt, medicines, pesticides and seeds, with prices. Ask if unsure.",
   searchLabel: "Search for a farm item",
   emptyTitle: "Oops! There are no farm supplies to show right now.",
   emptyText:
@@ -591,15 +586,14 @@ export const AGRI_PAGE = {
 
 export const SPARES_PAGE = {
   key: "spares",
-  bannerTitle: "Spare parts",
-  linkLabel: "See spare parts",
-  eyebrow: "For machines and vehicles",
-  title: "Spare parts.",
-  description:
-    "The spare parts we have in the shop right now, with prices. Prices can change, so ask us if you want to be sure.",
-  searchLabel: "Search for a spare part",
-  emptyTitle: "Oops! There are no spare parts to show right now.",
+  bannerTitle: "Motorcycle spares",
+  linkLabel: "See motorcycle spares",
+  eyebrow: "For motorcycles",
+  title: "Motorcycle spares.",
+  description: "Oil, tyres, carburettors, clutch parts and more, with prices. Ask if unsure.",
+  searchLabel: "Search for a spare",
+  emptyTitle: "Oops! There are no motorcycle spares to show right now.",
   emptyText:
     "Please check back later, or visit the shop or call us on 0725 520 386 to ask about what we have.",
-  note: "Can\u2019t see the part you need? Ask us and we will tell you if we have it.",
+  note: "Can\u2019t see the part you need? Ask us.",
 } as const;

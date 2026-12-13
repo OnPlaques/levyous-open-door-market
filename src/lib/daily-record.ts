@@ -20,9 +20,11 @@ export function expectedBalances(
   opening: Balances,
   purchases: readonly PurchaseLine[],
   transfers: readonly TransferLine[],
+  ownerSends: readonly PurchaseLine[] = [],
 ): Balances {
   const expected: Balances = { ...opening };
   for (const p of purchases) expected[p.paidFrom] = round(expected[p.paidFrom] - p.amount);
+  for (const s of ownerSends) expected[s.paidFrom] = round(expected[s.paidFrom] - s.amount);
   for (const t of transfers) {
     expected[t.from] = round(expected[t.from] - t.amount);
     expected[t.to] = round(expected[t.to] + t.amount);
@@ -33,6 +35,8 @@ export function expectedBalances(
 export type DaySummary = {
   expected: Balances;
   purchasesTotal: number;
+  /** Money sent to the owner that was not rejected. */
+  sentTotal: number;
   openingTotal: number;
   closingTotal: number | null;
   /** (closing total − opening total) + stock purchases. Null until the day is closed. */
@@ -48,15 +52,20 @@ export function summariseDay(input: {
   closing: Balances | null;
   purchases: readonly PurchaseLine[];
   transfers: readonly TransferLine[];
+  /** Money sent to the owner (leave out any the owner rejected). */
+  ownerSends?: readonly PurchaseLine[];
 }): DaySummary {
   const { opening, closing, purchases, transfers } = input;
-  const expected = expectedBalances(opening, purchases, transfers);
+  const ownerSends = input.ownerSends ?? [];
+  const expected = expectedBalances(opening, purchases, transfers, ownerSends);
   const purchasesTotal = round(purchases.reduce((sum, p) => sum + p.amount, 0));
+  const sentTotal = round(ownerSends.reduce((sum, p) => sum + p.amount, 0));
   const openingTotal = sumBalances(opening);
   if (!closing) {
     return {
       expected,
       purchasesTotal,
+      sentTotal,
       openingTotal,
       closingTotal: null,
       impliedTakings: null,
@@ -68,9 +77,10 @@ export function summariseDay(input: {
   return {
     expected,
     purchasesTotal,
+    sentTotal,
     openingTotal,
     closingTotal,
-    impliedTakings: round(closingTotal - openingTotal + purchasesTotal),
+    impliedTakings: round(closingTotal - openingTotal + purchasesTotal + sentTotal),
     tillPayments: round(closing.till - expected.till),
     cashFloatTakings: round(closing.cash + closing.float - (expected.cash + expected.float)),
   };
@@ -91,7 +101,11 @@ export function dayFlags(summary: DaySummary, usualTakings: number | null = null
   }
   if (summary.impliedTakings === null) return flags;
   if (summary.impliedTakings < 0) {
-    flags.push("Takings work out below zero. A closing balance or purchase may be wrong.");
+    flags.push(
+      summary.purchasesTotal === 0 && summary.sentTotal === 0
+        ? "Closing is lower than the day before, and no stock was bought and no money was sent to the owner. Please check."
+        : "Takings work out below zero. A closing balance, purchase or transfer may be wrong.",
+    );
   } else {
     if (summary.tillPayments !== null && summary.tillPayments < 0) {
       flags.push("The Till closed lower than the purchases and transfers explain.");

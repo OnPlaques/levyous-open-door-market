@@ -3,13 +3,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Confirm } from "@/components/admin/Confirm";
 import { LoadError, PageHeader } from "@/components/admin/Page";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -56,6 +54,7 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
   const [publishing, setPublishing] = useState(false);
   const [search, setSearch] = useState("");
   const [lastType, setLastType] = useState("");
+  const quickRef = useRef<HTMLInputElement>(null);
   const key = ["catalogue", section] as const;
 
   /** Change the list on screen at once; the save runs behind it. */
@@ -138,7 +137,19 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
       toast.error(problem);
       return void refresh();
     }
-    toast.success("Product removed.");
+    toast("Removed", {
+      duration: 6000,
+      action: {
+        label: "Undo",
+        onClick: () => {
+          const { id: _id, status: _status, ...rest } = item;
+          void addItem(section, rest).then((p) => {
+            if (p) toast.error(typeof p === "string" ? p : "Could not undo.");
+            void refresh();
+          });
+        },
+      },
+    });
   }
 
   async function toggleVisible(visible: boolean) {
@@ -160,15 +171,7 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
 
   return (
     <>
-      <PageHeader
-        title={texts.title}
-        description={texts.description}
-        action={
-          <Button className="h-11" onClick={() => setEditing("new")}>
-            <Plus className="mr-1 size-5" /> Add product
-          </Button>
-        }
-      />
+      <PageHeader title={texts.title} />
 
       {catalogue.isError ? (
         <LoadError onRetry={() => void catalogue.refetch()} />
@@ -179,39 +182,47 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
         </div>
       ) : (
         <>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-4">
-            <div>
-              <p className="font-medium">
-                {catalogue.data.hasChanges
-                  ? "You have changes that are not on the website yet."
-                  : "Everything here is live on the website."}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {catalogue.data.publishedAt
-                  ? `Last published ${new Date(catalogue.data.publishedAt).toLocaleString("en-KE")}`
-                  : texts.notPublishedHint}
-              </p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-3">
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={catalogue.data.visible}
+                aria-label={texts.visibleTitle}
+                onCheckedChange={(value) => void toggleVisible(value)}
+              />
+              <span className="text-sm font-medium">
+                {catalogue.data.visible ? "Showing on website" : "Hidden"}
+              </span>
             </div>
-            <Button
-              className="h-11"
-              disabled={!catalogue.data.hasChanges || publishing}
-              onClick={() => void publish()}
-            >
-              {publishing ? "Publishing…" : "Save and publish"}
-            </Button>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                {catalogue.data.hasChanges
+                  ? "Not published"
+                  : catalogue.data.publishedAt
+                    ? "Live"
+                    : texts.notPublishedHint}
+              </span>
+              <Button
+                className="h-11"
+                disabled={!catalogue.data.hasChanges || publishing}
+                onClick={() => void publish()}
+              >
+                {publishing ? "Publishing…" : "Publish"}
+              </Button>
+            </div>
           </div>
 
-          <div className="mb-6 flex items-center justify-between gap-4 rounded-xl border bg-card p-4">
-            <div>
-              <p className="font-medium">{texts.visibleTitle}</p>
-              <p className="text-sm text-muted-foreground">{texts.visibleHint}</p>
-            </div>
-            <Switch
-              checked={catalogue.data.visible}
-              aria-label={texts.visibleTitle}
-              onCheckedChange={(value) => void toggleVisible(value)}
-            />
-          </div>
+          <QuickAdd
+            section={section}
+            texts={texts}
+            types={types}
+            keepType={lastType}
+            onType={setLastType}
+            inputRef={quickRef}
+            onSaved={(item) => {
+              patch((d) => markChanged(d, [...d.items, item]));
+              void refresh();
+            }}
+          />
 
           {(catalogue.data.items.length ?? 0) > 6 ? (
             <div className="relative mb-4">
@@ -232,10 +243,9 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
 
           {groups.length === 0 ? (
             <div className="rounded-xl border bg-card p-6 text-center">
-              <p className="font-medium">
-                {search ? "No product matches your search." : "No products yet."}
+              <p className="font-medium text-muted-foreground">
+                {search ? "No match." : "Nothing here yet."}
               </p>
-              {search ? null : <p className="mt-1 text-muted-foreground">{texts.emptyHint}</p>}
             </div>
           ) : (
             <div className="space-y-6">
@@ -263,26 +273,26 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
                             aria-label={`${item.name} ${item.unit} is available`}
                             onCheckedChange={(value) => void toggleAvailable(item, value)}
                           />
-                          {item.available ? "Available" : "Not available"}
+                          <span className="hidden sm:inline">
+                            {item.available ? "In stock" : "Out"}
+                          </span>
                         </label>
-                        <Button variant="outline" className="h-11" onClick={() => setEditing(item)}>
-                          <Pencil className="mr-1 size-4" /> Edit
+                        <Button
+                          variant="outline"
+                          className="h-11"
+                          aria-label={`Edit ${item.name}`}
+                          onClick={() => setEditing(item)}
+                        >
+                          <Pencil className="size-4" aria-label="Edit" />
                         </Button>
-                        <Confirm
-                          trigger={
-                            <Button
-                              variant="outline"
-                              className="h-11"
-                              aria-label={`Remove ${item.name} ${item.unit}`}
-                            >
-                              <Trash2 className="size-4" />
-                            </Button>
-                          }
-                          title="Remove this product?"
-                          description={`${item.name}${item.unit ? ` (${item.unit})` : ""} will be removed from your list. It leaves the website when you publish.`}
-                          confirmLabel="Remove"
-                          onConfirm={() => void remove(item)}
-                        />
+                        <Button
+                          variant="outline"
+                          className="h-11"
+                          aria-label={`Remove ${item.name} ${item.unit}`}
+                          onClick={() => void remove(item)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
                       </li>
                     ))}
                   </ul>
@@ -339,16 +349,11 @@ function ItemDialog({
 
   async function save(event: FormEvent | null, another: boolean) {
     event?.preventDefault();
-    if (!type.trim())
-      return setError(
-        `Enter the type, for example ${texts.typeExample.replace("For example ", "")}.`,
-      );
-    if (!name.trim()) return setError("Enter the product or brand name.");
+    if (!type.trim()) return setError("Enter the type.");
+    if (!name.trim()) return setError("Enter the name.");
     const parsed = price.trim() === "" ? null : parseMoney(price);
     if (price.trim() !== "" && parsed === null) {
-      return setError(
-        "Enter the price as a number, for example 1250. Leave it empty if there is no price yet.",
-      );
+      return setError("Price must be a number.");
     }
     setError(null);
     setSaving(true);
@@ -382,12 +387,11 @@ function ItemDialog({
     <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{item ? "Edit product" : "Add product"}</DialogTitle>
-          <DialogDescription>{texts.dialogHint}</DialogDescription>
+          <DialogTitle>Edit</DialogTitle>
         </DialogHeader>
         <form onSubmit={(e) => void save(e, false)} className="space-y-4" noValidate>
           <div className="space-y-1.5">
-            <Label htmlFor="item-type">Type (what it is)</Label>
+            <Label htmlFor="item-type">Type</Label>
             <Input
               id="item-type"
               className="h-12"
@@ -404,7 +408,7 @@ function ItemDialog({
             </datalist>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="item-name">Product or brand</Label>
+            <Label htmlFor="item-name">Name</Label>
             <Input
               id="item-name"
               className="h-12"
@@ -428,19 +432,19 @@ function ItemDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="item-price">Price in KSh for one pack</Label>
+            <Label htmlFor="item-price">Price (KSh)</Label>
             <Input
               id="item-price"
               className="h-12"
               inputMode="decimal"
-              placeholder="For example 1250"
+              placeholder="1250"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
             />
           </div>
           <label className="flex items-center gap-3">
             <Switch checked={available} onCheckedChange={setAvailable} aria-label="Available" />
-            <span>Available now</span>
+            <span>In stock</span>
           </label>
           {error ? (
             <p role="alert" className="text-sm font-medium text-destructive">
@@ -515,5 +519,123 @@ function PriceCell({
         }}
       />
     </label>
+  );
+}
+
+/** One row at the top of the list: type the product, press Enter, it is added. */
+function QuickAdd({
+  section,
+  texts,
+  types,
+  keepType,
+  onType,
+  inputRef,
+  onSaved,
+}: {
+  section: Section;
+  texts: EditorTexts;
+  types: string[];
+  keepType: string;
+  onType: (type: string) => void;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  onSaved: (item: CatalogueItem) => void;
+}) {
+  const [type, setType] = useState(keepType);
+  const [name, setName] = useState("");
+  const [unit, setUnit] = useState("");
+  const [price, setPrice] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const typeRef = useRef<HTMLInputElement>(null);
+
+  async function add(event: FormEvent) {
+    event.preventDefault();
+    if (saving) return;
+    if (!type.trim() || !name.trim()) {
+      setError(type.trim() ? "Enter the name." : "Enter the type.");
+      (type.trim() ? inputRef.current : typeRef.current)?.focus();
+      return;
+    }
+    const parsed = price.trim() === "" ? null : parseMoney(price);
+    if (price.trim() !== "" && parsed === null) return setError("Price must be a number.");
+    setError(null);
+    setSaving(true);
+    const input = {
+      category: type.trim(),
+      name: name.trim(),
+      unit: unit.trim(),
+      price: parsed,
+      available: true,
+      sortOrder: 0,
+      description: "",
+      choices: "",
+    };
+    const problem = await addItem(section, input);
+    setSaving(false);
+    if (problem) return setError(problem);
+    toast.success("Added", { duration: 1200 });
+    onType(type.trim());
+    onSaved({ id: `new-${Date.now()}`, status: "draft", ...input });
+    setName("");
+    setUnit("");
+    setPrice("");
+    inputRef.current?.focus();
+  }
+
+  return (
+    <form
+      onSubmit={(e) => void add(e)}
+      noValidate
+      className="mb-6 grid gap-2 rounded-xl border bg-card p-3 sm:grid-cols-[1fr_1.4fr_1fr_7rem_auto]"
+    >
+      <Input
+        ref={typeRef}
+        className="h-11"
+        list={`${section}-quick-types`}
+        placeholder={`Type, ${texts.typeExample.replace("For example ", "").toLowerCase()}`}
+        aria-label="Type"
+        maxLength={80}
+        value={type}
+        onChange={(e) => setType(e.target.value)}
+      />
+      <datalist id={`${section}-quick-types`}>
+        {types.map((t) => (
+          <option key={t} value={t} />
+        ))}
+      </datalist>
+      <Input
+        ref={inputRef}
+        className="h-11"
+        placeholder="Name"
+        aria-label="Name"
+        maxLength={120}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <Input
+        className="h-11"
+        placeholder={texts.packLabel}
+        aria-label={texts.packLabel}
+        maxLength={80}
+        value={unit}
+        onChange={(e) => setUnit(e.target.value)}
+      />
+      <Input
+        className="h-11"
+        inputMode="decimal"
+        placeholder="Price"
+        aria-label="Price"
+        value={price}
+        onChange={(e) => setPrice(e.target.value)}
+      />
+      <Button type="submit" className="h-11" disabled={saving}>
+        <Plus className="mr-1 size-4" /> Add
+      </Button>
+      {error ? (
+        <p role="alert" className="text-sm font-medium text-destructive sm:col-span-5">
+          {error}
+        </p>
+      ) : null}
+    </form>
   );
 }

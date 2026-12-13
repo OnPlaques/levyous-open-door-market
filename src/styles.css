@@ -2035,3 +2035,19 @@ img[data-fit="black"] {
     margin-top: 0.9rem;
   }
 }
+
+/* Staff app: a short fade and lift when a tab or list opens. */
+.admin-view {
+  animation: admin-view-in 0.22s ease-out both;
+}
+@keyframes admin-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-view {
+    animation: none;
+  }
+}

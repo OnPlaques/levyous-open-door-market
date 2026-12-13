@@ -82,11 +82,23 @@ function RecordsPage() {
             ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="rec-from">From</Label>
-              <Input id="rec-from" type="date" className="h-12" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input
+                id="rec-from"
+                type="date"
+                className="h-12"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="rec-to">To</Label>
-              <Input id="rec-to" type="date" className="h-12" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input
+                id="rec-to"
+                type="date"
+                className="h-12"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
             </div>
           </div>
           {!validRange ? (
@@ -111,8 +123,15 @@ function RecordsPage() {
                     className="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-muted/50"
                     onClick={() => setSelected(record.id)}
                   >
-                    <RecordLine record={record} showShop={isAdmin} shopName={shopName(record.shopId)} />
-                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <RecordLine
+                      record={record}
+                      showShop={isAdmin}
+                      shopName={shopName(record.shopId)}
+                    />
+                    <ChevronRight
+                      className="size-5 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
                   </button>
                 </li>
               ))}
@@ -138,6 +157,9 @@ function RecordLine({
     closing: record.closing,
     purchases: record.purchases,
     transfers: record.transfers,
+    ownerSends: record.ownerSends
+      .filter((s) => s.status !== "rejected")
+      .map((s) => ({ amount: s.amount, paidFrom: s.source })),
   });
   return (
     <div className="min-w-0">
