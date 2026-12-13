@@ -42,7 +42,10 @@ import {
   WHOLESALE_PAGE,
 } from "@/config/store";
 import avif480 from "@/assets/hero/shop-480.avif";
-import wholesaleImg from "@/assets/shop/wholesale-wide.webp";
+import flourImg from "@/assets/shop/flour-wide.webp";
+import riceImg from "@/assets/shop/rice-wide.webp";
+import diapersImg from "@/assets/shop/diapers-wide.webp";
+import hotpotsImg from "@/assets/shop/hotpots-wide.webp";
 import avif800 from "@/assets/hero/shop-800.avif";
 import avif1200 from "@/assets/hero/shop-1200.avif";
 import avif1672 from "@/assets/hero/shop-1672.avif";
@@ -464,6 +467,14 @@ function Index() {
                   decoding="async"
                   fetchPriority="low"
                 />
+                <img
+                  src={hotpotsImg}
+                  alt="A set of four steel serving pots with lids"
+                  width={360}
+                  height={251}
+                  decoding="async"
+                  fetchPriority="low"
+                />
               </div>
               <div className="buy-body">
                 <p className="eyebrow">Retail</p>
@@ -480,14 +491,21 @@ function Index() {
               aria-labelledby="wholesale-title"
             >
               <div className="buy-media">
-                <img
-                  src={wholesaleImg}
-                  alt="Sacks, cartons and containers stacked for bulk orders"
-                  width={560}
-                  height={315}
-                  decoding="async"
-                  fetchPriority="low"
-                />
+                {[
+                  { src: flourImg, alt: "Packets of maize flour stacked high" },
+                  { src: riceImg, alt: "Sacks of rice" },
+                  { src: diapersImg, alt: "Packs of baby diapers" },
+                ].map((image) => (
+                  <img
+                    key={image.src}
+                    src={image.src}
+                    alt={image.alt}
+                    width={300}
+                    height={400}
+                    decoding="async"
+                    fetchPriority="low"
+                  />
+                ))}
               </div>
               <div className="buy-body">
                 <p className="eyebrow">Wholesale</p>
@@ -551,18 +569,8 @@ function Index() {
 
         <WholesalePage open={wholesaleOpen} onClose={closePage} />
         <HouseholdPage open={householdOpen} onClose={closePage} />
-        <PriceListPage
-          list="agri"
-          copy={AGRI_PAGE}
-          open={agriOpen}
-          onClose={closePage}
-        />
-        <PriceListPage
-          list="spares"
-          copy={SPARES_PAGE}
-          open={sparesOpen}
-          onClose={closePage}
-        />
+        <PriceListPage list="agri" copy={AGRI_PAGE} open={agriOpen} onClose={closePage} />
+        <PriceListPage list="spares" copy={SPARES_PAGE} open={sparesOpen} onClose={closePage} />
 
         {STORE.googleReviewUrl && (
           <section className="section review-band" aria-labelledby="reviews-title">

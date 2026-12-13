@@ -735,7 +735,14 @@
   color: var(--peach);
 }
 .buy-item--wholesale .buy-media {
+  height: clamp(11rem, 34vw, 15rem);
   background: color-mix(in oklab, var(--purple) 78%, #000);
+}
+.buy-media img[data-fit="white"] {
+  flex-grow: 1.5;
+}
+.buy-media img[alt^="A set of four"] {
+  flex-grow: 1.3;
 }
 .buy-body {
   display: flex;
