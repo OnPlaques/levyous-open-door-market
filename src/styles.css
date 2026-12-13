@@ -2068,3 +2068,37 @@ img[data-fit="black"] {
     animation: none;
   }
 }
+
+/* Compact product rows with an optional square photo. */
+.wp-item--browse {
+  gap: 0.6rem 0.8rem;
+  padding: 0.5rem 0.8rem;
+  align-items: center;
+}
+.wp-item--browse .wp-item-main {
+  flex-basis: 0;
+}
+.wp-item--browse .wp-name {
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+.wp-item--browse .wp-unit {
+  font-size: 0.82rem;
+}
+.wp-item--browse .wp-price {
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.wp-items:has(.wp-item--browse) {
+  gap: 0.4rem;
+}
+.wp-thumb {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--r-sm);
+  background: #fff;
+  border: 1px solid var(--line);
+}

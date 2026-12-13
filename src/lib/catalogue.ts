@@ -9,6 +9,8 @@ export type PublishedItem = {
   price: number | null;
   description: string;
   choices: string;
+  /** Optional square product photo link. */
+  image?: string;
   /** Only the wholesale list sends this; missing means available. */
   available?: boolean;
 };

@@ -115,48 +115,28 @@ export const EVENTS = {
     "Hello Levyous Food Store, I am having an event and would like bulk prices at an agreed discount. Here is my list:",
 } as const;
 
-/** The first three show by default; the rest open from "See more questions". */
-export const FAQ_VISIBLE = 3;
+/** All questions show; raise this number to hide extras behind "See more questions". */
+export const FAQ_VISIBLE = 4;
 
 export const FAQS = [
   {
     question: "What do you sell?",
     answer:
-      "Groceries, utensils and household items, school supplies, farm supplies (animal salt, medicines, pesticides, seeds) and motorcycle spares (oil, tyres, carburettors, clutch parts). We also sell wholesale to small shops. If you cannot see something, ask us and we will tell you if we have it.",
+      "Groceries, utensils and household items, school and farm supplies, and motorcycle spares. We also sell wholesale. If you cannot see something, ask us.",
   },
   {
     question: "How do I order?",
     answer:
-      "Send your list on WhatsApp to 0725 520 386, call the same number, or walk in. On the wholesale and school lists you can add what you need, and your list and total are written for you when you send it on WhatsApp.",
+      "Send your list on WhatsApp to 0725 520 386, call the same number, or walk in. We confirm your list and total before you pay.",
   },
   {
-    question: "Where do you serve, and do you deliver?",
+    question: "Do you deliver?",
     answer:
-      "We are in Murram, Solai, past Kamukunji trading centre. We serve Murram, Chamasis, Sigito, Majitamu, KFA, Kamukunji and the areas around them. Ask us about delivery to your area when you send your order, and we will tell you if we can deliver and any fee before you decide.",
-  },
-  {
-    question: "Do you sell wholesale to small shops?",
-    answer:
-      "Yes. Choose Wholesale, then open the wholesale products. You will see what we supply, with prices. Add what you need, set how many, and send your list. We add up the total for you.",
-  },
-  {
-    question: "What if a product I want is not available?",
-    answer:
-      "The list tells you when a product is not available for now, and shows other brands of the same type that we do have. You can also message us and ask for something similar.",
-  },
-  {
-    question: "Are the prices on the website final?",
-    answer:
-      "They are our current prices, and they can change with the market. We confirm your list and total with you before you pay.",
+      "Ask us when you send your order. We will tell you if we can deliver to your area and any fee before you decide.",
   },
   {
     question: "When are you open?",
     answer: "Every day, from 6:30am to 10:00pm.",
-  },
-  {
-    question: "How can I pay?",
-    answer:
-      "Contact the shop to confirm the payment options available for your order before you visit or arrange delivery.",
   },
 ] as const;
 

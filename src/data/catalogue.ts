@@ -1,7 +1,13 @@
 // The website catalogue as the owner edits it (drafts), and "Save and publish".
 import { queryOptions } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { supabase as typedClient } from "@/integrations/supabase/client";
+import { prepareProductPhoto } from "@/lib/product-photo";
+
+// The generated types do not know the photo column yet.
+const supabase = typedClient as unknown as SupabaseClient;
 
 export type Section = "wholesale" | "school" | "household" | "agri" | "spares";
 
@@ -15,6 +21,8 @@ export type CatalogueItem = {
   sortOrder: number;
   description: string;
   choices: string;
+  /** Optional square product photo (public link); empty means none. */
+  imageUrl: string;
   /** "draft" means this item has changes that are not on the website yet. */
   status: "draft" | "published";
 };
@@ -35,7 +43,7 @@ export async function fetchCatalogue(section: Section): Promise<Catalogue> {
     supabase
       .from("catalogue_items")
       .select(
-        "id, name, category, unit, price, available, sort_order, description, choices, status",
+        "id, name, category, unit, price, available, sort_order, description, choices, image_url, status",
       )
       .eq("section", section)
       .order("sort_order")
@@ -63,6 +71,7 @@ export async function fetchCatalogue(section: Section): Promise<Catalogue> {
       sortOrder: i.sort_order,
       description: i.description,
       choices: i.choices,
+      imageUrl: typeof i.image_url === "string" ? i.image_url : "",
       status: i.status === "published" ? "published" : "draft",
     })),
     visible: s.visible,
@@ -87,6 +96,7 @@ function toRow(input: CatalogueItemInput) {
     sort_order: input.sortOrder,
     description: input.description,
     choices: input.choices,
+    image_url: input.imageUrl,
   };
 }
 
@@ -179,3 +189,18 @@ export const publishHistoryQueryOptions = (section: Section) =>
     queryKey: ["catalogue", section, "history"],
     queryFn: () => fetchPublishHistory(section),
   });
+
+/** Resizes the photo to a uniform square and stores it. Returns its public link, or a problem. */
+export async function uploadProductPhoto(
+  file: File,
+): Promise<{ url: string; error: null } | { url: null; error: string }> {
+  const body = await prepareProductPhoto(file);
+  if (!body) return { url: null, error: "We could not read that photo. Try another one." };
+  const path = `${crypto.randomUUID()}.webp`;
+  const { error } = await supabase.storage
+    .from("product-photos")
+    .upload(path, body, { contentType: "image/webp", cacheControl: "31536000" });
+  if (error) return { url: null, error: "We could not upload the photo. Please try again." };
+  const { data } = supabase.storage.from("product-photos").getPublicUrl(path);
+  return { url: data.publicUrl, error: null };
+}
