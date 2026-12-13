@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -62,7 +63,13 @@ export function AppSidebar({ me }: { me: Me }) {
   const queryClient = useQueryClient();
   const tabs = me.role === "admin" ? ADMIN_TABS : WORKER_TABS;
   // How many flags Eagle's Eye has for the owner to check (only the owner's app asks).
-  const eagle = useQuery({ ...eagleEyeQueryOptions, enabled: me.role === "admin" });
+  // It waits a moment so the screen the owner opened loads first, even on a slow connection.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const eagle = useQuery({ ...eagleEyeQueryOptions, enabled: me.role === "admin" && ready });
   const flagCount = eagle.data ? openFlagCount(eagle.data.flags) : 0;
 
   async function handleSignOut() {

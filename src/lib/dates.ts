@@ -38,6 +38,13 @@ export function addDays(day: string, count: number): string {
   return toKey(date);
 }
 
+/** Every day from `from` to `to`, both included. */
+export function listDays(from: string, to: string): string[] {
+  const days: string[] = [];
+  for (let day = from; day <= to && days.length < 800; day = addDays(day, 1)) days.push(day);
+  return days;
+}
+
 /** The Monday of the week the day falls in. */
 export function weekStart(day: string): string {
   const weekday = toUtc(day).getUTCDay();

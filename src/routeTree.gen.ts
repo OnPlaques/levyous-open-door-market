@@ -16,6 +16,7 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppActivityRouteImport } from './routes/_authenticated/app.activity'
 import { Route as AuthenticatedAppApprovalsRouteImport } from './routes/_authenticated/app.approvals'
+import { Route as AuthenticatedAppEagleEyeRouteImport } from './routes/_authenticated/app.eagle-eye'
 import { Route as AuthenticatedAppFundsRouteImport } from './routes/_authenticated/app.funds'
 import { Route as AuthenticatedAppProductsRouteImport } from './routes/_authenticated/app.products'
 import { Route as AuthenticatedAppRecordRouteImport } from './routes/_authenticated/app.record'
@@ -59,6 +60,12 @@ const AuthenticatedAppApprovalsRoute =
   AuthenticatedAppApprovalsRouteImport.update({
     id: '/approvals',
     path: '/approvals',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppEagleEyeRoute =
+  AuthenticatedAppEagleEyeRouteImport.update({
+    id: '/eagle-eye',
+    path: '/eagle-eye',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppFundsRoute = AuthenticatedAppFundsRouteImport.update({
@@ -110,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/approvals': typeof AuthenticatedAppApprovalsRoute
+  '/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
   '/app/funds': typeof AuthenticatedAppFundsRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/record': typeof AuthenticatedAppRecordRoute
@@ -125,6 +133,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/approvals': typeof AuthenticatedAppApprovalsRoute
+  '/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
   '/app/funds': typeof AuthenticatedAppFundsRoute
   '/app/products': typeof AuthenticatedAppProductsRoute
   '/app/record': typeof AuthenticatedAppRecordRoute
@@ -143,6 +152,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/_authenticated/app/activity': typeof AuthenticatedAppActivityRoute
   '/_authenticated/app/approvals': typeof AuthenticatedAppApprovalsRoute
+  '/_authenticated/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
   '/_authenticated/app/funds': typeof AuthenticatedAppFundsRoute
   '/_authenticated/app/products': typeof AuthenticatedAppProductsRoute
   '/_authenticated/app/record': typeof AuthenticatedAppRecordRoute
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/app/activity'
     | '/app/approvals'
+    | '/app/eagle-eye'
     | '/app/funds'
     | '/app/products'
     | '/app/record'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/app/activity'
     | '/app/approvals'
+    | '/app/eagle-eye'
     | '/app/funds'
     | '/app/products'
     | '/app/record'
@@ -193,6 +205,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/_authenticated/app/activity'
     | '/_authenticated/app/approvals'
+    | '/_authenticated/app/eagle-eye'
     | '/_authenticated/app/funds'
     | '/_authenticated/app/products'
     | '/_authenticated/app/record'
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppApprovalsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/eagle-eye': {
+      id: '/_authenticated/app/eagle-eye'
+      path: '/eagle-eye'
+      fullPath: '/app/eagle-eye'
+      preLoaderRoute: typeof AuthenticatedAppEagleEyeRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/funds': {
       id: '/_authenticated/app/funds'
       path: '/funds'
@@ -323,6 +343,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppActivityRoute: typeof AuthenticatedAppActivityRoute
   AuthenticatedAppApprovalsRoute: typeof AuthenticatedAppApprovalsRoute
+  AuthenticatedAppEagleEyeRoute: typeof AuthenticatedAppEagleEyeRoute
   AuthenticatedAppFundsRoute: typeof AuthenticatedAppFundsRoute
   AuthenticatedAppProductsRoute: typeof AuthenticatedAppProductsRoute
   AuthenticatedAppRecordRoute: typeof AuthenticatedAppRecordRoute
@@ -337,6 +358,7 @@ interface AuthenticatedAppRouteChildren {
 const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppActivityRoute: AuthenticatedAppActivityRoute,
   AuthenticatedAppApprovalsRoute: AuthenticatedAppApprovalsRoute,
+  AuthenticatedAppEagleEyeRoute: AuthenticatedAppEagleEyeRoute,
   AuthenticatedAppFundsRoute: AuthenticatedAppFundsRoute,
   AuthenticatedAppProductsRoute: AuthenticatedAppProductsRoute,
   AuthenticatedAppRecordRoute: AuthenticatedAppRecordRoute,
