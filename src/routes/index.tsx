@@ -58,7 +58,7 @@ import cattleImg from "@/assets/shop/cattle-wide.webp";
 import cookwareImg from "@/assets/shop/cookware-wide.webp";
 import hotpotImg from "@/assets/shop/hotpot-wide.webp";
 import maizeImg from "@/assets/shop/maize-wide.webp";
-import sparesImg from "@/assets/shop/spares-wide.webp";
+import bikeImg from "@/assets/shop/bike-wide.webp";
 import { HouseholdPage } from "@/components/store/HouseholdPage";
 import { SocialLinks } from "@/components/store/SocialLinks";
 import { PriceListPage } from "@/components/store/PriceListPage";
@@ -551,7 +551,8 @@ function Index() {
                   fetchPriority="low"
                 />
                 <img
-                  src={sparesImg}
+                  src={bikeImg}
+                  data-fit="white"
                   alt="Motorbike spare parts"
                   width={144}
                   height={144}
