@@ -53,7 +53,11 @@ function CenteredCard({ children }: { children: React.ReactNode }) {
 }
 
 function AppLayout() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Key the fade-in on the page that is actually on screen. The address changes the moment a
+  // tab is tapped, while the old page is still showing, which replayed the old page first.
+  const pageKey = useRouterState({
+    select: (s) => s.matches[s.matches.length - 1]?.pathname ?? "",
+  });
   const { data: me, isPending, isError, refetch } = useQuery(meQueryOptions);
   const handleSignOut = useSignOut();
   const queryClient = useQueryClient();
@@ -157,7 +161,7 @@ function AppLayout() {
             </div>
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
-            <div key={pathname} className="admin-view">
+            <div key={pageKey} className="admin-view">
               <Outlet />
             </div>
           </main>
