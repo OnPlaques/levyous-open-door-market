@@ -928,15 +928,20 @@
 .footer-inner {
   width: min(100% - var(--gutter) * 2, var(--page-width));
   margin-inline: auto;
-  padding-block: clamp(2rem, 4vw, 3rem) 1.75rem;
+  padding-block: clamp(1.4rem, 3vw, 2.25rem) 1rem;
   display: grid;
-  gap: 2rem;
+  /* Phones: the shop name and icons on top, then "Shop" and "Visit us" side by side. */
+  grid-template-columns: 1fr 1fr;
+  gap: 1.35rem 1.1rem;
+}
+.footer-brand {
+  grid-column: 1 / -1;
 }
 .footer-brand p {
-  margin: 1rem 0 1.1rem;
-  max-width: 22rem;
-  font-size: 0.9rem;
-  line-height: 1.6;
+  margin: 0.7rem 0 0.8rem;
+  max-width: 30rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 .site-footer .brand-lockup-copy strong {
   color: #fff;
@@ -945,7 +950,7 @@
   color: color-mix(in oklab, var(--cream) 60%, transparent);
 }
 .site-footer .brand-logo {
-  height: 2.6rem;
+  height: 2.3rem;
   padding: 0.3rem 0.45rem;
   border-radius: 0.8rem;
   background: var(--cream);
@@ -953,8 +958,10 @@
 .footer-col {
   display: grid;
   align-content: start;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  min-width: 0;
 }
 .footer-col h3 {
   margin: 0 0 0.3rem;
@@ -997,14 +1004,14 @@
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 0.6rem;
+  gap: 0.5rem;
 }
 .social-links a,
 .social-links span {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: 50%;
   background: rgba(255, 253, 251, 0.1);
   border: 1px solid rgba(255, 253, 251, 0.18);
@@ -1024,20 +1031,23 @@
   translate: 0 -2px;
 }
 .social-links svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1rem;
+  height: 1rem;
 }
 .footer-bottom {
   width: min(100% - var(--gutter) * 2, var(--page-width));
   margin: 0 auto;
-  padding: 1.1rem 0 1.5rem;
+  padding: 0.8rem 0 1.1rem;
   border-top: 1px solid rgba(255, 253, 251, 0.12);
   font-size: 0.8rem;
 }
 @media (min-width: 48rem) {
   .footer-inner {
     grid-template-columns: 1.4fr 1fr 1.2fr;
-    gap: 3rem;
+    gap: 2.25rem;
+  }
+  .footer-brand {
+    grid-column: auto;
   }
 }
 
@@ -1927,8 +1937,10 @@
   right: var(--gutter);
   z-index: 80;
   display: grid;
-  width: min(19rem, 100% - var(--gutter) * 2);
-  padding: 0.6rem 0.6rem 0.9rem;
+  width: min(15.5rem, 100% - var(--gutter) * 2);
+  max-height: calc(100svh - 5rem);
+  overflow-y: auto;
+  padding: 0.35rem 0.4rem 0.6rem;
   background: var(--cream);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -1938,16 +1950,17 @@
   display: none;
 }
 .site-menu-title {
-  margin: 0.5rem 0.6rem 0.2rem;
-  font: 700 0.7rem/1.2 var(--font-sans);
+  margin: 0.3rem 0.55rem 0;
+  font: 700 0.62rem/1.2 var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--orange-strong);
 }
 .site-menu a:not(.button) {
-  padding: 0.6rem;
-  border-radius: 0.6rem;
-  font-size: 0.95rem;
+  padding: 0.32rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.86rem;
+  line-height: 1.3;
   font-weight: 550;
   color: var(--ink);
   text-decoration: none;
@@ -1959,8 +1972,12 @@
   background: var(--blush);
   color: var(--purple);
 }
-.site-menu-call {
-  margin: 0.8rem 0.6rem 0;
+.site-menu .site-menu-call {
+  margin: 0.4rem 0.4rem 0;
+  align-self: start;
+  min-height: 2.3rem;
+  padding-block: 0.35rem;
+  font-size: 0.88rem;
 }
 
 /* Picture at the top of Household, Farm and Spare parts pages */
