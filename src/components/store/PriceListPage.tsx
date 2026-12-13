@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 
@@ -25,6 +25,14 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
   const items =
     section && section.visible ? section.items.filter((item) => item.available !== false) : [];
   const [query, setQuery] = useState("");
+  const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
+  const zoomRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = zoomRef.current;
+    if (!dialog) return;
+    if (zoom && !dialog.open) dialog.showModal();
+    if (!zoom && dialog.open) dialog.close();
+  }, [zoom]);
   const result = useMemo(() => searchWholesale(query, items), [query, items]);
   const groups = useMemo(() => groupWholesale(result.matches), [result.matches]);
 
@@ -86,15 +94,22 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
                       {group.items.map((item) => (
                         <li className="wp-item wp-item--browse" key={item.id}>
                           {item.image ? (
-                            <img
-                              className="wp-thumb"
-                              src={item.image}
-                              alt={item.name}
-                              width={56}
-                              height={56}
-                              loading="lazy"
-                              decoding="async"
-                            />
+                            <button
+                              type="button"
+                              className="wp-thumb-btn"
+                              aria-label={`See ${item.name} bigger`}
+                              onClick={() => setZoom({ src: item.image ?? "", name: item.name })}
+                            >
+                              <img
+                                className="wp-thumb"
+                                src={item.image}
+                                alt=""
+                                width={56}
+                                height={56}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            </button>
                           ) : null}
                           <span className="wp-item-main">
                             <span className="wp-name">{item.name}</span>
@@ -115,6 +130,19 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
           </div>
         </div>
       </div>
+      <dialog
+        ref={zoomRef}
+        className="photo-zoom"
+        aria-label={zoom?.name ?? "Product photo"}
+        onClose={() => setZoom(null)}
+        onClick={() => setZoom(null)}
+      >
+        {zoom ? <img src={zoom.src} alt={zoom.name} /> : null}
+        <p>{zoom?.name}</p>
+        <button type="button" className="photo-zoom-close" aria-label="Close">
+          <X aria-hidden="true" />
+        </button>
+      </dialog>
     </section>
   );
 }
