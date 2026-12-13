@@ -554,17 +554,12 @@ function Index() {
         <PriceListPage
           list="agri"
           copy={AGRI_PAGE}
-          images={[
-            { src: cattleImg, alt: "A cow and her calf" },
-            { src: maizeImg, alt: "Maize growing on the farm" },
-          ]}
           open={agriOpen}
           onClose={closePage}
         />
         <PriceListPage
           list="spares"
           copy={SPARES_PAGE}
-          images={[{ src: sparesImg, alt: "Motorbike spare parts", fit: "black" }]}
           open={sparesOpen}
           onClose={closePage}
         />
