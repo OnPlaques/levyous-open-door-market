@@ -2,12 +2,13 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MessageCircle, Search, X } from "lucide-react";
 
+import { ListSheet } from "@/components/store/ListSheet";
 import { WhatsAppLink } from "@/components/store/StoreActions";
 import { WHOLESALE_CATALOG, WHOLESALE_PAGE } from "@/config/store";
 import { publishedCatalogueQueryOptions } from "@/data/published-catalogue";
 import type { PublishedItem } from "@/lib/catalogue";
-import { getWhatsAppUrl } from "@/lib/contact";
-import { formatKsh, getSchoolOrderSummary, type SchoolOrderLine } from "@/lib/school-order";
+import { useSavedList } from "@/lib/saved-list";
+import { formatKsh, type SchoolOrderLine } from "@/lib/school-order";
 import {
   alternativesFor,
   buildWholesaleMessage,
@@ -31,7 +32,11 @@ export function WholesalePage({ open, onClose }: WholesalePageProps) {
   const isLive = items.length > 0;
 
   return (
-    <section className="events wholesale-page" data-open={open} aria-label={WHOLESALE_PAGE.bannerTitle}>
+    <section
+      className="events wholesale-page"
+      data-open={open}
+      aria-label={WHOLESALE_PAGE.bannerTitle}
+    >
       <div className="events-panel" id="wholesale-page-panel" inert={!open}>
         <div className="page-bar">
           <span className="page-bar-title">{WHOLESALE_PAGE.bannerTitle}</span>
@@ -101,7 +106,7 @@ function priceText(item: PublishedItem) {
 /** The owner's list: choose products, set how many, see the total, send it. */
 function LiveList({ items }: { items: readonly PublishedItem[] }) {
   const [query, setQuery] = useState("");
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const { quantities, setQuantity, clear } = useSavedList("wholesale");
 
   const result = useMemo(() => searchWholesale(query, items), [query, items]);
   const groups = useMemo(() => groupWholesale(result.matches), [result.matches]);
@@ -112,16 +117,6 @@ function LiveList({ items }: { items: readonly PublishedItem[] }) {
     const item = byId.get(id);
     if (!item || !isAvailable(item) || quantity <= 0) continue;
     lines.push({ key: id, name: item.name, detail: item.unit, unitPrice: item.price, quantity });
-  }
-  const summary = getSchoolOrderSummary(lines);
-
-  function setQuantity(id: string, quantity: number) {
-    setQuantities((current) => {
-      const next = { ...current };
-      if (!Number.isFinite(quantity) || quantity <= 0) delete next[id];
-      else next[id] = Math.min(Math.floor(quantity), 9999);
-      return next;
-    });
   }
 
   function renderStepper(item: PublishedItem) {
@@ -188,9 +183,6 @@ function LiveList({ items }: { items: readonly PublishedItem[] }) {
     );
   }
 
-  const totalLabel = summary.unpricedCount > 0 ? "Total so far" : "Total";
-  const countLabel = `${summary.itemCount} ${summary.itemCount === 1 ? "item" : "items"}`;
-
   return (
     <>
       <label className="wp-search">
@@ -236,12 +228,12 @@ function LiveList({ items }: { items: readonly PublishedItem[] }) {
                   ) : (
                     <span className="wp-sorry">Not available for now</span>
                   )}
-                  {!available ? (
-                    renderAlternatives(
-                      alternativesFor(item, items),
-                      `Sorry, ${item.name} is not available for now. We have these instead:`,
-                    )
-                  ) : null}
+                  {!available
+                    ? renderAlternatives(
+                        alternativesFor(item, items),
+                        `Sorry, ${item.name} is not available for now. We have these instead:`,
+                      )
+                    : null}
                 </li>
               );
             })}
@@ -251,85 +243,12 @@ function LiveList({ items }: { items: readonly PublishedItem[] }) {
 
       <p className="wp-note">{WHOLESALE_PAGE.note}</p>
 
-      <section className="wp-yourlist" id="wp-list" aria-label="Your list">
-        <h3>Your list</h3>
-        {lines.length === 0 ? (
-          <p className="wp-empty">Add products above and your total will show here.</p>
-        ) : (
-          <>
-            <ul className="wp-lines">
-              {lines.map((line) => (
-                <li key={line.key}>
-                  <span className="wp-line-name">
-                    {line.name}
-                    {line.detail ? <small> · {line.detail}</small> : null}
-                  </span>
-                  <span className="wp-line-sum">
-                    {line.quantity} ×{" "}
-                    {line.unitPrice === null ? "ask" : formatKsh(line.unitPrice)}
-                  </span>
-                  <span className="wp-line-total">
-                    {line.unitPrice === null ? "—" : formatKsh(line.unitPrice * line.quantity)}
-                  </span>
-                  <button
-                    type="button"
-                    className="wp-remove"
-                    aria-label={`Remove ${line.name} ${line.detail}`}
-                    onClick={() => setQuantity(line.key, 0)}
-                  >
-                    <X aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="wp-total">
-              <span>{totalLabel}</span>
-              <strong>{formatKsh(summary.total)}</strong>
-            </p>
-            {summary.unpricedCount > 0 ? (
-              <p className="wp-note wp-note--left">
-                Some items have no price yet. We will confirm them when you send the list.
-              </p>
-            ) : null}
-          </>
-        )}
-        <div className="wp-send">
-          {lines.length > 0 ? (
-            <a
-              className="button button--accent"
-              href={getWhatsAppUrl(
-                buildWholesaleMessage(WHOLESALE_PAGE.listIntro, lines, WHOLESALE_PAGE.listOutro),
-              )}
-              target="_blank"
-              rel="noopener"
-            >
-              <MessageCircle aria-hidden="true" />
-              Send list on WhatsApp
-            </a>
-          ) : (
-            <button type="button" className="button button--accent" disabled>
-              <MessageCircle aria-hidden="true" />
-              Send list on WhatsApp
-            </button>
-          )}
-        </div>
-      </section>
-
-      {lines.length > 0 ? (
-        <div className="wp-bar">
-          <span>
-            {countLabel} · {formatKsh(summary.total)}
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              document.getElementById("wp-list")?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-          >
-            View list
-          </button>
-        </div>
-      ) : null}
+      <ListSheet
+        lines={lines}
+        onQuantity={setQuantity}
+        onClear={clear}
+        message={buildWholesaleMessage(WHOLESALE_PAGE.listIntro, lines, WHOLESALE_PAGE.listOutro)}
+      />
     </>
   );
 }

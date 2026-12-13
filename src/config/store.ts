@@ -535,6 +535,8 @@ export const WHOLESALE_CATALOG = [
 // The products and prices are added by the owner in the admin area.
 // ============================================================================
 export const HOUSEHOLD_PAGE = {
+  key: "household",
+  listIntro: "Hello Levyous Food Store, I would like to order these home items:",
   bannerTitle: "Utensils and household items",
   linkLabel: "See pans and household items",
   eyebrow: "For homes and families",
@@ -552,6 +554,7 @@ export const HOUSEHOLD_PAGE = {
 // ============================================================================
 export const AGRI_PAGE = {
   key: "agri",
+  listIntro: "Hello Levyous Food Store, I would like to order these farm supplies:",
   bannerTitle: "Farm supplies",
   linkLabel: "See farm supplies",
   eyebrow: "For farmers",
@@ -566,6 +569,7 @@ export const AGRI_PAGE = {
 
 export const SPARES_PAGE = {
   key: "spares",
+  listIntro: "Hello Levyous Food Store, I would like to order these motorcycle spares:",
   bannerTitle: "Motorcycle spares",
   linkLabel: "See motorcycle spares",
   eyebrow: "For motorcycles",
