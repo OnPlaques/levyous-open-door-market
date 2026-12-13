@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { memo, useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -98,6 +98,16 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
     [catalogue.data],
   );
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["catalogue", section] });
+
+  // Rows only redraw when their own item changes: the handlers they call never change.
+  const latest = useRef({ toggleAvailable, savePrice, remove, setEditing });
+  latest.current = { toggleAvailable, savePrice, remove, setEditing };
+  const actions = useRef<RowActions>({
+    toggle: (item, value) => void latest.current.toggleAvailable(item, value),
+    price: (item, price) => void latest.current.savePrice(item, price),
+    remove: (item) => void latest.current.remove(item),
+    edit: (item) => latest.current.setEditing(item),
+  }).current;
 
   async function toggleAvailable(item: CatalogueItem, available: boolean) {
     patch((d) =>
@@ -259,56 +269,7 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
                   <h2 className="mb-2 font-display text-lg font-semibold">{group.type}</h2>
                   <ul className="divide-y rounded-xl border bg-card">
                     {group.items.map((item) => (
-                      <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt=""
-                            width={44}
-                            height={44}
-                            loading="lazy"
-                            className="size-11 shrink-0 rounded-md border bg-white object-contain"
-                          />
-                        ) : null}
-                        <div className="min-w-0 flex-1 basis-48">
-                          <p className="font-medium">
-                            {item.name}
-                            {item.unit ? (
-                              <span className="text-muted-foreground"> · {item.unit}</span>
-                            ) : null}
-                          </p>
-                          {item.status === "draft" ? (
-                            <p className="text-xs text-muted-foreground">Not live yet</p>
-                          ) : null}
-                        </div>
-                        <PriceCell item={item} onSave={(price) => void savePrice(item, price)} />
-                        <label className="flex items-center gap-2 text-sm">
-                          <Switch
-                            checked={item.available}
-                            aria-label={`${item.name} ${item.unit} is available`}
-                            onCheckedChange={(value) => void toggleAvailable(item, value)}
-                          />
-                          <span className="hidden sm:inline">
-                            {item.available ? "In stock" : "Out"}
-                          </span>
-                        </label>
-                        <Button
-                          variant="outline"
-                          className="h-11"
-                          aria-label={`Edit ${item.name}`}
-                          onClick={() => setEditing(item)}
-                        >
-                          <Pencil className="size-4" aria-label="Edit" />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="h-11"
-                          aria-label={`Remove ${item.name} ${item.unit}`}
-                          onClick={() => void remove(item)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </li>
+                      <ItemRow key={item.id} item={item} actions={actions} />
                     ))}
                   </ul>
                 </section>
@@ -333,6 +294,70 @@ export function CatalogueEditor({ section, texts }: { section: Section; texts: E
     </>
   );
 }
+
+type RowActions = {
+  toggle: (item: CatalogueItem, value: boolean) => void;
+  price: (item: CatalogueItem, price: number | null) => void;
+  remove: (item: CatalogueItem) => void;
+  edit: (item: CatalogueItem) => void;
+};
+
+const ItemRow = memo(function ItemRow({
+  item,
+  actions,
+}: {
+  item: CatalogueItem;
+  actions: RowActions;
+}) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">
+      {item.imageUrl ? (
+        <img
+          src={item.imageUrl}
+          alt=""
+          width={44}
+          height={44}
+          loading="lazy"
+          className="size-11 shrink-0 rounded-md border bg-white object-contain"
+        />
+      ) : null}
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="font-medium">
+          {item.name}
+          {item.unit ? <span className="text-muted-foreground"> · {item.unit}</span> : null}
+        </p>
+        {item.status === "draft" ? (
+          <p className="text-xs text-muted-foreground">Not live yet</p>
+        ) : null}
+      </div>
+      <PriceCell item={item} onSave={(price) => actions.price(item, price)} />
+      <label className="flex items-center gap-2 text-sm">
+        <Switch
+          checked={item.available}
+          aria-label={`${item.name} ${item.unit} is available`}
+          onCheckedChange={(value) => actions.toggle(item, value)}
+        />
+        <span className="hidden sm:inline">{item.available ? "In stock" : "Out"}</span>
+      </label>
+      <Button
+        variant="outline"
+        className="h-11"
+        aria-label={`Edit ${item.name}`}
+        onClick={() => actions.edit(item)}
+      >
+        <Pencil className="size-4" aria-label="Edit" />
+      </Button>
+      <Button
+        variant="outline"
+        className="h-11"
+        aria-label={`Remove ${item.name} ${item.unit}`}
+        onClick={() => actions.remove(item)}
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </li>
+  );
+});
 
 function ItemDialog({
   item,

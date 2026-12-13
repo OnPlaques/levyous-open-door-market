@@ -217,11 +217,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.button--small {
-  min-height: 2.3rem;
-  padding: 0 1rem;
-  font-size: 0.85rem;
-}
+
 .button--large {
   min-height: 2.9rem;
   padding: 0 1.5rem;
@@ -427,36 +423,7 @@
   justify-content: flex-start;
   gap: 0.6rem;
 }
-.hero-strip {
-  width: min(100% - var(--gutter) * 2, var(--page-width));
-  margin: 0.5rem auto 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.3rem 1.5rem;
-  padding: 0.7rem 1rem;
-  border-radius: var(--r-md);
-  background: rgba(34, 9, 60, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 0.88rem;
-}
-.hero-strip p {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.hero-strip p svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--peach);
-}
-.hero-strip small {
-  flex-basis: 100%;
-  text-align: center;
-  color: var(--peach);
-}
+
 .hero .status-dot {
   background: var(--orange);
 }
@@ -512,18 +479,6 @@
   }
   .hero-actions {
     justify-content: flex-start;
-  }
-  .hero-strip {
-    position: absolute;
-    left: max(var(--gutter), calc((100% - var(--page-width)) / 2));
-    right: max(var(--gutter), calc((100% - var(--page-width)) / 2));
-    bottom: 1.5rem;
-    width: auto;
-    margin: 0;
-    justify-content: space-between;
-  }
-  .hero-strip small {
-    flex-basis: auto;
   }
 }
 
@@ -670,9 +625,7 @@
 .buy-item--wholesale .buy-body > p:not(.eyebrow) {
   color: color-mix(in oklab, var(--cream) 82%, transparent);
 }
-.buy-item--wholesale .buy-body .buy-list {
-  color: #fff;
-}
+
 .buy-item--wholesale .text-link {
   color: var(--peach);
 }
@@ -688,10 +641,7 @@
   line-height: 1.6;
   color: var(--muted-text);
 }
-.buy-body .buy-list {
-  font-size: 0.85rem;
-  color: var(--ink);
-}
+
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -1978,24 +1928,6 @@
   min-height: 2.3rem;
   padding-block: 0.35rem;
   font-size: 0.88rem;
-}
-
-/* Picture at the top of Household, Farm and Spare parts pages */
-.wp-banner {
-  display: flex;
-  gap: 2px;
-  height: clamp(8rem, 26vw, 13rem);
-  margin-bottom: 1.25rem;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  background: var(--mist);
-}
-.wp-banner img {
-  flex: 1 1 0;
-  min-width: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* Pictures on a plain white or black background show whole, not cropped. */

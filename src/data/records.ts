@@ -2,6 +2,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { localAuth } from "./session";
 import type { Account, Balances } from "@/lib/daily-record";
 import { nairobiToday } from "@/lib/dates";
 import { prepareReceipt, receiptProblem } from "@/lib/receipt";
@@ -256,7 +257,7 @@ export async function addPurchase(
   input: Omit<Purchase, "id" | "receiptPath">,
   receipt: File | null = null,
 ): Promise<AddPurchaseResult> {
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   const { data, error } = await supabase
     .from("stock_purchases")
     .insert({
@@ -318,7 +319,7 @@ export async function addTransfer(
   recordId: string,
   input: Omit<Transfer, "id">,
 ): Promise<string | null> {
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   const { error } = await supabase.from("transfers").insert({
     daily_record_id: recordId,
     from_account: input.from,
@@ -358,50 +359,3 @@ export async function unlockRecord(recordId: string): Promise<string | null> {
   const { error } = await supabase.rpc("unlock_daily_record", { _record_id: recordId });
   return error ? problem(error.message, "We could not unlock the day. Please try again.") : null;
 }
-
-export type Change = { id: string; at: string; by: string; what: string };
-
-const CHANGE_LABEL: Record<string, string> = {
-  "record.submitted": "Submitted the day",
-  "record.unlocked": "Unlocked the day",
-  "record.closing_changed": "Changed the closing balances",
-  "stock_purchases.insert": "Added a purchase",
-  "stock_purchases.update": "Changed a purchase",
-  "stock_purchases.delete": "Removed a purchase",
-  "transfers.insert": "Added a transfer",
-  "transfers.update": "Changed a transfer",
-  "transfers.delete": "Removed a transfer",
-};
-
-/** Owner only: who did what to this day. */
-export async function fetchRecordChanges(recordId: string): Promise<Change[]> {
-  const { data, error } = await supabase
-    .from("audit_log")
-    .select("id, actor_id, action, created_at")
-    .eq("details->>record_id", recordId)
-    .order("created_at", { ascending: false })
-    .limit(50);
-  if (error) throw new Error(error.message);
-  const rows = data ?? [];
-  const ids = [...new Set(rows.map((r) => r.actor_id).filter((id): id is string => !!id))];
-  const people = new Map<string, string>();
-  if (ids.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", ids);
-    for (const p of profiles ?? []) people.set(p.id, p.full_name);
-  }
-  return rows.map((r) => ({
-    id: r.id,
-    at: r.created_at,
-    by: (r.actor_id && people.get(r.actor_id)) || "Someone",
-    what: CHANGE_LABEL[r.action] ?? r.action,
-  }));
-}
-
-export const recordChangesQueryOptions = (recordId: string) =>
-  queryOptions({
-    queryKey: ["records", "changes", recordId],
-    queryFn: () => fetchRecordChanges(recordId),
-  });

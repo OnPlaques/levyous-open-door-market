@@ -72,16 +72,3 @@ export function toSchoolGroups(items: readonly PublishedItem[]): SchoolGroup[] {
   }
   return [...groups.values()];
 }
-
-export type PriceGroup = { name: string; items: PublishedItem[] };
-
-export function toPriceGroups(items: readonly PublishedItem[]): PriceGroup[] {
-  const groups = new Map<string, PriceGroup>();
-  for (const row of items) {
-    const category = row.category.trim() || OTHER;
-    const group = groups.get(category) ?? { name: category, items: [] };
-    groups.set(category, group);
-    group.items.push(row);
-  }
-  return [...groups.values()];
-}

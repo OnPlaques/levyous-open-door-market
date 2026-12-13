@@ -16,8 +16,8 @@ export type Me = {
 
 /** The signed-in person, or null when the account is missing or turned off. */
 export async function fetchMe(): Promise<Me | null> {
-  const { data: auth } = await supabase.auth.getUser();
-  const user = auth.user;
+  const { data: auth } = await supabase.auth.getSession();
+  const user = auth.session?.user;
   if (!user) return null;
 
   const [profileRes, rolesRes] = await Promise.all([
@@ -69,9 +69,13 @@ export function useMe(): Me {
   return data;
 }
 
+/**
+ * Reads the saved sign-in on this device (no network trip), so moving between tabs is instant.
+ * The database still checks every request, so this only decides which screen to show.
+ */
 export async function hasSession(): Promise<boolean> {
-  const { data } = await supabase.auth.getUser();
-  return Boolean(data.user);
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session);
 }
 
 /** Returns a plain-English problem, or null when sign-in worked. */
@@ -126,4 +130,10 @@ export function onIdentityChange(callback: (signedOut: boolean) => void): () => 
     callback(event === "SIGNED_OUT");
   });
   return () => data.subscription.unsubscribe();
+}
+
+/** Who is signed in on this device, without a network trip. Shape matches getUser(). */
+export async function localAuth(): Promise<{ user: { id: string } | null }> {
+  const { data } = await supabase.auth.getSession();
+  return { user: data.session?.user ?? null };
 }

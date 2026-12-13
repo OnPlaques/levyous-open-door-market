@@ -138,58 +138,6 @@ export async function publishCatalogue(section: Section): Promise<string | null>
   return error ? "We could not publish. Check your connection and try again." : null;
 }
 
-export type PublishEntry = {
-  id: string;
-  at: string;
-  by: string;
-  items: number;
-  added: string[];
-  removed: string[];
-  changed: string[];
-};
-
-const names = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
-
-export async function fetchPublishHistory(section: Section): Promise<PublishEntry[]> {
-  const { data, error } = await supabase
-    .from("audit_log")
-    .select("id, actor_id, details, created_at")
-    .eq("action", "catalogue.published")
-    .eq("details->>section", section)
-    .order("created_at", { ascending: false })
-    .limit(5);
-  if (error) throw new Error(error.message);
-  const rows = data ?? [];
-  const actorIds = [...new Set(rows.map((r) => r.actor_id).filter((id): id is string => !!id))];
-  const people = new Map<string, string>();
-  if (actorIds.length > 0) {
-    const { data: profiles } = await supabase
-      .from("profiles")
-      .select("id, full_name")
-      .in("id", actorIds);
-    for (const p of profiles ?? []) people.set(p.id, p.full_name);
-  }
-  return rows.map((r) => {
-    const details = (r.details ?? {}) as Record<string, unknown>;
-    return {
-      id: r.id,
-      at: r.created_at,
-      by: (r.actor_id && people.get(r.actor_id)) || "Owner",
-      items: typeof details["items"] === "number" ? details["items"] : 0,
-      added: names(details["added"]),
-      removed: names(details["removed"]),
-      changed: names(details["changed"]),
-    };
-  });
-}
-
-export const publishHistoryQueryOptions = (section: Section) =>
-  queryOptions({
-    queryKey: ["catalogue", section, "history"],
-    queryFn: () => fetchPublishHistory(section),
-  });
-
 /** Resizes the photo to a uniform square and stores it. Returns its public link, or a problem. */
 export async function uploadProductPhoto(
   file: File,
