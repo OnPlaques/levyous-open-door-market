@@ -45,6 +45,7 @@ import avif480 from "@/assets/hero/shop-480.avif";
 import flourImg from "@/assets/shop/flour-wide.webp";
 import riceImg from "@/assets/shop/rice-wide.webp";
 import diapersImg from "@/assets/shop/diapers-wide.webp";
+import bikeImg from "@/assets/shop/bike-wide.webp";
 import hotpotsImg from "@/assets/shop/hotpots-wide.webp";
 import avif800 from "@/assets/hero/shop-800.avif";
 import avif1200 from "@/assets/hero/shop-1200.avif";
@@ -541,6 +542,15 @@ function Index() {
             </article>
             <article className="buy-item" id="parts" aria-labelledby="parts-title">
               <div className="buy-media">
+                <img
+                  src={bikeImg}
+                  data-fit="white"
+                  alt="A motorbike wheel with spare parts"
+                  width={166}
+                  height={166}
+                  decoding="async"
+                  fetchPriority="low"
+                />
                 <img
                   src={sparesImg}
                   alt="Motorbike spare parts"
