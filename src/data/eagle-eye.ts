@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { fetchRecords } from "@/data/records";
+import { localAuth } from "@/data/session";
 import { supabase } from "@/integrations/supabase/client";
 import { addDays, nairobiToday } from "@/lib/dates";
 import {
@@ -67,7 +68,7 @@ export async function reviewFlag(key: string, verdict: Verdict | null): Promise<
     const { error } = await db.from("eagle_eye_reviews").delete().eq("flag_key", key);
     return error ? problem : null;
   }
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   const { error } = await db.from("eagle_eye_reviews").upsert(
     {
       flag_key: key,
