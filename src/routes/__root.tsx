@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -15,7 +16,6 @@ import displayFont from "@fontsource-variable/bricolage-grotesque/files/bricolag
 import bodyFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { onIdentityChange } from "@/data/session";
 
 function NotFoundComponent() {
   return (
@@ -155,15 +155,28 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 
-  // One listener for the whole app: refresh screens when someone signs in or out.
-  useEffect(
-    () =>
-      onIdentityChange((signedOut) => {
+  // Sign-in and sign-out listener, only where staff are. Shoppers on the public page never
+  // download the sign-in code, which keeps the website light on slow networks.
+  const staffArea = useRouterState({
+    select: (s) =>
+      s.location.pathname.startsWith("/app") || s.location.pathname.startsWith("/auth"),
+  });
+  useEffect(() => {
+    if (!staffArea) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void import("@/data/session").then(({ onIdentityChange }) => {
+      if (cancelled) return;
+      stop = onIdentityChange((signedOut) => {
         void router.invalidate();
         if (!signedOut) void queryClient.invalidateQueries();
-      }),
-    [router, queryClient],
-  );
+      });
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [staffArea, router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

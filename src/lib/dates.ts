@@ -14,11 +14,6 @@ const DAY_LABEL = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   year: "numeric",
 });
-const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  month: "long",
-  year: "numeric",
-});
 const DATE_TIME = new Intl.DateTimeFormat("en-GB", {
   timeZone: NAIROBI,
   day: "numeric",
@@ -43,21 +38,10 @@ export function addDays(day: string, count: number): string {
   return toKey(date);
 }
 
-/** Every day from `from` to `to`, both included. */
-export function listDays(from: string, to: string): string[] {
-  const days: string[] = [];
-  for (let day = from; day <= to && days.length < 800; day = addDays(day, 1)) days.push(day);
-  return days;
-}
-
 /** The Monday of the week the day falls in. */
 export function weekStart(day: string): string {
   const weekday = toUtc(day).getUTCDay();
   return addDays(day, weekday === 0 ? -6 : 1 - weekday);
-}
-
-export function monthStart(day: string): string {
-  return `${day.slice(0, 7)}-01`;
 }
 
 export function isDay(value: string): boolean {
@@ -67,11 +51,6 @@ export function isDay(value: string): boolean {
 /** "Thu, 3 Dec 2026" */
 export function formatDay(day: string): string {
   return DAY_LABEL.format(toUtc(day));
-}
-
-/** "December 2026" */
-export function formatMonth(day: string): string {
-  return MONTH_LABEL.format(toUtc(day));
 }
 
 /** A moment shown in Nairobi time, e.g. "3 Dec 2026, 9:16 am". */

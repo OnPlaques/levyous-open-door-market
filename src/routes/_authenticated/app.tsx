@@ -1,4 +1,10 @@
-import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Outlet,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -63,20 +69,41 @@ function AppLayout() {
   const queryClient = useQueryClient();
   const isOwner = me?.role === "admin" && !me.mustChangePassword;
 
-  // Once the owner is in, quietly load the other pages so each tab opens at once.
+  // Once the owner is in, quietly get the other tabs ready, one at a time so a slow connection
+  // is never swamped. Screens open at once because their pieces are already here.
+  const router = useRouter();
   useEffect(() => {
     if (!isOwner) return;
-    const timer = window.setTimeout(() => {
-      for (const section of ["wholesale", "household", "school", "agri", "spares"] as const) {
-        void queryClient.prefetchQuery(catalogueQueryOptions(section));
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    let stopped = false;
+    const steps: (() => Promise<unknown>)[] = [
+      () => queryClient.prefetchQuery(catalogueQueryOptions("household")),
+      () => router.preloadRoute({ to: "/app/products" }),
+      () => queryClient.prefetchQuery(approvalsQueryOptions),
+      () => queryClient.prefetchQuery(shopsQueryOptions),
+      () => router.preloadRoute({ to: "/app/records" }),
+      () => queryClient.prefetchQuery(workersQueryOptions),
+      () => queryClient.prefetchQuery(activityQueryOptions),
+      ...(["wholesale", "school", "agri", "spares"] as const).map(
+        (section) => () => queryClient.prefetchQuery(catalogueQueryOptions(section)),
+      ),
+    ];
+    async function run() {
+      for (const step of steps) {
+        if (stopped) return;
+        await step().catch(() => undefined);
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
       }
-      void queryClient.prefetchQuery(shopsQueryOptions);
-      void queryClient.prefetchQuery(workersQueryOptions);
-      void queryClient.prefetchQuery(activityQueryOptions);
-      void queryClient.prefetchQuery(approvalsQueryOptions);
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [isOwner, queryClient]);
+    }
+    const timer = window.setTimeout(() => {
+      if (!connection?.saveData) void run();
+    }, 1200);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [isOwner, queryClient, router]);
 
   if (isPending) {
     // Same outline as the real screen, so nothing jumps when the data arrives.

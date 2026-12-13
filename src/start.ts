@@ -1,7 +1,25 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
+
+// Same job as integrations/supabase/auth-attacher.ts (add the staff sign-in token to server
+// calls), but the sign-in code is only downloaded for someone who is actually signed in.
+// Shoppers on the public website never download it, which keeps the page fast on 3G.
+const attachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  let signedIn = false;
+  try {
+    signedIn = Object.keys(localStorage).some(
+      (k) => k.startsWith("sb-") && k.endsWith("-auth-token"),
+    );
+  } catch {
+    // Storage can be blocked; treat as signed out.
+  }
+  if (!signedIn) return next();
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return next({ headers: token ? { Authorization: `Bearer ${token}` } : {} });
+});
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {

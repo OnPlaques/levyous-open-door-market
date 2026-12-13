@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { localAuth } from "./session";
 
 export type Shop = {
   id: string;
@@ -51,7 +52,7 @@ export async function updateShop(id: string, input: ShopInput): Promise<string |
     .eq("id", id);
   if (error) return "We could not save the shop. Please try again.";
 
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   if (auth.user) {
     await supabase.from("audit_log").insert({
       actor_id: auth.user.id,
@@ -80,7 +81,7 @@ export async function createShop(input: ShopInput, sortOrder: number): Promise<s
     .single();
   if (error) return "We could not add the shop. Please try again.";
 
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   if (auth.user) {
     await supabase.from("audit_log").insert({
       actor_id: auth.user.id,
@@ -93,7 +94,7 @@ export async function createShop(input: ShopInput, sortOrder: number): Promise<s
 
 /** Admin only. Deleting a shop also deletes its daily records; its workers become unassigned. */
 export async function deleteShop(shop: Pick<Shop, "id" | "name">): Promise<string | null> {
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   if (auth.user) {
     await supabase.from("audit_log").insert({
       actor_id: auth.user.id,

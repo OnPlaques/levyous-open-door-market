@@ -3,6 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
+import { localAuth } from "./session";
 import type { Account } from "@/lib/daily-record";
 
 // These tables are newer than the generated database types, so they are read without them.
@@ -90,7 +91,7 @@ export async function sendUnlockNote(shopId: string, note: string): Promise<stri
   if (countWords(note) < MIN_NOTE_WORDS) {
     return `Write at least ${MIN_NOTE_WORDS} words. You have ${countWords(note)}.`;
   }
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   if (!auth.user) return "Please sign in again.";
   const { error } = await db
     .from("unlock_requests")
@@ -161,7 +162,7 @@ export async function addOwnerSend(
   record: { id: string; shopId: string },
   input: { amount: number; source: Account; method: string; note: string },
 ): Promise<string | null> {
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = await localAuth();
   const { error } = await db.from("owner_transfers").insert({
     daily_record_id: record.id,
     shop_id: record.shopId,
