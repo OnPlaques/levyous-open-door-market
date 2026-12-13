@@ -69,3 +69,26 @@ describe("daily record sums", () => {
     expect(dayFlags(summary, 3000)).toEqual([]);
   });
 });
+
+describe("closing lower than the day before", () => {
+  const opening = { cash: 1000, float: 500, till: 500 };
+  it("flags it when no stock was bought and no money was sent", () => {
+    const summary = summariseDay({
+      opening,
+      closing: { cash: 800, float: 500, till: 500 },
+      purchases: [],
+      transfers: [],
+    });
+    expect(dayFlags(summary).join(" ")).toContain("no stock was bought");
+  });
+  it("accepts it when money was sent to the owner", () => {
+    const summary = summariseDay({
+      opening,
+      closing: { cash: 800, float: 500, till: 500 },
+      purchases: [],
+      transfers: [],
+      ownerSends: [{ amount: 200, paidFrom: "cash" }],
+    });
+    expect(dayFlags(summary)).toEqual([]);
+  });
+});

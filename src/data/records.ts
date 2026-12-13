@@ -16,6 +16,16 @@ export type Purchase = {
   receiptPath: string | null;
 };
 
+export type OwnerSend = {
+  id: string;
+  amount: number;
+  source: Account;
+  method: string;
+  note: string;
+  status: "pending" | "confirmed" | "rejected";
+  adminNote: string;
+};
+
 export type Transfer = { id: string; from: Account; to: Account; amount: number };
 
 export type DailyRecord = {
@@ -30,10 +40,12 @@ export type DailyRecord = {
   unlockedAt: string | null;
   purchases: Purchase[];
   transfers: Transfer[];
+  /** Money the worker sent to the owner, which the owner confirms. */
+  ownerSends: OwnerSend[];
 };
 
 const SELECT =
-  "id, shop_id, record_date, status, opening_cash, opening_float, opening_till, closing_cash, closing_float, closing_till, submitted_at, unlocked_at, stock_purchases(id, supplier, description, amount, paid_from, receipt_path, created_at), transfers(id, from_account, to_account, amount, created_at)";
+  "id, shop_id, record_date, status, opening_cash, opening_float, opening_till, closing_cash, closing_float, closing_till, submitted_at, unlocked_at, stock_purchases(id, supplier, description, amount, paid_from, receipt_path, created_at), transfers(id, from_account, to_account, amount, created_at), owner_transfers(id, amount, source, method, note, status, admin_note, created_at)";
 
 const account = (value: string): Account =>
   value === "float" ? "float" : value === "till" ? "till" : "cash";
@@ -65,6 +77,16 @@ type Row = {
     from_account: string;
     to_account: string;
     amount: number;
+    created_at: string;
+  }[];
+  owner_transfers: {
+    id: string;
+    amount: number;
+    source: string;
+    method: string;
+    note: string;
+    status: string;
+    admin_note: string;
     created_at: string;
   }[];
 };
@@ -105,6 +127,16 @@ function toRecord(r: Row): DailyRecord {
       from: account(t.from_account),
       to: account(t.to_account),
       amount: Number(t.amount),
+    })),
+    ownerSends: [...(r.owner_transfers ?? [])].sort(byTime).map((s) => ({
+      id: s.id,
+      amount: Number(s.amount),
+      source: account(s.source),
+      method: s.method,
+      note: s.note,
+      status:
+        s.status === "confirmed" ? "confirmed" : s.status === "rejected" ? "rejected" : "pending",
+      adminNote: s.admin_note,
     })),
   };
 }
@@ -261,7 +293,8 @@ export async function attachReceipt(
   const upload = await supabase.storage
     .from("receipts")
     .upload(path, prepared.body, { contentType: prepared.contentType, upsert: false });
-  if (upload.error) return "The receipt could not be uploaded. Check your connection and try again.";
+  if (upload.error)
+    return "The receipt could not be uploaded. Check your connection and try again.";
   const { data, error } = await supabase
     .from("stock_purchases")
     .update({ receipt_path: path })
@@ -353,7 +386,10 @@ export async function fetchRecordChanges(recordId: string): Promise<Change[]> {
   const ids = [...new Set(rows.map((r) => r.actor_id).filter((id): id is string => !!id))];
   const people = new Map<string, string>();
   if (ids.length > 0) {
-    const { data: profiles } = await supabase.from("profiles").select("id, full_name").in("id", ids);
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name")
+      .in("id", ids);
     for (const p of profiles ?? []) people.set(p.id, p.full_name);
   }
   return rows.map((r) => ({

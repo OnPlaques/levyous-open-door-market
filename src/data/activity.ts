@@ -1,14 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { dayFlags, summariseDay } from "@/lib/daily-record";
 import { formatKsh } from "@/lib/money";
+import { fetchRecords } from "@/data/records";
 
 export type ActivityItem = {
   id: string;
   at: string;
   who: string;
   text: string;
-  tone: "record" | "price" | "team" | "other";
+  tone: "record" | "price" | "team" | "flag" | "other";
 };
 
 type Details = Record<string, unknown>;
@@ -77,6 +79,40 @@ function describe(
         tone: "price",
       };
     }
+    case "shop.created":
+      return {
+        text: `added a new shop${str(d["name"]) ? `, ${str(d["name"])}` : ""}.`,
+        tone: "team",
+      };
+    case "shop.deleted":
+      return {
+        text: `deleted a shop${str(d["name"]) ? `, ${str(d["name"])}` : ""}.`,
+        tone: "team",
+      };
+    case "unlock.requested":
+      return {
+        text: `sent a note asking to open a blocked workspace${where ? ` (${where})` : ""}.`,
+        tone: "flag",
+      };
+    case "unlock.approved":
+      return { text: `opened a blocked workspace${where ? ` (${where})` : ""}.`, tone: "team" };
+    case "unlock.rejected":
+      return { text: `kept a workspace blocked${where ? ` (${where})` : ""}.`, tone: "team" };
+    case "funds.sent":
+      return {
+        text: `sent ${formatKsh(num(d["amount"]))} to the owner${where ? ` from ${where}` : ""}.`,
+        tone: "record",
+      };
+    case "funds.confirmed":
+      return {
+        text: `confirmed receiving ${formatKsh(num(d["amount"]))}${where ? ` from ${where}` : ""}.`,
+        tone: "record",
+      };
+    case "funds.rejected":
+      return {
+        text: `said ${formatKsh(num(d["amount"]))}${where ? ` from ${where}` : ""} was not received.`,
+        tone: "flag",
+      };
     case "shop.updated":
       return { text: "updated shop details.", tone: "team" };
     case "worker.created":
@@ -149,6 +185,35 @@ export async function fetchActivity(): Promise<ActivityItem[]> {
       shop,
     );
     items.push({ id: `r-${r.id}`, at: r.created_at, who: who(r.created_by), text, tone });
+  }
+  // Days that closed with something odd, such as lower figures with no stock bought or money sent.
+  try {
+    const to = new Date().toISOString().slice(0, 10);
+    const from = new Date(Date.now() - 14 * 86400e3).toISOString().slice(0, 10);
+    const recent = await fetchRecords({ shopId: null, from, to });
+    for (const r of recent) {
+      if (r.status !== "submitted" || !r.submittedAt) continue;
+      const summary = summariseDay({
+        opening: r.opening,
+        closing: r.closing,
+        purchases: r.purchases,
+        transfers: r.transfers,
+        ownerSends: r.ownerSends
+          .filter((s) => s.status !== "rejected")
+          .map((s) => ({ amount: s.amount, paidFrom: s.source })),
+      });
+      for (const flag of dayFlags(summary)) {
+        items.push({
+          id: `f-${r.id}-${flag.slice(0, 12)}`,
+          at: r.submittedAt,
+          who: shop(r.shopId) || "A shop",
+          text: `(${niceDate(r.date)}): ${flag}`,
+          tone: "flag",
+        });
+      }
+    }
+  } catch {
+    // The rest of the activity still shows if the records cannot be read.
   }
   return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 250);
 }
