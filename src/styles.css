@@ -399,7 +399,7 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  padding-block: 3rem 0;
+  padding-block: 3rem 2.5rem;
 }
 .hero h1 {
   margin: 0;
@@ -2011,51 +2011,24 @@ img[data-fit="black"] {
     letter-spacing: inherit;
   }
 }
-@media (min-width: 40rem) and (max-width: 61.99rem) {
-  .hero {
-    min-height: 40rem;
-  }
-  .hero-inner {
-    padding-block: 9rem 0;
-  }
-}
 
-/* Phones and tablets: show the whole shop photo, just smaller, with the words under it. */
+/* Phones and tablets: the words sit on top of the photo, with the whole shopfront still in view. */
 @media (max-width: 61.99rem) {
   .hero {
-    min-height: 0;
-    align-content: start;
-  }
-  .hero-photo {
-    position: relative;
-    inset: auto;
-    z-index: 0;
-  }
-  .hero-photo::after {
-    background: linear-gradient(180deg, rgba(34, 9, 60, 0) 60%, var(--ink) 100%);
-  }
-  .hero-photo img {
-    height: auto;
-    aspect-ratio: 1672 / 941;
-    object-position: center;
+    min-height: 17.5rem;
+    align-content: end;
   }
   .hero-inner {
-    padding-block: 0.25rem 0;
+    padding-block: 3.5rem 1.1rem;
   }
-  .hero .eyebrow--pill {
-    margin-bottom: 0.9rem;
+  .hero .eyebrow--pill,
+  .hero-description {
+    display: none;
   }
   .hero h1 {
-    font-size: clamp(1.9rem, 8.4vw, 3rem);
-  }
-  .hero-description {
-    margin-top: 0.8rem;
-    font-size: 0.95rem;
+    font-size: clamp(1.7rem, 7.6vw, 2.6rem);
   }
   .hero-actions {
-    margin-top: 1.1rem;
-  }
-  .hero-strip {
-    margin: 1.1rem auto 1.5rem;
+    margin-top: 0.9rem;
   }
 }
