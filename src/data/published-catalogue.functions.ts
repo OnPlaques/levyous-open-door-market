@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
 import type { PublishedItem } from "@/lib/catalogue";
+import { fixText } from "@/lib/text";
 
 export type PublishedSection = { visible: boolean; items: PublishedItem[] };
 export type PublishedCatalogue = {
@@ -23,7 +24,7 @@ function readItems(value: unknown): PublishedItem[] {
   for (const entry of value) {
     if (typeof entry !== "object" || entry === null) continue;
     const row = entry as Record<string, unknown>;
-    const text = (key: string) => (typeof row[key] === "string" ? (row[key] as string) : "");
+    const text = (key: string) => (typeof row[key] === "string" ? fixText(row[key] as string) : "");
     const name = text("name");
     if (!name) continue;
     const price = row["price"];

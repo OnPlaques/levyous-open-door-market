@@ -497,7 +497,7 @@
       linear-gradient(0deg, rgba(34, 9, 60, 0.5), rgba(34, 9, 60, 0) 30%);
   }
   .hero-photo img {
-    object-position: 60% 40%;
+    object-position: 60% 6%;
   }
   .hero-inner {
     align-items: flex-start;
@@ -740,6 +740,9 @@
 }
 .buy-media img[data-fit="white"] {
   flex-grow: 1.5;
+}
+#parts .buy-media img[data-fit="white"] {
+  flex-grow: 1;
 }
 .buy-media img[alt^="A set of four"] {
   flex-grow: 1.3;
