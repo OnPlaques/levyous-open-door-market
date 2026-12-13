@@ -36,6 +36,7 @@ function readItems(value: unknown): PublishedItem[] {
       price: typeof price === "number" && price >= 0 ? price : null,
       description: text("description"),
       choices: text("choices"),
+      image: /^https:\/\//.test(text("image")) ? text("image") : "",
       available: row["available"] !== false,
     });
   }

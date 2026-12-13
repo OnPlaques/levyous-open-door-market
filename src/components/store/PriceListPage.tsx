@@ -19,12 +19,7 @@ type PriceListPageProps = {
 
 // Opens as its own full page, like the Wholesale, School and Events pages.
 // The items and prices are added by the owner in the admin area.
-export function PriceListPage({
-  list,
-  copy: HOUSEHOLD_PAGE,
-  open,
-  onClose,
-}: PriceListPageProps) {
+export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: PriceListPageProps) {
   const published = useQuery(publishedCatalogueQueryOptions);
   const section = published.data?.[list];
   const items =
@@ -90,6 +85,17 @@ export function PriceListPage({
                     <ul className="wp-items">
                       {group.items.map((item) => (
                         <li className="wp-item wp-item--browse" key={item.id}>
+                          {item.image ? (
+                            <img
+                              className="wp-thumb"
+                              src={item.image}
+                              alt={item.name}
+                              width={56}
+                              height={56}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : null}
                           <span className="wp-item-main">
                             <span className="wp-name">{item.name}</span>
                             {item.unit ? <span className="wp-unit">{item.unit}</span> : null}
