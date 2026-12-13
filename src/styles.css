@@ -2050,49 +2050,33 @@ img[data-fit="black"] {
 }
 .photo-zoom {
   margin: auto;
-  padding: 0.75rem;
+  padding: 0;
   border: 0;
-  border-radius: var(--r-md);
   background: #fff;
-  width: min(92vw, 34rem);
-  max-height: 92svh;
-  text-align: center;
-  color: var(--ink);
-  font-weight: 700;
+  border-radius: var(--r-md);
+  width: min(88vw, 30rem, 78svh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  box-shadow: 0 18px 60px rgb(48 32 68 / 0.35);
 }
 .photo-zoom::backdrop {
-  background: rgb(48 32 68 / 0.72);
+  background: rgb(48 32 68 / 0.55);
 }
 .photo-zoom img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 75svh;
+  height: 100%;
   object-fit: contain;
-  border-radius: var(--r-sm);
-}
-.photo-zoom p {
-  margin: 0.5rem 0 0.1rem;
-}
-.photo-zoom-close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(48 32 68 / 0.75);
-  color: #fff;
-}
-.photo-zoom-close svg {
-  width: 1.2rem;
-  height: 1.2rem;
+  background: #fff;
 }
 @media (prefers-reduced-motion: no-preference) {
   .photo-zoom[open] {
-    animation: admin-view-in 0.18s ease-out both;
+    animation: photo-zoom-in 0.16s ease-out both;
+  }
+}
+@keyframes photo-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
   }
 }
