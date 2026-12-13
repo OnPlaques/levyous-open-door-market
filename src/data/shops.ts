@@ -61,3 +61,48 @@ export async function updateShop(id: string, input: ShopInput): Promise<string |
   }
   return null;
 }
+
+/** Admin only (enforced by the database). Returns a problem, or null when added. */
+export async function createShop(input: ShopInput, sortOrder: number): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("shops")
+    .insert({
+      name: input.name,
+      kind: "branch",
+      location: input.location,
+      phone: input.phone,
+      opening_cash: input.openingCash,
+      opening_float: input.openingFloat,
+      opening_till: input.openingTill,
+      sort_order: sortOrder,
+    })
+    .select("id")
+    .single();
+  if (error) return "We could not add the shop. Please try again.";
+
+  const { data: auth } = await supabase.auth.getUser();
+  if (auth.user) {
+    await supabase.from("audit_log").insert({
+      actor_id: auth.user.id,
+      action: "shop.created",
+      details: { shop_id: data.id, name: input.name },
+    });
+  }
+  return null;
+}
+
+/** Admin only. Deleting a shop also deletes its daily records; its workers become unassigned. */
+export async function deleteShop(shop: Pick<Shop, "id" | "name">): Promise<string | null> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (auth.user) {
+    await supabase.from("audit_log").insert({
+      actor_id: auth.user.id,
+      action: "shop.deleted",
+      details: { shop_id: shop.id, name: shop.name },
+    });
+  }
+  const { data, error } = await supabase.from("shops").delete().eq("id", shop.id).select("id");
+  if (error || !data || data.length === 0)
+    return "We could not delete the shop. The main shop cannot be deleted.";
+  return null;
+}

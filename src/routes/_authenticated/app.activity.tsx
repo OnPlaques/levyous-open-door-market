@@ -20,12 +20,14 @@ const FILTERS: { key: "all" | ActivityItem["tone"]; label: string }[] = [
   { key: "record", label: "Daily records" },
   { key: "price", label: "Prices" },
   { key: "team", label: "Shops and workers" },
+  { key: "flag", label: "Needs a look" },
 ];
 
 const DOT: Record<ActivityItem["tone"], string> = {
   record: "bg-primary",
   price: "bg-[#c96b35]",
   team: "bg-[#4aa9df]",
+  flag: "bg-destructive",
   other: "bg-muted-foreground",
 };
 

@@ -10,6 +10,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { catalogueQueryOptions } from "@/data/catalogue";
 import { activityQueryOptions } from "@/data/activity";
+import { approvalsQueryOptions } from "@/data/workflow";
 import { shopsQueryOptions } from "@/data/shops";
 import { workersQueryOptions } from "@/data/workers";
 import { meQueryOptions, signOut } from "@/data/session";
@@ -67,6 +68,7 @@ function AppLayout() {
       void queryClient.prefetchQuery(shopsQueryOptions);
       void queryClient.prefetchQuery(workersQueryOptions);
       void queryClient.prefetchQuery(activityQueryOptions);
+      void queryClient.prefetchQuery(approvalsQueryOptions);
     }, 300);
     return () => window.clearTimeout(timer);
   }, [isOwner, queryClient]);

@@ -2,6 +2,9 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
+  ArrowLeftRight,
+  BadgeCheck,
+  PackagePlus,
   ClipboardList,
   History,
   Home,
@@ -33,6 +36,7 @@ const ADMIN_TABS = [
   { title: "Workers", to: "/app/workers", icon: Users },
   { title: "Products and prices", to: "/app/products", icon: Package },
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
+  { title: "Approvals", to: "/app/approvals", icon: BadgeCheck },
   { title: "Activity", to: "/app/activity", icon: Activity },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;
@@ -40,6 +44,8 @@ const ADMIN_TABS = [
 const WORKER_TABS = [
   { title: "Home", to: "/app", icon: Home },
   { title: "Today's Record", to: "/app/record", icon: ClipboardList },
+  { title: "Stock added", to: "/app/stock", icon: PackagePlus },
+  { title: "Funds transfer", to: "/app/funds", icon: ArrowLeftRight },
   { title: "Past Records", to: "/app/records", icon: History },
   { title: "Change Password", to: "/app/settings", icon: KeyRound },
 ] as const;
