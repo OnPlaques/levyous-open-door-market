@@ -34,11 +34,11 @@ export const HOUSEHOLD_TEXTS: Texts = {
     "The type groups similar items on the website, for example Utensils, Plastics or Cleaning.",
   visibleTitle: "Show this list on the website",
   visibleHint:
-    "When off, the Utensils and household items page shows that the list is being added. Goes live when you publish.",
+    "When off, the Utensils and household items page tells customers there are no products yet and to check back later. Goes live when you publish.",
   emptyHint:
     "Press “Add product”. For each item, enter its type (for example Utensils), its name, the size and the price.",
   notPublishedHint:
-    "Not published yet. Until you publish, customers see that the list is being added.",
+    "Not published yet. Until you publish, customers are told there are no products yet and to check back later.",
 };
 
 export const SCHOOL_TEXTS: Texts = {
@@ -72,11 +72,11 @@ export const AGRI_TEXTS: Texts = {
     "The type groups similar items on the website, for example Animal salt, Animal medicines, Pesticides or Seeds.",
   visibleTitle: "Show this list on the website",
   visibleHint:
-    "When off, the Farm supplies page shows that the list is being added. Goes live when you publish.",
+    "When off, the Farm supplies page tells customers there are no products yet and to check back later. Goes live when you publish.",
   emptyHint:
     "Press “Add product”. For each item, enter its type (for example Pesticides), its name, the size and the price.",
   notPublishedHint:
-    "Not published yet. Until you publish, customers see that the list is being added.",
+    "Not published yet. Until you publish, customers are told there are no products yet and to check back later.",
 };
 
 export const SPARES_TEXTS: Texts = {
@@ -91,9 +91,9 @@ export const SPARES_TEXTS: Texts = {
     "The type groups similar parts on the website, for example Motorbike parts, Bicycle parts or Filters.",
   visibleTitle: "Show this list on the website",
   visibleHint:
-    "When off, the Spare parts page shows that the list is being added. Goes live when you publish.",
+    "When off, the Spare parts page tells customers there are no products yet and to check back later. Goes live when you publish.",
   emptyHint:
     "Press “Add product”. For each part, enter its type (for example Motorbike parts), its name, the model or size and the price.",
   notPublishedHint:
-    "Not published yet. Until you publish, customers see that the list is being added.",
+    "Not published yet. Until you publish, customers are told there are no products yet and to check back later.",
 };
