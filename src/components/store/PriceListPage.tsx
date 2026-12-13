@@ -1,13 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search, X } from "lucide-react";
+import { Minus, Plus, Search, X } from "lucide-react";
 
-import type { AGRI_PAGE, HOUSEHOLD_PAGE, SPARES_PAGE } from "@/config/store";
+import {
+  AGRI_PAGE as AGRI_PAGE_COPY,
+  HOUSEHOLD_PAGE as HOUSEHOLD_PAGE_COPY,
+  SPARES_PAGE as SPARES_PAGE_COPY,
+} from "@/config/store";
+import { ListSheet } from "@/components/store/ListSheet";
 import { publishedCatalogueQueryOptions } from "@/data/published-catalogue";
-import { formatKsh } from "@/lib/school-order";
+import { useSavedList } from "@/lib/saved-list";
+import { buildSchoolOrderMessage, formatKsh, type SchoolOrderLine } from "@/lib/school-order";
 import { groupWholesale, searchWholesale } from "@/lib/wholesale";
 
-type PageCopy = typeof HOUSEHOLD_PAGE | typeof AGRI_PAGE | typeof SPARES_PAGE;
+const HOUSEHOLD_PAGE_INTRO = {
+  household: HOUSEHOLD_PAGE_COPY.listIntro,
+  agri: AGRI_PAGE_COPY.listIntro,
+  spares: SPARES_PAGE_COPY.listIntro,
+} as const;
+
+type PageCopy = typeof HOUSEHOLD_PAGE_COPY | typeof AGRI_PAGE_COPY | typeof SPARES_PAGE_COPY;
 
 type PriceListPageProps = {
   /** Which owner-managed list this page shows. */
@@ -22,8 +34,11 @@ type PriceListPageProps = {
 export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: PriceListPageProps) {
   const published = useQuery(publishedCatalogueQueryOptions);
   const section = published.data?.[list];
-  const items =
-    section && section.visible ? section.items.filter((item) => item.available !== false) : [];
+  const items = useMemo(
+    () =>
+      section && section.visible ? section.items.filter((item) => item.available !== false) : [],
+    [section],
+  );
   const [query, setQuery] = useState("");
   const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
   const zoomRef = useRef<HTMLDialogElement>(null);
@@ -60,6 +75,23 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
       window.removeEventListener("touchmove", onTouchMove);
     };
   }, [zoom]);
+  const { quantities, setQuantity, clear } = useSavedList(list);
+  const lines = useMemo(() => {
+    const result: SchoolOrderLine[] = [];
+    for (const item of items) {
+      const quantity = quantities[item.id] ?? 0;
+      if (quantity > 0) {
+        result.push({
+          key: item.id,
+          name: item.name,
+          detail: item.unit,
+          unitPrice: item.price,
+          quantity,
+        });
+      }
+    }
+    return result;
+  }, [items, quantities]);
   const result = useMemo(() => searchWholesale(query, items), [query, items]);
   const groups = useMemo(() => groupWholesale(result.matches), [result.matches]);
 
@@ -140,11 +172,43 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
                           ) : null}
                           <span className="wp-item-main">
                             <span className="wp-name">{item.name}</span>
-                            {item.unit ? <span className="wp-unit">{item.unit}</span> : null}
+                            <span className="wp-unit">
+                              {item.unit ? `${item.unit} · ` : ""}
+                              <b className="wp-price-inline">
+                                {item.price === null ? "Ask for price" : formatKsh(item.price)}
+                              </b>
+                            </span>
                           </span>
-                          <span className="wp-price">
-                            {item.price === null ? "Ask for price" : formatKsh(item.price)}
-                          </span>
+                          {(quantities[item.id] ?? 0) === 0 ? (
+                            <button
+                              type="button"
+                              className="school-add wp-add-btn"
+                              aria-label={`Add ${item.name} ${item.unit} to your list`}
+                              onClick={() => setQuantity(item.id, 1)}
+                            >
+                              <Plus aria-hidden="true" /> Add
+                            </button>
+                          ) : (
+                            <span className="school-stepper wp-add-step">
+                              <button
+                                type="button"
+                                aria-label={`One less ${item.name}`}
+                                onClick={() => setQuantity(item.id, (quantities[item.id] ?? 0) - 1)}
+                              >
+                                <Minus aria-hidden="true" />
+                              </button>
+                              <output aria-label={`${item.name} quantity`}>
+                                {quantities[item.id]}
+                              </output>
+                              <button
+                                type="button"
+                                aria-label={`One more ${item.name}`}
+                                onClick={() => setQuantity(item.id, (quantities[item.id] ?? 0) + 1)}
+                              >
+                                <Plus aria-hidden="true" />
+                              </button>
+                            </span>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -157,6 +221,12 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
           </div>
         </div>
       </div>
+      <ListSheet
+        lines={lines}
+        onQuantity={setQuantity}
+        onClear={clear}
+        message={buildSchoolOrderMessage(HOUSEHOLD_PAGE_INTRO[list], lines)}
+      />
       <dialog
         ref={zoomRef}
         className="photo-zoom"
