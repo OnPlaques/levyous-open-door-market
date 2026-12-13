@@ -1,11 +1,12 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   ArrowLeftRight,
   BadgeCheck,
   PackagePlus,
   ClipboardList,
+  Eye,
   History,
   Home,
   KeyRound,
@@ -24,11 +25,14 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { eagleEyeQueryOptions } from "@/data/eagle-eye";
 import { signOut, type Me } from "@/data/session";
+import { openFlagCount } from "@/lib/eagle-eye";
 
 const ADMIN_TABS = [
   { title: "Home", to: "/app", icon: Home },
@@ -36,6 +40,7 @@ const ADMIN_TABS = [
   { title: "Workers", to: "/app/workers", icon: Users },
   { title: "Products and prices", to: "/app/products", icon: Package },
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
+  { title: "Eagle's Eye", to: "/app/eagle-eye", icon: Eye },
   { title: "Approvals", to: "/app/approvals", icon: BadgeCheck },
   { title: "Activity", to: "/app/activity", icon: Activity },
   { title: "Settings", to: "/app/settings", icon: Settings },
@@ -56,6 +61,9 @@ export function AppSidebar({ me }: { me: Me }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const tabs = me.role === "admin" ? ADMIN_TABS : WORKER_TABS;
+  // How many flags Eagle's Eye has for the owner to check (only the owner's app asks).
+  const eagle = useQuery({ ...eagleEyeQueryOptions, enabled: me.role === "admin" });
+  const flagCount = eagle.data ? openFlagCount(eagle.data.flags) : 0;
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -93,6 +101,11 @@ export function AppSidebar({ me }: { me: Me }) {
                       <span>{tab.title}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {tab.to === "/app/eagle-eye" && flagCount > 0 ? (
+                    <SidebarMenuBadge className="rounded-full bg-destructive text-white">
+                      {flagCount > 99 ? "99+" : flagCount}
+                    </SidebarMenuBadge>
+                  ) : null}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
