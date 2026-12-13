@@ -2102,3 +2102,65 @@ img[data-fit="black"] {
   background: #fff;
   border: 1px solid var(--line);
 }
+
+.wp-thumb-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: zoom-in;
+  flex: none;
+  border-radius: var(--r-sm);
+}
+.wp-thumb-btn:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.photo-zoom {
+  margin: auto;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: var(--r-md);
+  background: #fff;
+  width: min(92vw, 34rem);
+  max-height: 92svh;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 700;
+}
+.photo-zoom::backdrop {
+  background: rgb(48 32 68 / 0.72);
+}
+.photo-zoom img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 75svh;
+  object-fit: contain;
+  border-radius: var(--r-sm);
+}
+.photo-zoom p {
+  margin: 0.5rem 0 0.1rem;
+}
+.photo-zoom-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(48 32 68 / 0.75);
+  color: #fff;
+}
+.photo-zoom-close svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-zoom[open] {
+    animation: admin-view-in 0.18s ease-out both;
+  }
+}

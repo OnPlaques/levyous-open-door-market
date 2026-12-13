@@ -1,5 +1,5 @@
 export const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif";
-const SIZE = 480;
+const SIZE = 800;
 
 /** A plain-English problem with the chosen file, or null when it is fine. */
 export function photoProblem(file: File): string | null {
@@ -9,7 +9,7 @@ export function photoProblem(file: File): string | null {
 }
 
 /**
- * Makes every product photo the same: a square, 480 px, on white.
+ * Makes every product photo the same: a square, 800 px, on white.
  * The whole product stays in the picture (nothing is cropped or changed); only the size and
  * quality are tuned so it loads fast and looks sharp at small sizes.
  */

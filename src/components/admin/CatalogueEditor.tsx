@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Camera, ImagePlus, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { LoadError, PageHeader } from "@/components/admin/Page";
@@ -680,6 +680,7 @@ function PhotoPicker({
 }) {
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -689,8 +690,10 @@ function PhotoPicker({
     const result = await uploadProductPhoto(file);
     setBusy(false);
     if (input.current) input.current.value = "";
+    if (camera.current) camera.current.value = "";
     if (result.url === null) return void toast.error(result.error);
     onChange(result.url);
+    toast.success("Photo added. Press Publish to show it on the website.");
   }
 
   return (
@@ -709,9 +712,28 @@ function PhotoPicker({
         type="file"
         accept={PHOTO_ACCEPT}
         className="sr-only"
-        aria-label="Product photo"
+        aria-label="Choose a product photo"
         onChange={(e) => void pick(e.target.files?.[0])}
       />
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="sr-only"
+        aria-label="Take a product photo"
+        onChange={(e) => void pick(e.target.files?.[0])}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        className={compact ? "h-9" : "h-11"}
+        disabled={busy}
+        onClick={() => camera.current?.click()}
+      >
+        <Camera className="mr-1 size-4" />
+        {busy ? "Uploading…" : "Take photo"}
+      </Button>
       <Button
         type="button"
         variant="outline"
@@ -720,7 +742,7 @@ function PhotoPicker({
         onClick={() => input.current?.click()}
       >
         <ImagePlus className="mr-1 size-4" />
-        {busy ? "Uploading…" : value ? "Change photo" : "Add photo (optional)"}
+        {value ? "Change" : "Choose"}
       </Button>
       {value && !busy ? (
         <Button
