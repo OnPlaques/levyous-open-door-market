@@ -33,6 +33,33 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
     if (zoom && !dialog.open) dialog.showModal();
     if (!zoom && dialog.open) dialog.close();
   }, [zoom]);
+
+  // The picture goes back when the customer taps anywhere else or scrolls on.
+  useEffect(() => {
+    if (!zoom) return;
+    const close = () => setZoom(null);
+    const openedAt = performance.now();
+    let startY = 0;
+    const onScroll = () => {
+      if (performance.now() - openedAt > 250) close();
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      startY = event.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (Math.abs((event.touches[0]?.clientY ?? 0) - startY) > 8) close();
+    };
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("wheel", close, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("wheel", close);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+    };
+  }, [zoom]);
   const result = useMemo(() => searchWholesale(query, items), [query, items]);
   const groups = useMemo(() => groupWholesale(result.matches), [result.matches]);
 
@@ -137,11 +164,7 @@ export function PriceListPage({ list, copy: HOUSEHOLD_PAGE, open, onClose }: Pri
         onClose={() => setZoom(null)}
         onClick={() => setZoom(null)}
       >
-        {zoom ? <img src={zoom.src} alt={zoom.name} /> : null}
-        <p>{zoom?.name}</p>
-        <button type="button" className="photo-zoom-close" aria-label="Close">
-          <X aria-hidden="true" />
-        </button>
+        {zoom ? <img src={zoom.src} alt={zoom.name} width={800} height={800} /> : null}
       </dialog>
     </section>
   );
