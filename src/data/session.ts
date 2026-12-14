@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
+import { parseTracks, type Account } from "@/lib/daily-record";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Role = "admin" | "worker";
@@ -15,6 +16,8 @@ export type Me = {
   mustChangePassword: boolean;
   /** A new sign-up that the owner has not approved yet. */
   pending: boolean;
+  /** The balances this person records each day. */
+  tracks: Account[];
 };
 
 /** The signed-in person, or null when the account is missing or turned off. */
@@ -33,7 +36,7 @@ export async function fetchMe(): Promise<Me | null> {
     // The generated types do not know the newer "pending" column yet.
     (supabase as unknown as SupabaseClient)
       .from("profiles")
-      .select("pending")
+      .select("pending, tracks")
       .eq("id", user.id)
       .maybeSingle(),
   ]);
@@ -51,6 +54,7 @@ export async function fetchMe(): Promise<Me | null> {
       shopName: null,
       mustChangePassword: false,
       pending: true,
+      tracks: parseTracks(null),
     };
   }
   const roles = (rolesRes.data ?? []).map((r) => r.role);
@@ -75,6 +79,7 @@ export async function fetchMe(): Promise<Me | null> {
     shopName,
     mustChangePassword: profile.must_change_password,
     pending: false,
+    tracks: parseTracks((pendingRes.data as { tracks?: unknown } | null)?.tracks),
   };
 }
 

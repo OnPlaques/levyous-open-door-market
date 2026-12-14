@@ -44,6 +44,11 @@ function passwordProblem(message: string): string {
 
 const NOT_ALLOWED = "Only the owner can do this.";
 
+const tracks = z
+  .array(z.enum(["cash", "float", "till"]))
+  .min(1)
+  .max(3);
+
 export const createWorker = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
@@ -53,6 +58,7 @@ export const createWorker = createServerFn({ method: "POST" })
         email: z.string().trim().toLowerCase().email().max(255),
         tempPassword: password,
         shopId: uuid,
+        tracks,
       })
       .parse(input),
   )
@@ -80,14 +86,17 @@ export const createWorker = createServerFn({ method: "POST" })
     }
     const userId = created.data.user.id;
 
-    const profile = await admin.from("profiles").insert({
-      id: userId,
-      full_name: data.fullName,
-      email: data.email,
-      shop_id: data.shopId,
-      active: true,
-      must_change_password: false,
-    });
+    const profile = await (admin as unknown as import("@supabase/supabase-js").SupabaseClient)
+      .from("profiles")
+      .insert({
+        id: userId,
+        full_name: data.fullName,
+        email: data.email,
+        shop_id: data.shopId,
+        tracks: data.tracks,
+        active: true,
+        must_change_password: false,
+      });
     const role = profile.error
       ? profile
       : await admin.from("user_roles").insert({ user_id: userId, role: "worker" });
@@ -107,16 +116,16 @@ export const createWorker = createServerFn({ method: "POST" })
 export const updateWorker = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    z.object({ workerId: uuid, fullName, shopId: uuid }).parse(input),
+    z.object({ workerId: uuid, fullName, shopId: uuid, tracks }).parse(input),
   )
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (!(await isAdmin(context.supabase, context.userId))) return fail(NOT_ALLOWED);
     const admin = await loadAdminClient();
     if (!(await isWorker(admin, data.workerId))) return fail("That worker was not found.");
 
-    const { error } = await admin
+    const { error } = await (admin as unknown as import("@supabase/supabase-js").SupabaseClient)
       .from("profiles")
-      .update({ full_name: data.fullName, shop_id: data.shopId })
+      .update({ full_name: data.fullName, shop_id: data.shopId, tracks: data.tracks })
       .eq("id", data.workerId);
     if (error) return fail("We could not save the changes. Please try again.");
 
@@ -203,7 +212,7 @@ async function pendingProfile(admin: Admin, userId: string): Promise<PendingProf
 /** The owner approves a new staff account and puts it in a shop. */
 export const approveStaff = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ userId: uuid, shopId: uuid }).parse(input))
+  .inputValidator((input: unknown) => z.object({ userId: uuid, shopId: uuid, tracks }).parse(input))
   .handler(async ({ data, context }): Promise<ActionResult> => {
     if (!(await isAdmin(context.supabase, context.userId))) return fail(NOT_ALLOWED);
     const admin = await loadAdminClient();
@@ -221,7 +230,7 @@ export const approveStaff = createServerFn({ method: "POST" })
     const db = admin as unknown as import("@supabase/supabase-js").SupabaseClient;
     const { error } = await db
       .from("profiles")
-      .update({ shop_id: data.shopId, active: true, pending: false })
+      .update({ shop_id: data.shopId, tracks: data.tracks, active: true, pending: false })
       .eq("id", data.userId);
     if (error) {
       await admin.from("user_roles").delete().eq("user_id", data.userId);

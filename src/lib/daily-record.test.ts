@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayFlags, expectedBalances, summariseDay } from "./daily-record";
+import { dayFlags, expectedBalances, shopNow, summariseDay } from "./daily-record";
 
 const opening = { cash: 5000, float: 20000, till: 3000 };
 
@@ -90,5 +90,41 @@ describe("closing lower than the day before", () => {
       ownerSends: [{ amount: 200, paidFrom: "cash" }],
     });
     expect(dayFlags(summary)).toEqual([]);
+  });
+});
+
+describe("shopNow", () => {
+  const start = { cash: 100, float: 50, till: 10 };
+  const day = (date: string, over: object) => ({
+    date,
+    status: "submitted" as const,
+    opening: start,
+    closing: { cash: 300, float: 80, till: 40 },
+    purchases: [],
+    transfers: [],
+    ownerSends: [],
+    ...over,
+  });
+  it("uses the starting balances before any record", () => {
+    expect(shopNow(start, []).basis).toBe("start");
+  });
+  it("follows the latest submitted closing", () => {
+    const now = shopNow(start, [
+      day("2026-12-01", {}),
+      day("2026-12-02", { closing: { cash: 9, float: 8, till: 7 } }),
+    ]);
+    expect(now.balances).toEqual({ cash: 9, float: 8, till: 7 });
+    expect(now.basis).toBe("closed");
+  });
+  it("shows the open day as expected so far", () => {
+    const now = shopNow(start, [
+      day("2026-12-03", {
+        status: "open",
+        closing: null,
+        purchases: [{ amount: 20, paidFrom: "cash" }],
+      }),
+    ]);
+    expect(now.balances).toEqual({ cash: 80, float: 50, till: 10 });
+    expect(now.basis).toBe("today");
   });
 });
