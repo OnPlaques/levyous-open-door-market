@@ -18,6 +18,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createShop, deleteShop, shopsQueryOptions, updateShop, type Shop } from "@/data/shops";
+import { recordsQueryOptions, type DailyRecord } from "@/data/records";
+import { addDays, formatDay, nairobiToday } from "@/lib/dates";
+import { ACCOUNTS, ACCOUNT_LABEL, shopNow } from "@/lib/daily-record";
 import { formatKsh, parseMoney } from "@/lib/money";
 
 export const Route = createFileRoute("/_authenticated/app/shops")({
@@ -28,8 +31,38 @@ export const Route = createFileRoute("/_authenticated/app/shops")({
   ),
 });
 
+/** What the shop holds now. It follows the workers' daily records after the owner's starting balances. */
+function NowBalances({ shop, records }: { shop: Shop; records: DailyRecord[] }) {
+  const now = shopNow(
+    { cash: shop.openingCash, float: shop.openingFloat, till: shop.openingTill },
+    records.filter((r) => r.shopId === shop.id),
+  );
+  const note =
+    now.basis === "start"
+      ? "Starting balances. No daily record yet."
+      : now.basis === "closed"
+        ? `After closing on ${formatDay(now.day ?? "")}`
+        : `So far on ${formatDay(now.day ?? "")} (day not closed yet)`;
+  return (
+    <>
+      <p className="mt-4 text-sm text-muted-foreground">{note}</p>
+      <dl className="mt-1 grid grid-cols-3 gap-3">
+        {ACCOUNTS.map((a) => (
+          <div key={a}>
+            <dt className="text-sm text-muted-foreground">{ACCOUNT_LABEL[a]}</dt>
+            <dd className="font-medium tabular-nums">{formatKsh(now.balances[a])}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
 function ShopsPage() {
   const shops = useQuery(shopsQueryOptions);
+  const records = useQuery(
+    recordsQueryOptions({ shopId: null, from: addDays(nairobiToday(), -90), to: nairobiToday() }),
+  );
   const [editing, setEditing] = useState<Shop | null>(null);
   const [adding, setAdding] = useState(false);
   const queryClient = useQueryClient();
@@ -92,21 +125,7 @@ function ShopsPage() {
                       ) : null}
                     </div>
                   </div>
-                  <p className="mt-4 text-sm text-muted-foreground">Starting balances</p>
-                  <dl className="mt-1 grid grid-cols-3 gap-3">
-                    {(
-                      [
-                        ["Cash", shop.openingCash],
-                        ["Float", shop.openingFloat],
-                        ["Till", shop.openingTill],
-                      ] as const
-                    ).map(([label, value]) => (
-                      <div key={label}>
-                        <dt className="text-sm text-muted-foreground">{label}</dt>
-                        <dd className="font-medium tabular-nums">{formatKsh(value)}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <NowBalances shop={shop} records={records.data ?? []} />
                 </li>
               ))}
         </ul>
@@ -175,7 +194,8 @@ function EditShopDialog({
         <DialogHeader>
           <DialogTitle>{shop ? "Edit shop" : "Add a shop"}</DialogTitle>
           <DialogDescription>
-            Starting balances are the money in the shop before its first daily record.
+            Starting balances are the money in the shop before its first daily record. After that
+            the shop's figures follow the daily records by themselves.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>

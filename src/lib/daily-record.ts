@@ -123,3 +123,49 @@ export function dayFlags(summary: DaySummary, usualTakings: number | null = null
   }
   return flags;
 }
+
+/** Reads a stored list of balances a worker records; anything odd means all three. */
+export function parseTracks(value: unknown): Account[] {
+  if (!Array.isArray(value)) return [...ACCOUNTS];
+  const picked = ACCOUNTS.filter((a) => value.includes(a));
+  return picked.length > 0 ? picked : [...ACCOUNTS];
+}
+
+export type ShopNow = {
+  balances: Balances;
+  /** "closed" = last submitted day, "today" = the open day so far, "start" = no records yet. */
+  basis: "closed" | "today" | "start";
+  /** The day the figures come from (YYYY-MM-DD), when there is one. */
+  day: string | null;
+};
+
+type RecordLike = {
+  date: string;
+  status: "open" | "submitted";
+  opening: Balances;
+  closing: Balances | null;
+  purchases: readonly PurchaseLine[];
+  transfers: readonly TransferLine[];
+  ownerSends: readonly { amount: number; source: Account; status: string }[];
+};
+
+/** What a shop holds right now: follows the daily records, starting from the owner's starting balances. */
+export function shopNow(starting: Balances, records: readonly RecordLike[]): ShopNow {
+  const latest = [...records].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  if (!latest) return { balances: { ...starting }, basis: "start", day: null };
+  if (latest.status === "submitted" && latest.closing) {
+    return { balances: latest.closing, basis: "closed", day: latest.date };
+  }
+  return {
+    balances: expectedBalances(
+      latest.opening,
+      latest.purchases,
+      latest.transfers,
+      latest.ownerSends
+        .filter((s) => s.status !== "rejected")
+        .map((s) => ({ amount: s.amount, paidFrom: s.source })),
+    ),
+    basis: "today",
+    day: latest.date,
+  };
+}

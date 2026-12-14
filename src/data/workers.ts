@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { parseTracks, type Account } from "@/lib/daily-record";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Worker = {
@@ -11,6 +12,7 @@ export type Worker = {
   shopId: string | null;
   active: boolean;
   mustChangePassword: boolean;
+  tracks: Account[];
 };
 
 /** Admin only: the database returns nothing useful to anyone else. */
@@ -24,20 +26,31 @@ export async function fetchWorkers(): Promise<Worker[]> {
   const ids = (roles ?? []).map((r) => r.user_id);
   if (ids.length === 0) return [];
 
-  const { data, error } = await supabase
+  // The generated types do not know the newer "tracks" column yet.
+  const { data, error } = await (supabase as unknown as SupabaseClient)
     .from("profiles")
-    .select("id, full_name, email, shop_id, active, must_change_password")
+    .select("id, full_name, email, shop_id, active, must_change_password, tracks")
     .in("id", ids)
     .order("full_name")
     .limit(500);
   if (error) throw new Error(error.message);
-  return (data ?? []).map((p) => ({
+  type Row = {
+    id: string;
+    full_name: string;
+    email: string;
+    shop_id: string | null;
+    active: boolean;
+    must_change_password: boolean;
+    tracks: unknown;
+  };
+  return ((data ?? []) as Row[]).map((p) => ({
     id: p.id,
     fullName: p.full_name,
     email: p.email,
     shopId: p.shop_id,
     active: p.active,
     mustChangePassword: p.must_change_password,
+    tracks: parseTracks(p.tracks),
   }));
 }
 

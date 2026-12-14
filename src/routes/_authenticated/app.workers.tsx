@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ACCOUNTS, ACCOUNT_LABEL, type Account } from "@/lib/daily-record";
 import { shopsQueryOptions, type Shop } from "@/data/shops";
 import {
   pendingStaffQueryOptions,
@@ -158,6 +159,9 @@ function WorkersPage() {
               </div>
               <p className="break-all text-sm text-muted-foreground">{worker.email}</p>
               <p className="text-sm text-muted-foreground">{shopName(worker.shopId)}</p>
+              <p className="text-sm text-muted-foreground">
+                Records: {worker.tracks.map((a) => ACCOUNT_LABEL[a]).join(", ")}
+              </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   variant="outline"
@@ -273,6 +277,7 @@ function PendingCard({
   const approve = useServerFn(approveStaff);
   const reject = useServerFn(rejectStaff);
   const [shopId, setShopId] = useState("");
+  const [tracks, setTracks] = useState<Account[]>([...ACCOUNTS]);
   const [busy, setBusy] = useState(false);
   const [askReject, setAskReject] = useState(false);
 
@@ -281,7 +286,7 @@ function PendingCard({
     setBusy(true);
     const result = await run(() =>
       kind === "approve"
-        ? approve({ data: { userId: person.id, shopId } })
+        ? approve({ data: { userId: person.id, shopId, tracks } })
         : reject({ data: { userId: person.id } }),
     );
     setBusy(false);
@@ -308,6 +313,9 @@ function PendingCard({
             ))}
           </SelectContent>
         </Select>
+      </div>
+      <div className="mt-4">
+        <TracksField value={tracks} onChange={setTracks} />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button className="h-11" disabled={busy} onClick={() => void decide("approve")}>
@@ -370,6 +378,46 @@ function ShopSelect({
   );
 }
 
+/** Which balances the worker records every day. */
+function TracksField({
+  value,
+  onChange,
+}: {
+  value: Account[];
+  onChange: (next: Account[]) => void;
+}) {
+  function toggle(account: Account) {
+    const has = value.includes(account);
+    if (has && value.length === 1) return; // at least one
+    onChange(ACCOUNTS.filter((a) => (a === account ? !has : value.includes(a))));
+  }
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">Worker records every day</legend>
+      <div className="flex flex-wrap gap-2">
+        {ACCOUNTS.map((account) => (
+          <label
+            key={account}
+            className="flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-card px-4 text-base has-[:checked]:border-primary has-[:checked]:bg-primary/10"
+          >
+            <input
+              type="checkbox"
+              className="size-4 accent-[#42166d]"
+              checked={value.includes(account)}
+              onChange={() => toggle(account)}
+            />
+            {ACCOUNT_LABEL[account]}
+          </label>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Untick what this worker does not have, for example Float if there is no M-Pesa agent
+        account.
+      </p>
+    </fieldset>
+  );
+}
+
 function TempPasswordField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div className="space-y-1.5">
@@ -392,8 +440,8 @@ function TempPasswordField({ value, onChange }: { value: string; onChange: (v: s
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">
-        At least {MIN_PASSWORD_LENGTH} characters. Write it down and give it to the worker. They
-        must set their own password the first time they sign in.
+        At least {MIN_PASSWORD_LENGTH} characters. Write it down and give it to the worker. They can
+        use it to sign in. Only you can change it later.
       </p>
     </div>
   );
@@ -413,6 +461,7 @@ function AddWorkerDialog({
   const [email, setEmail] = useState("");
   const [tempPassword, setTempPassword] = useState("");
   const [shopId, setShopId] = useState("");
+  const [tracks, setTracks] = useState<Account[]>([...ACCOUNTS]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -427,7 +476,9 @@ function AddWorkerDialog({
     setError(null);
     setSaving(true);
     const result = await run(() =>
-      create({ data: { fullName: fullName.trim(), email: email.trim(), tempPassword, shopId } }),
+      create({
+        data: { fullName: fullName.trim(), email: email.trim(), tempPassword, shopId, tracks },
+      }),
     );
     setSaving(false);
     if (!result.ok) return setError(result.error);
@@ -469,6 +520,7 @@ function AddWorkerDialog({
           </div>
           <TempPasswordField value={tempPassword} onChange={setTempPassword} />
           <ShopSelect branches={branches} value={shopId} onChange={setShopId} />
+          <TracksField value={tracks} onChange={setTracks} />
           <FormError error={error} />
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>
@@ -498,6 +550,7 @@ function EditWorkerDialog({
   const update = useServerFn(updateWorker);
   const [fullName, setFullName] = useState(worker.fullName);
   const [shopId, setShopId] = useState(worker.shopId ?? "");
+  const [tracks, setTracks] = useState<Account[]>(worker.tracks);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -508,7 +561,7 @@ function EditWorkerDialog({
     setError(null);
     setSaving(true);
     const result = await run(() =>
-      update({ data: { workerId: worker.id, fullName: fullName.trim(), shopId } }),
+      update({ data: { workerId: worker.id, fullName: fullName.trim(), shopId, tracks } }),
     );
     setSaving(false);
     if (!result.ok) return setError(result.error);
@@ -536,6 +589,7 @@ function EditWorkerDialog({
             />
           </div>
           <ShopSelect branches={branches} value={shopId} onChange={setShopId} />
+          <TracksField value={tracks} onChange={setTracks} />
           <FormError error={error} />
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>
