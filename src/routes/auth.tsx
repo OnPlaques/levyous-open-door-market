@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hasSession, signIn } from "@/data/session";
+import { signUpStaff } from "@/data/staff-signup.functions";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -28,6 +30,11 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [website, setWebsite] = useState("");
+  const signUp = useServerFn(signUpStaff);
 
   // Someone already signed in goes straight to the app.
   useEffect(() => {
@@ -39,6 +46,37 @@ function AuthPage() {
       cancelled = true;
     };
   }, [navigate]);
+
+  async function onCreate(event: FormEvent) {
+    event.preventDefault();
+    if (fullName.trim().length < 2) return setError("Enter your full names.");
+    if (!email.trim()) return setError("Enter your email.");
+    if (password.length < 8) return setError("The password must have at least 8 characters.");
+    if (password !== confirm) return setError("The two passwords do not match.");
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await signUp({ data: { fullName, email, password, confirm, website } });
+      if (!result.ok) {
+        setBusy(false);
+        return setError(result.error);
+      }
+    } catch {
+      setBusy(false);
+      return setError("Could not reach the server. Check your connection and try again.");
+    }
+    const problem = await signIn(email, password);
+    setBusy(false);
+    if (problem) return setError(problem);
+    navigate({ to: "/app", replace: true });
+  }
+
+  function switchMode(next: boolean) {
+    setCreating(next);
+    setError(null);
+    setPassword("");
+    setConfirm("");
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -83,11 +121,39 @@ function AuthPage() {
             </span>
           </Link>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-primary">
-            Staff sign in
+            {creating ? "Create staff account" : "Staff sign in"}
           </h1>
-          <p className="mt-2 text-muted-foreground">For the owner and shop workers.</p>
+          <p className="mt-2 text-muted-foreground">
+            {creating
+              ? "The owner approves your account before you can use it."
+              : "For the owner and shop workers."}
+          </p>
 
-          <form onSubmit={onSubmit} className="mt-8 space-y-5" noValidate>
+          <form onSubmit={creating ? onCreate : onSubmit} className="mt-8 space-y-5" noValidate>
+            {creating ? (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="full-name">Full names</Label>
+                  <Input
+                    id="full-name"
+                    autoComplete="name"
+                    className="h-12"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                  />
+                </div>
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
+              </>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -105,12 +171,25 @@ function AuthPage() {
               <Input
                 id="password"
                 type="password"
-                autoComplete="current-password"
+                autoComplete={creating ? "new-password" : "current-password"}
                 className="h-12"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            {creating ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="confirm">Repeat password</Label>
+                <Input
+                  id="confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  className="h-12"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                />
+              </div>
+            ) : null}
             {error ? (
               <p
                 role="alert"
@@ -120,11 +199,24 @@ function AuthPage() {
               </p>
             ) : null}
             <Button type="submit" className="h-12 w-full rounded-full text-base" disabled={busy}>
-              {busy ? "Signing in…" : "Sign in"}
+              {creating
+                ? busy
+                  ? "Creating…"
+                  : "Create account"
+                : busy
+                  ? "Signing in…"
+                  : "Sign in"}
             </Button>
           </form>
 
-          <p className="mt-8 text-sm text-muted-foreground">
+          <button
+            type="button"
+            onClick={() => switchMode(!creating)}
+            className="mt-6 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {creating ? "I already have an account" : "New worker? Create a staff account"}
+          </button>
+          <p className="mt-4 text-sm text-muted-foreground">
             Forgot your password? Ask the owner to reset it.
           </p>
           <Link

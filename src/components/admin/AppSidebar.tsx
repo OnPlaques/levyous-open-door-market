@@ -10,7 +10,6 @@ import {
   Eye,
   History,
   Home,
-  KeyRound,
   LogOut,
   Package,
   Settings,
@@ -32,6 +31,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { eagleEyeQueryOptions } from "@/data/eagle-eye";
+import { pendingStaffQueryOptions } from "@/data/workers";
 import { signOut, type Me } from "@/data/session";
 import { openFlagCount } from "@/lib/eagle-eye";
 
@@ -53,7 +53,6 @@ const WORKER_TABS = [
   { title: "Stock added", to: "/app/stock", icon: PackagePlus },
   { title: "Funds transfer", to: "/app/funds", icon: ArrowLeftRight },
   { title: "Past Records", to: "/app/records", icon: History },
-  { title: "Change Password", to: "/app/settings", icon: KeyRound },
 ] as const;
 
 export function AppSidebar({ me }: { me: Me }) {
@@ -70,6 +69,8 @@ export function AppSidebar({ me }: { me: Me }) {
     return () => window.clearTimeout(timer);
   }, []);
   const eagle = useQuery({ ...eagleEyeQueryOptions, enabled: me.role === "admin" && ready });
+  const waiting = useQuery({ ...pendingStaffQueryOptions, enabled: me.role === "admin" && ready });
+  const waitingCount = waiting.data?.length ?? 0;
   const flagCount = eagle.data ? openFlagCount(eagle.data.flags) : 0;
 
   async function handleSignOut() {
@@ -108,6 +109,11 @@ export function AppSidebar({ me }: { me: Me }) {
                       <span>{tab.title}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {tab.to === "/app/workers" && waitingCount > 0 ? (
+                    <SidebarMenuBadge className="rounded-full bg-secondary text-white">
+                      {waitingCount}
+                    </SidebarMenuBadge>
+                  ) : null}
                   {tab.to === "/app/eagle-eye" && flagCount > 0 ? (
                     <SidebarMenuBadge className="rounded-full bg-destructive text-white">
                       {flagCount > 99 ? "99+" : flagCount}

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/admin/Page";
+import { NotificationsCard } from "@/components/admin/NotificationsCard";
 import { PasswordForm } from "@/components/admin/PasswordForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,7 @@ function SettingsPage() {
 
   return (
     <div className="max-w-md">
-      <PageHeader title={isAdmin ? "Settings" : "Change Password"} />
+      <PageHeader title={isAdmin ? "Settings" : "My account"} />
 
       <section aria-labelledby="account-heading" className="mb-10">
         <h2 id="account-heading" className="mb-3 font-display text-lg font-semibold">
@@ -47,12 +48,20 @@ function SettingsPage() {
         </dl>
       </section>
 
-      <section aria-labelledby="password-heading">
-        <h2 id="password-heading" className="mb-3 font-display text-lg font-semibold">
-          Change password
-        </h2>
-        <PasswordForm currentLabel="Current password" />
-      </section>
+      {isAdmin ? <NotificationsCard /> : null}
+
+      {isAdmin ? (
+        <section aria-labelledby="password-heading">
+          <h2 id="password-heading" className="mb-3 font-display text-lg font-semibold">
+            Change password
+          </h2>
+          <PasswordForm currentLabel="Current password" />
+        </section>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Forgot your password? Ask the owner to reset it.
+        </p>
+      )}
     </div>
   );
 }

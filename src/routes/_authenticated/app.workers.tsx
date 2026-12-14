@@ -37,10 +37,17 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { shopsQueryOptions, type Shop } from "@/data/shops";
-import { workersQueryOptions, type Worker } from "@/data/workers";
+import {
+  pendingStaffQueryOptions,
+  workersQueryOptions,
+  type PendingStaff,
+  type Worker,
+} from "@/data/workers";
 import {
   createWorker,
   resetWorkerPassword,
+  approveStaff,
+  rejectStaff,
   setWorkerActive,
   updateWorker,
   type ActionResult,
@@ -71,6 +78,7 @@ function WorkersPage() {
   const queryClient = useQueryClient();
   const shops = useQuery(shopsQueryOptions);
   const workers = useQuery(workersQueryOptions);
+  const waiting = useQuery(pendingStaffQueryOptions);
   const setActive = useServerFn(setWorkerActive);
   const [open, setOpen] = useState<Open>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -79,13 +87,20 @@ function WorkersPage() {
   const shopName = (id: string | null) =>
     (shops.data ?? []).find((s) => s.id === id)?.name ?? "No shop";
   const refresh = () => queryClient.invalidateQueries({ queryKey: workersQueryOptions.queryKey });
+  const refreshWaiting = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: pendingStaffQueryOptions.queryKey }),
+      queryClient.invalidateQueries({ queryKey: workersQueryOptions.queryKey }),
+    ]);
 
   async function changeActive(worker: Worker, active: boolean) {
     setBusyId(worker.id);
     const result = await run(() => setActive({ data: { workerId: worker.id, active } }));
     setBusyId(null);
     if (!result.ok) return void toast.error(result.error);
-    toast.success(active ? `${worker.fullName} can sign in again.` : `${worker.fullName} is turned off.`);
+    toast.success(
+      active ? `${worker.fullName} can sign in again.` : `${worker.fullName} is turned off.`,
+    );
     await refresh();
   }
 
@@ -100,6 +115,24 @@ function WorkersPage() {
           </Button>
         }
       />
+
+      {waiting.data && waiting.data.length > 0 ? (
+        <section aria-labelledby="waiting-heading" className="mb-8">
+          <h2 id="waiting-heading" className="mb-3 font-display text-lg font-semibold">
+            Waiting for your approval ({waiting.data.length})
+          </h2>
+          <ul className="space-y-4">
+            {waiting.data.map((person) => (
+              <PendingCard
+                key={person.id}
+                person={person}
+                branches={branches}
+                onDone={refreshWaiting}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {workers.isError ? (
         <LoadError onRetry={() => void workers.refetch()} />
@@ -226,6 +259,87 @@ function FormError({ error }: { error: string | null }) {
       {error}
     </p>
   ) : null;
+}
+
+function PendingCard({
+  person,
+  branches,
+  onDone,
+}: {
+  person: PendingStaff;
+  branches: Shop[];
+  onDone: () => Promise<unknown>;
+}) {
+  const approve = useServerFn(approveStaff);
+  const reject = useServerFn(rejectStaff);
+  const [shopId, setShopId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [askReject, setAskReject] = useState(false);
+
+  async function decide(kind: "approve" | "reject") {
+    if (kind === "approve" && !shopId) return void toast.error("Choose a shop first.");
+    setBusy(true);
+    const result = await run(() =>
+      kind === "approve"
+        ? approve({ data: { userId: person.id, shopId } })
+        : reject({ data: { userId: person.id } }),
+    );
+    setBusy(false);
+    if (!result.ok) return void toast.error(result.error);
+    toast.success(kind === "approve" ? `${person.fullName} approved.` : "Sign-up removed.");
+    await onDone();
+  }
+
+  return (
+    <li className="rounded-xl border border-secondary/60 bg-card p-5">
+      <h3 className="font-display text-lg font-semibold">{person.fullName}</h3>
+      <p className="break-all text-sm text-muted-foreground">{person.email}</p>
+      <div className="mt-4 space-y-1.5">
+        <Label htmlFor={`shop-${person.id}`}>Put in shop</Label>
+        <Select value={shopId} onValueChange={setShopId}>
+          <SelectTrigger id={`shop-${person.id}`} className="h-12 w-full">
+            <SelectValue placeholder="Choose a branch shop" />
+          </SelectTrigger>
+          <SelectContent>
+            {branches.map((shop) => (
+              <SelectItem key={shop.id} value={shop.id} className="h-11">
+                {shop.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button className="h-11" disabled={busy} onClick={() => void decide("approve")}>
+          Approve
+        </Button>
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={busy}
+          onClick={() => setAskReject(true)}
+        >
+          Reject
+        </Button>
+      </div>
+      <AlertDialog open={askReject} onOpenChange={setAskReject}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reject {person.fullName}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The account is deleted. They can sign up again if it was a mistake.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="h-11">Cancel</AlertDialogCancel>
+            <AlertDialogAction className="h-11" onClick={() => void decide("reject")}>
+              Reject
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </li>
+  );
 }
 
 function ShopSelect({
@@ -471,9 +585,7 @@ function ResetPasswordDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Reset password for {worker.fullName}</DialogTitle>
-          <DialogDescription>
-            Their old password stops working straight away.
-          </DialogDescription>
+          <DialogDescription>Their old password stops working straight away.</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <TempPasswordField value={tempPassword} onChange={setTempPassword} />

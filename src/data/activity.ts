@@ -119,6 +119,10 @@ function describe(
       return { text: "added a new worker.", tone: "team" };
     case "worker.updated":
       return { text: "updated a worker.", tone: "team" };
+    case "worker.approved":
+      return { text: "approved a new staff account.", tone: "team" };
+    case "worker.rejected":
+      return { text: "turned down a staff sign-up.", tone: "team" };
     case "worker.password_reset":
       return { text: "reset a worker's password.", tone: "team" };
     default: {

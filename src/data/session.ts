@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,8 @@ export type Me = {
   shopId: string | null;
   shopName: string | null;
   mustChangePassword: boolean;
+  /** A new sign-up that the owner has not approved yet. */
+  pending: boolean;
 };
 
 /** The signed-in person, or null when the account is missing or turned off. */
@@ -20,18 +23,36 @@ export async function fetchMe(): Promise<Me | null> {
   const user = auth.session?.user;
   if (!user) return null;
 
-  const [profileRes, rolesRes] = await Promise.all([
+  const [profileRes, rolesRes, pendingRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, email, shop_id, active, must_change_password")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", user.id),
+    // The generated types do not know the newer "pending" column yet.
+    (supabase as unknown as SupabaseClient)
+      .from("profiles")
+      .select("pending")
+      .eq("id", user.id)
+      .maybeSingle(),
   ]);
   if (profileRes.error) throw new Error(profileRes.error.message);
   if (rolesRes.error) throw new Error(rolesRes.error.message);
 
   const profile = profileRes.data;
+  if (profile && (pendingRes.data as { pending?: boolean } | null)?.pending) {
+    return {
+      id: profile.id,
+      fullName: profile.full_name,
+      email: profile.email,
+      role: "worker",
+      shopId: null,
+      shopName: null,
+      mustChangePassword: false,
+      pending: true,
+    };
+  }
   const roles = (rolesRes.data ?? []).map((r) => r.role);
   if (!profile || !profile.active || roles.length === 0) return null;
 
@@ -53,6 +74,7 @@ export async function fetchMe(): Promise<Me | null> {
     shopId: profile.shop_id,
     shopName,
     mustChangePassword: profile.must_change_password,
+    pending: false,
   };
 }
 

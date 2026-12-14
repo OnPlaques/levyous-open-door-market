@@ -20,6 +20,7 @@ import { approvalsQueryOptions } from "@/data/workflow";
 import { shopsQueryOptions } from "@/data/shops";
 import { workersQueryOptions } from "@/data/workers";
 import { meQueryOptions, signOut } from "@/data/session";
+import { firstNameOf } from "@/lib/greeting";
 
 export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
@@ -137,6 +138,27 @@ function AppLayout() {
           It may have been turned off or is not set up yet. Please ask the owner.
         </p>
         <Button className="mt-6 h-12 w-full" onClick={handleSignOut}>
+          Sign out
+        </Button>
+      </CenteredCard>
+    );
+  }
+
+  if (me.pending) {
+    return (
+      <CenteredCard>
+        <p className="font-display text-lg font-semibold text-primary">Levyous Food Store</p>
+        <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight">
+          Hello {firstNameOf(me.fullName)}, you are almost in
+        </h1>
+        <p className="mt-2 text-muted-foreground">
+          Your account is waiting for the owner to approve it. You can sign in again once he has
+          done that.
+        </p>
+        <Button className="mt-6 h-12 w-full" onClick={() => void refetch()}>
+          Check again
+        </Button>
+        <Button variant="outline" className="mt-3 h-12 w-full" onClick={handleSignOut}>
           Sign out
         </Button>
       </CenteredCard>
