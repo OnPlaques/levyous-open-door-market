@@ -18,8 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createShop, deleteShop, shopsQueryOptions, updateShop, type Shop } from "@/data/shops";
-import { recordsQueryOptions, type DailyRecord } from "@/data/records";
-import { addDays, formatDay, nairobiToday } from "@/lib/dates";
+import { latestPerShopQueryOptions, type DailyRecord } from "@/data/records";
+import { formatDay } from "@/lib/dates";
 import { ACCOUNTS, ACCOUNT_LABEL, shopNow } from "@/lib/daily-record";
 import { formatKsh, parseMoney } from "@/lib/money";
 
@@ -60,9 +60,7 @@ function NowBalances({ shop, records }: { shop: Shop; records: DailyRecord[] }) 
 
 function ShopsPage() {
   const shops = useQuery(shopsQueryOptions);
-  const records = useQuery(
-    recordsQueryOptions({ shopId: null, from: addDays(nairobiToday(), -90), to: nairobiToday() }),
-  );
+  const records = useQuery(latestPerShopQueryOptions((shops.data ?? []).map((s) => s.id)));
   const [editing, setEditing] = useState<Shop | null>(null);
   const [adding, setAdding] = useState(false);
   const queryClient = useQueryClient();
@@ -78,7 +76,6 @@ function ShopsPage() {
     <>
       <PageHeader
         title="Shops"
-        description="Your main shop and your branch shops."
         action={
           <Button className="h-11" onClick={() => setAdding(true)}>
             Add a shop
@@ -118,7 +115,7 @@ function ShopsPage() {
                             </Button>
                           }
                           title={`Delete ${shop.name}?`}
-                          description="This also deletes all of this shop's daily records, and its workers will have no shop. This cannot be undone."
+                          description="Its daily records are deleted too. This cannot be undone."
                           confirmLabel="Delete the shop"
                           onConfirm={() => void remove(shop)}
                         />
@@ -193,10 +190,7 @@ function EditShopDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{shop ? "Edit shop" : "Add a shop"}</DialogTitle>
-          <DialogDescription>
-            Starting balances are the money in the shop before its first daily record. After that
-            the shop's figures follow the daily records by themselves.
-          </DialogDescription>
+          <DialogDescription>Used only until the first daily record.</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">

@@ -22,6 +22,31 @@ export async function fetchRecords(filter: RecordFilter): Promise<DailyRecord[]>
   return fetchRecordsWith(supabase as unknown as SupabaseClient, filter);
 }
 
+/** Each shop's newest day only: light enough for the Shops page, whatever the history. */
+export async function fetchLatestPerShop(shopIds: string[]): Promise<DailyRecord[]> {
+  const client = supabase as unknown as SupabaseClient;
+  const rows = await Promise.all(
+    shopIds.map(async (id) => {
+      const { data, error } = await client
+        .from("daily_records")
+        .select(SELECT)
+        .eq("shop_id", id)
+        .order("record_date", { ascending: false })
+        .limit(1);
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as unknown as Row[]).map(toRecord);
+    }),
+  );
+  return rows.flat();
+}
+
+export const latestPerShopQueryOptions = (shopIds: string[]) =>
+  queryOptions({
+    queryKey: ["records", "latest", ...shopIds],
+    queryFn: () => fetchLatestPerShop(shopIds),
+    enabled: shopIds.length > 0,
+  });
+
 export const recordsQueryOptions = (filter: RecordFilter) =>
   queryOptions({
     queryKey: ["records", "list", filter.shopId, filter.from, filter.to],

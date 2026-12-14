@@ -193,9 +193,7 @@ function PurchaseDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Stock added</DialogTitle>
-          <DialogDescription>
-            Tick every place the money came from and enter how much came from each.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Where the money came from</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <fieldset className="space-y-3">
@@ -257,9 +255,7 @@ function PurchaseDialog({
               onChange={(e) => setReceipt(e.target.files?.[0] ?? null)}
             />
             <p className="text-sm text-muted-foreground">
-              {camera
-                ? "This opens your camera. Take a clear photo of the receipt."
-                : "Choose a photo or PDF of the receipt."}
+              {camera ? "Take a clear photo." : "Photo or PDF."}
             </p>
           </div>
           <ErrorText>{error}</ErrorText>
@@ -308,9 +304,7 @@ function SendDialog({ record, onDone }: { record: DailyRecord; onDone: (saved: b
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Money sent to the owner</DialogTitle>
-          <DialogDescription>
-            The owner will confirm when it arrives. The amount comes off the balance you pick.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Money sent to the owner</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -405,9 +399,7 @@ function TransferDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Move money</DialogTitle>
-          <DialogDescription>
-            Use this when money moves between Cash, Float and Till.
-          </DialogDescription>
+          <DialogDescription className="sr-only">Between Cash, Float and Till</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -712,13 +704,13 @@ export function RecordView({
         ) : null}
 
         {full ? (
-          <Card title="Opening balances" hint="Carried over from the last submitted day.">
+          <Card title="Opening balances">
             <BalanceRow balances={record.opening} />
           </Card>
         ) : null}
 
         {full || focus === "stock" ? (
-          <Card title="Stock purchases" hint="Everything bought for the shop today.">
+          <Card title="Stock purchases">
             {record.purchases.length === 0 ? (
               <p className="text-muted-foreground">No purchases recorded.</p>
             ) : (
@@ -779,7 +771,7 @@ export function RecordView({
         ) : null}
 
         {full ? (
-          <Card title="Money moved" hint="Only when money moved between Cash, Float and Till.">
+          <Card title="Money moved">
             {record.transfers.length === 0 ? (
               <p className="text-muted-foreground">No money moved.</p>
             ) : (
@@ -827,10 +819,7 @@ export function RecordView({
         ) : null}
 
         {full || focus === "funds" ? (
-          <Card
-            title="Sent to the owner"
-            hint="Money you handed or sent to the owner. The owner confirms it arrived."
-          >
+          <Card title="Sent to the owner">
             {record.ownerSends.length === 0 ? (
               <p className="text-muted-foreground">Nothing sent yet.</p>
             ) : (
@@ -889,16 +878,13 @@ export function RecordView({
         ) : null}
 
         {full ? (
-          <Card
-            title="Expected before sales"
-            hint="Opening, less purchases, plus or minus money moved."
-          >
+          <Card title="Expected before sales">
             <BalanceRow balances={summary.expected} />
           </Card>
         ) : null}
 
         {full ? (
-          <Card title="Closing balances" hint="What is actually there at the end of the day.">
+          <Card title="Closing balances">
             {editing ? (
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -931,22 +917,10 @@ export function RecordView({
           <>
             <Card title="The day in short">
               <dl className="grid gap-4 sm:grid-cols-2">
-                <Figure
-                  label="Takings for the day"
-                  value={summary.impliedTakings}
-                  hint="Closing total, less opening total, plus stock bought."
-                />
+                <Figure label="Takings for the day" value={summary.impliedTakings} />
                 <Figure label="Stock bought" value={summary.purchasesTotal} />
-                <Figure
-                  label="Till payments received"
-                  value={summary.tillPayments}
-                  hint="Paid by customers to the Till."
-                />
-                <Figure
-                  label="Taken in Cash and Float"
-                  value={summary.cashFloatTakings}
-                  hint="Counted together, so deposits and withdrawals do not change it."
-                />
+                <Figure label="Till payments received" value={summary.tillPayments} />
+                <Figure label="Taken in Cash and Float" value={summary.cashFloatTakings} />
               </dl>
             </Card>
 

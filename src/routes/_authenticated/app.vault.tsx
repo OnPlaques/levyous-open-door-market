@@ -90,7 +90,7 @@ function WorkerStatements() {
       <>
         <PageHeader title="Monthly statement" />
         <p className="max-w-xl rounded-xl border bg-card p-5 text-muted-foreground">
-          You are not assigned to a shop yet. Ask the owner.
+          No shop yet. Ask the owner.
         </p>
       </>
     );
@@ -111,10 +111,7 @@ function WorkerStatements() {
   return (
     <div className="max-w-xl">
       <PageHeader title="Monthly statement" />
-      <p className="mb-5 text-muted-foreground">
-        Optional. Once a month, upload the M-Pesa or till statement for {me.shopName ?? "your shop"}{" "}
-        as a PDF. It is kept safely for the owner.
-      </p>
+      <p className="mb-5 text-muted-foreground">Optional. Once a month, as a PDF.</p>
 
       <section className="space-y-4 rounded-xl border bg-card p-5">
         <div className="space-y-1.5">

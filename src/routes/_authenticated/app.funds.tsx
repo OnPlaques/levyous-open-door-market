@@ -12,13 +12,10 @@ function Page() {
   const me = useMe();
   return (
     <>
-      <PageHeader
-        title="Funds transfer"
-        description="Write down money you sent or handed to the owner. The owner confirms when it arrives."
-      />
+      <PageHeader title="Funds transfer" />
       {me.role === "admin" ? (
         <p className="max-w-xl rounded-xl border bg-card p-5 text-muted-foreground">
-          This screen is for shop workers. See what your workers sent in{" "}
+          For shop workers. See{" "}
           <Link to="/app/approvals" className="font-medium text-primary underline">
             Approvals
           </Link>
@@ -26,7 +23,7 @@ function Page() {
         </p>
       ) : !me.shopId ? (
         <p className="max-w-xl rounded-xl border bg-card p-5 text-muted-foreground">
-          You are not assigned to a shop yet. Ask the owner to assign you to your shop.
+          No shop yet. Ask the owner.
         </p>
       ) : (
         <TodayRecord shopId={me.shopId} shopName={me.shopName ?? "Your shop"} focus="funds" />

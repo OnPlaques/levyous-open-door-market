@@ -57,10 +57,6 @@ function TodayRecordInner({
       <section className="max-w-xl rounded-xl border bg-card p-5">
         <p className="text-sm text-muted-foreground">{shopName}</p>
         <p className="font-medium">{formatDay(nairobiToday())}</p>
-        <p className="mt-2 text-muted-foreground">
-          Today's record has not been started. The opening balances come from the closing balances
-          you submitted last time.
-        </p>
         <Button
           className="mt-4 h-12 w-full text-base"
           disabled={starting}

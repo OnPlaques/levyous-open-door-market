@@ -34,10 +34,7 @@ function ApprovalsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Approvals"
-        description="Notes from blocked workers, and money your workers say they sent you."
-      />
+      <PageHeader title="Approvals" />
       {q.isError ? (
         <LoadError onRetry={() => void q.refetch()} />
       ) : q.isPending ? (
