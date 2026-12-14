@@ -124,9 +124,7 @@ function AuthPage() {
             {creating ? "Create staff account" : "Staff sign in"}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            {creating
-              ? "The owner approves your account before you can use it."
-              : "For the owner and shop workers."}
+            {creating ? "The owner approves it first." : "For the owner and shop workers."}
           </p>
 
           <form onSubmit={creating ? onCreate : onSubmit} className="mt-8 space-y-5" noValidate>

@@ -58,7 +58,6 @@ function ActivityPage() {
     <>
       <PageHeader
         title="Activity"
-        description="What your workers and you have done, newest first."
         action={
           <Button variant="outline" onClick={() => void q.refetch()} disabled={q.isFetching}>
             {q.isFetching ? "Refreshing…" : "Refresh"}
@@ -92,9 +91,7 @@ function ActivityPage() {
           <Skeleton className="h-14 w-full" />
         </div>
       ) : groups.length === 0 ? (
-        <p className="rounded-xl border bg-card p-5 text-muted-foreground">
-          Nothing here yet. Activity shows up as your workers close days and you publish prices.
-        </p>
+        <p className="rounded-xl border bg-card p-5 text-muted-foreground">Nothing here yet.</p>
       ) : (
         <div className="space-y-8">
           {groups.map((g) => (

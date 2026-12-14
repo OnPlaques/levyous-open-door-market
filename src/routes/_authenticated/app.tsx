@@ -18,7 +18,9 @@ import { catalogueQueryOptions } from "@/data/catalogue";
 import { activityQueryOptions } from "@/data/activity";
 import { approvalsQueryOptions } from "@/data/workflow";
 import { shopsQueryOptions } from "@/data/shops";
-import { workersQueryOptions } from "@/data/workers";
+import { pendingStaffQueryOptions, workersQueryOptions } from "@/data/workers";
+import { currentRecordQueryOptions } from "@/data/records";
+import { statementsQueryOptions } from "@/data/statements";
 import { meQueryOptions, signOut } from "@/data/session";
 import { firstNameOf } from "@/lib/greeting";
 
@@ -69,11 +71,29 @@ function AppLayout() {
   const handleSignOut = useSignOut();
   const queryClient = useQueryClient();
   const isOwner = me?.role === "admin" && !me.mustChangePassword;
+  const isWorker = me?.role === "worker" && !me.pending && !me.mustChangePassword;
+  const myShopId = me?.shopId ?? null;
 
   // Once the owner is in, quietly get the other tabs ready, one at a time so a slow connection
   // is never swamped. Screens open at once because their pieces are already here.
   const router = useRouter();
   useEffect(() => {
+    // Workers: get the other screens' code ready so tabs open at once.
+    if (isWorker) {
+      const timer = window.setTimeout(() => {
+        for (const to of [
+          "/app/record",
+          "/app/stock",
+          "/app/funds",
+          "/app/records",
+          "/app/vault",
+        ] as const) {
+          void router.preloadRoute({ to }).catch(() => undefined);
+        }
+        if (myShopId) void queryClient.prefetchQuery(currentRecordQueryOptions(myShopId));
+      }, 800);
+      return () => window.clearTimeout(timer);
+    }
     if (!isOwner) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
@@ -85,6 +105,10 @@ function AppLayout() {
       () => queryClient.prefetchQuery(shopsQueryOptions),
       () => router.preloadRoute({ to: "/app/records" }),
       () => queryClient.prefetchQuery(workersQueryOptions),
+      () => queryClient.prefetchQuery(pendingStaffQueryOptions),
+      () => router.preloadRoute({ to: "/app/vault" }),
+      () => queryClient.prefetchQuery(statementsQueryOptions),
+      () => router.preloadRoute({ to: "/app/eagle-eye" }),
       () => queryClient.prefetchQuery(activityQueryOptions),
       ...(["wholesale", "school", "agri", "spares"] as const).map(
         (section) => () => queryClient.prefetchQuery(catalogueQueryOptions(section)),
@@ -104,7 +128,7 @@ function AppLayout() {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [isOwner, queryClient, router]);
+  }, [isOwner, isWorker, myShopId, queryClient, router]);
 
   if (isPending) {
     // Same outline as the real screen, so nothing jumps when the data arrives.
@@ -134,9 +158,7 @@ function AppLayout() {
     return (
       <CenteredCard>
         <h1 className="font-display text-2xl font-semibold">This account cannot be used</h1>
-        <p className="mt-2 text-muted-foreground">
-          It may have been turned off or is not set up yet. Please ask the owner.
-        </p>
+        <p className="mt-2 text-muted-foreground">Ask the owner.</p>
         <Button className="mt-6 h-12 w-full" onClick={handleSignOut}>
           Sign out
         </Button>
@@ -151,10 +173,7 @@ function AppLayout() {
         <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight">
           Hello {firstNameOf(me.fullName)}, you are almost in
         </h1>
-        <p className="mt-2 text-muted-foreground">
-          Your account is waiting for the owner to approve it. You can sign in again once he has
-          done that.
-        </p>
+        <p className="mt-2 text-muted-foreground">Waiting for the owner to approve your account.</p>
         <Button className="mt-6 h-12 w-full" onClick={() => void refetch()}>
           Check again
         </Button>
@@ -172,9 +191,7 @@ function AppLayout() {
         <h1 className="mt-5 font-display text-2xl font-extrabold tracking-tight">
           Set your own password
         </h1>
-        <p className="mb-6 mt-1 text-muted-foreground">
-          You signed in with a temporary password. Choose a new one that only you know.
-        </p>
+        <p className="mb-6 mt-1 text-muted-foreground">Choose a new one.</p>
         <PasswordForm currentLabel="Temporary password" />
         <button
           type="button"

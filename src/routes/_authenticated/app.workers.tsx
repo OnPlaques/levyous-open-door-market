@@ -109,7 +109,6 @@ function WorkersPage() {
     <>
       <PageHeader
         title="Workers"
-        description="People who record the daily entries for a branch shop."
         action={
           <Button className="h-12 px-6" onClick={() => setOpen({ kind: "add" })}>
             Add worker
@@ -143,9 +142,7 @@ function WorkersPage() {
           <Skeleton className="h-28 w-full rounded-xl" />
         </div>
       ) : workers.data.length === 0 ? (
-        <p className="rounded-xl border bg-card p-6 text-muted-foreground">
-          No workers yet. Tap “Add worker” to create the first one.
-        </p>
+        <p className="rounded-xl border bg-card p-6 text-muted-foreground">No workers yet.</p>
       ) : (
         <ul className="space-y-4">
           {workers.data.map((worker) => (
@@ -227,8 +224,7 @@ function WorkersPage() {
               Turn off {open?.kind === "disable" ? open.worker.fullName : "this worker"}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              They will not be able to sign in. Their past records stay, and you can turn them on
-              again at any time.
+              They cannot sign in until you turn them on again.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -334,9 +330,7 @@ function PendingCard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Reject {person.fullName}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The account is deleted. They can sign up again if it was a mistake.
-            </AlertDialogDescription>
+            <AlertDialogDescription>The account is deleted.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="h-11">Cancel</AlertDialogCancel>
@@ -411,8 +405,7 @@ function TracksField({
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        Untick what this worker does not have, for example Float if there is no M-Pesa agent
-        account.
+        Untick what this worker does not have, e.g. Float.
       </p>
     </fieldset>
   );
@@ -439,10 +432,7 @@ function TempPasswordField({ value, onChange }: { value: string; onChange: (v: s
           Make one
         </Button>
       </div>
-      <p className="text-sm text-muted-foreground">
-        At least {MIN_PASSWORD_LENGTH} characters. Write it down and give it to the worker. They can
-        use it to sign in. Only you can change it later.
-      </p>
+      <p className="text-sm text-muted-foreground">At least {MIN_PASSWORD_LENGTH} characters.</p>
     </div>
   );
 }
@@ -492,7 +482,7 @@ function AddWorkerDialog({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add worker</DialogTitle>
-          <DialogDescription>The worker signs in with this email and password.</DialogDescription>
+          <DialogDescription className="sr-only">New worker</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
@@ -639,7 +629,7 @@ function ResetPasswordDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Reset password for {worker.fullName}</DialogTitle>
-          <DialogDescription>Their old password stops working straight away.</DialogDescription>
+          <DialogDescription className="sr-only">Reset password</DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           <TempPasswordField value={tempPassword} onChange={setTempPassword} />

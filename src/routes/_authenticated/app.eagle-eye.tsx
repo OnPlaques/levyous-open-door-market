@@ -79,17 +79,8 @@ function EagleEyePage() {
       />
       <p className="mb-5 flex max-w-3xl items-start gap-2 text-muted-foreground">
         <Eye className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          Eagle&apos;s Eye checks every shop&apos;s last {SCAN_DAYS} days and points out what looks
-          unusual. It only looks. It never changes a record.
-        </span>
+        <span>Last {SCAN_DAYS} days, every shop. It only looks and never changes a record.</span>
       </p>
-
-      {scan.data && !scan.data.reviewsReady ? (
-        <p role="status" className="mb-5 max-w-3xl rounded-xl border bg-card p-4 text-sm">
-          Marking a flag as normal is not switched on yet. The flags below still work.
-        </p>
-      ) : null}
 
       <div className="mb-5 grid max-w-3xl gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">

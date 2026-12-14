@@ -48,9 +48,8 @@ function BlockedScreen({ shopId, status }: { shopId: string; status: WorkspaceSt
         <div>
           <h2 className="font-display text-lg font-semibold">Your workspace is blocked</h2>
           <p className="mt-1 text-muted-foreground">
-            The figures were not entered on {status.missedDays} days this week. To open your
-            workspace again, write a note of at least {MIN_NOTE_WORDS} words explaining why. The
-            owner will read it and decide.
+            Figures were missing on {status.missedDays} days this week. Write a note of at least{" "}
+            {MIN_NOTE_WORDS} words saying why. The owner will read it and decide.
           </p>
         </div>
       </div>

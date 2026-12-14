@@ -21,10 +21,7 @@ function TodayPage() {
   const me = useMe();
   return (
     <>
-      <PageHeader
-        title="Today's record"
-        description="Write down what was bought and the real closing balances, then submit the day."
-      />
+      <PageHeader title="Today's record" />
       {me.role === "admin" ? (
         <Notice title="This screen is for shop workers.">
           <Link to="/app/records" className="font-medium text-primary underline">

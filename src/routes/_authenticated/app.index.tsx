@@ -79,9 +79,6 @@ function WorkerStart({ shopName }: { shopName: string | null }) {
       <Button asChild className="mt-4 h-12 w-full rounded-full text-base" disabled={!shopName}>
         <Link to="/app/record">Open today's record</Link>
       </Button>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Write down what you bought and your closing Cash, Float and Till.
-      </p>
     </section>
   );
 }
