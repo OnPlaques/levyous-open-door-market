@@ -4,7 +4,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   ArrowLeftRight,
+  Archive,
   BadgeCheck,
+  FileText,
   PackagePlus,
   ClipboardList,
   Eye,
@@ -43,6 +45,7 @@ const ADMIN_TABS = [
   { title: "Daily Records", to: "/app/records", icon: ClipboardList },
   { title: "Eagle's Eye", to: "/app/eagle-eye", icon: Eye },
   { title: "Approvals", to: "/app/approvals", icon: BadgeCheck },
+  { title: "Business Vault", to: "/app/vault", icon: Archive },
   { title: "Activity", to: "/app/activity", icon: Activity },
   { title: "Settings", to: "/app/settings", icon: Settings },
 ] as const;
@@ -53,6 +56,7 @@ const WORKER_TABS = [
   { title: "Stock added", to: "/app/stock", icon: PackagePlus },
   { title: "Funds transfer", to: "/app/funds", icon: ArrowLeftRight },
   { title: "Past Records", to: "/app/records", icon: History },
+  { title: "Monthly statement", to: "/app/vault", icon: FileText },
 ] as const;
 
 export function AppSidebar({ me }: { me: Me }) {

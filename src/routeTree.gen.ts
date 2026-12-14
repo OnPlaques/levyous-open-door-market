@@ -26,6 +26,7 @@ import { Route as AuthenticatedAppRecordsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
 import { Route as AuthenticatedAppShopsRouteImport } from './routes/_authenticated/app.shops'
 import { Route as AuthenticatedAppStockRouteImport } from './routes/_authenticated/app.stock'
+import { Route as AuthenticatedAppVaultRouteImport } from './routes/_authenticated/app.vault'
 import { Route as AuthenticatedAppWorkersRouteImport } from './routes/_authenticated/app.workers'
 
 const IndexRoute = IndexRouteImport.update({
@@ -117,6 +118,11 @@ const AuthenticatedAppStockRoute = AuthenticatedAppStockRouteImport.update({
   path: '/stock',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
+const AuthenticatedAppVaultRoute = AuthenticatedAppVaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
 const AuthenticatedAppWorkersRoute = AuthenticatedAppWorkersRouteImport.update({
   id: '/workers',
   path: '/workers',
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/shops': typeof AuthenticatedAppShopsRoute
   '/app/stock': typeof AuthenticatedAppStockRoute
+  '/app/vault': typeof AuthenticatedAppVaultRoute
   '/app/workers': typeof AuthenticatedAppWorkersRoute
   '/app/': typeof AuthenticatedAppIndexRoute
 }
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AuthenticatedAppSettingsRoute
   '/app/shops': typeof AuthenticatedAppShopsRoute
   '/app/stock': typeof AuthenticatedAppStockRoute
+  '/app/vault': typeof AuthenticatedAppVaultRoute
   '/app/workers': typeof AuthenticatedAppWorkersRoute
   '/app': typeof AuthenticatedAppIndexRoute
 }
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
   '/_authenticated/app/shops': typeof AuthenticatedAppShopsRoute
   '/_authenticated/app/stock': typeof AuthenticatedAppStockRoute
+  '/_authenticated/app/vault': typeof AuthenticatedAppVaultRoute
   '/_authenticated/app/workers': typeof AuthenticatedAppWorkersRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
 }
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/shops'
     | '/app/stock'
+    | '/app/vault'
     | '/app/workers'
     | '/app/'
   fileRoutesByTo: FileRoutesByTo
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/shops'
     | '/app/stock'
+    | '/app/vault'
     | '/app/workers'
     | '/app'
   id:
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/settings'
     | '/_authenticated/app/shops'
     | '/_authenticated/app/stock'
+    | '/_authenticated/app/vault'
     | '/_authenticated/app/workers'
     | '/_authenticated/app/'
   fileRoutesById: FileRoutesById
@@ -370,6 +382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppStockRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/vault': {
+      id: '/_authenticated/app/vault'
+      path: '/vault'
+      fullPath: '/app/vault'
+      preLoaderRoute: typeof AuthenticatedAppVaultRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/workers': {
       id: '/_authenticated/app/workers'
       path: '/workers'
@@ -391,6 +410,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
   AuthenticatedAppShopsRoute: typeof AuthenticatedAppShopsRoute
   AuthenticatedAppStockRoute: typeof AuthenticatedAppStockRoute
+  AuthenticatedAppVaultRoute: typeof AuthenticatedAppVaultRoute
   AuthenticatedAppWorkersRoute: typeof AuthenticatedAppWorkersRoute
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
 }
@@ -406,6 +426,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
   AuthenticatedAppShopsRoute: AuthenticatedAppShopsRoute,
   AuthenticatedAppStockRoute: AuthenticatedAppStockRoute,
+  AuthenticatedAppVaultRoute: AuthenticatedAppVaultRoute,
   AuthenticatedAppWorkersRoute: AuthenticatedAppWorkersRoute,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
 }
