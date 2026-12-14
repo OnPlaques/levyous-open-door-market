@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as ApiDigestRouteImport } from './routes/api.digest'
+import { Route as ApiNotifyRouteImport } from './routes/api.notify'
 import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
 import { Route as AuthenticatedAppActivityRouteImport } from './routes/_authenticated/app.activity'
 import { Route as AuthenticatedAppApprovalsRouteImport } from './routes/_authenticated/app.approvals'
@@ -44,6 +46,16 @@ const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   id: '/app',
   path: '/app',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiDigestRoute = ApiDigestRouteImport.update({
+  id: '/api/digest',
+  path: '/api/digest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNotifyRoute = ApiNotifyRouteImport.update({
+  id: '/api/notify',
+  path: '/api/notify',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   id: '/',
@@ -115,6 +127,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
+  '/api/digest': typeof ApiDigestRoute
+  '/api/notify': typeof ApiNotifyRoute
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/approvals': typeof AuthenticatedAppApprovalsRoute
   '/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
@@ -131,6 +145,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/api/digest': typeof ApiDigestRoute
+  '/api/notify': typeof ApiNotifyRoute
   '/app/activity': typeof AuthenticatedAppActivityRoute
   '/app/approvals': typeof AuthenticatedAppApprovalsRoute
   '/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
@@ -150,6 +166,8 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/api/digest': typeof ApiDigestRoute
+  '/api/notify': typeof ApiNotifyRoute
   '/_authenticated/app/activity': typeof AuthenticatedAppActivityRoute
   '/_authenticated/app/approvals': typeof AuthenticatedAppApprovalsRoute
   '/_authenticated/app/eagle-eye': typeof AuthenticatedAppEagleEyeRoute
@@ -169,6 +187,8 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/app'
+    | '/api/digest'
+    | '/api/notify'
     | '/app/activity'
     | '/app/approvals'
     | '/app/eagle-eye'
@@ -185,6 +205,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/api/digest'
+    | '/api/notify'
     | '/app/activity'
     | '/app/approvals'
     | '/app/eagle-eye'
@@ -203,6 +225,8 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/app'
+    | '/api/digest'
+    | '/api/notify'
     | '/_authenticated/app/activity'
     | '/_authenticated/app/approvals'
     | '/_authenticated/app/eagle-eye'
@@ -221,6 +245,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiDigestRoute: typeof ApiDigestRoute
+  ApiNotifyRoute: typeof ApiNotifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +278,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/app'
       preLoaderRoute: typeof AuthenticatedAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/digest': {
+      id: '/api/digest'
+      path: '/api/digest'
+      fullPath: '/api/digest'
+      preLoaderRoute: typeof ApiDigestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/notify': {
+      id: '/api/notify'
+      path: '/api/notify'
+      fullPath: '/api/notify'
+      preLoaderRoute: typeof ApiNotifyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/': {
       id: '/_authenticated/app/'
@@ -388,6 +428,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiDigestRoute: ApiDigestRoute,
+  ApiNotifyRoute: ApiNotifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

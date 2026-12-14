@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { supabase } from "@/integrations/supabase/client";
 
 export type Worker = {
@@ -40,3 +42,26 @@ export async function fetchWorkers(): Promise<Worker[]> {
 }
 
 export const workersQueryOptions = queryOptions({ queryKey: ["workers"], queryFn: fetchWorkers });
+
+export type PendingStaff = { id: string; fullName: string; email: string; createdAt: string };
+
+/** New sign-ups waiting for the owner. Owner only: the database shows nobody else these rows. */
+export async function fetchPendingStaff(): Promise<PendingStaff[]> {
+  const db = supabase as unknown as SupabaseClient;
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, full_name, email, created_at")
+    .eq("pending", true)
+    .order("created_at")
+    .limit(100);
+  if (error) throw new Error(error.message);
+  return (
+    (data ?? []) as { id: string; full_name: string; email: string; created_at: string }[]
+  ).map((p) => ({ id: p.id, fullName: p.full_name, email: p.email, createdAt: p.created_at }));
+}
+
+export const pendingStaffQueryOptions = queryOptions({
+  queryKey: ["pending-staff"],
+  queryFn: fetchPendingStaff,
+  staleTime: 30_000,
+});
